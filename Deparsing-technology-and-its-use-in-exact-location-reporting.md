@@ -10,9 +10,9 @@ Suppose my CPython byte code is:
      LOAD_CONST 0
      STORE_NAME a
 
-These instructions match pattern attributes (_pattr_). The first has pattr value "0", the second has value "a". There is a another pattern called
-"assign" that matches `{pattr} = {pattr}`.  (There may be an additional restriction that the first pattr has to be a `LOAD_xxx` while the second a `STORE_xxx`.) From that we get
-"a = 0" which is an "assign".  And then there's a grammar for Python that has the usual Python grammar derivations:
+A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with attributes 0, and "a" respectively attached to the two tokens. There is grammar rule, "assign", that matches `LOAD_CONST STORE_NAME` (via grammar rules for "expr" and "designator"). 
+
+From just this, we can derive equivalent Python code: `a = 0` for the derived nonterminal grammar symbol "assign" . Of course on the top,there's a grammar for Python that has the usual Python grammar derivations:
 
         stmts ::= stmts stmt
         stmt ::= assign |  ...
