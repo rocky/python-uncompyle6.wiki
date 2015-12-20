@@ -12,7 +12,7 @@ Suppose my CPython byte code is:
 
 A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with attributes 0, and "a" respectively attached to the two tokens. There is grammar rule, "assign", that matches `LOAD_CONST STORE_NAME` (via grammar rules for "expr" and "designator"). 
 
-From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign".  And then we can associate that with Python code: `a = 0` using abstract syntax tree nodes (and their attributes) rooted at that the "assign" nonterminal. Of course on the top,there's a grammar for Python that has the usual Python grammar derivations:
+From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign".  And then we can associate that with Python code: `a = 0` using the abstract syntax tree nodes (and their attributes) rooted at that the "assign" nonterminal. Of course on the top,there's a grammar for Python that has the usual Python grammar derivations:
 
         stmts ::= stmts stmt
         stmt ::= assign |  ...
