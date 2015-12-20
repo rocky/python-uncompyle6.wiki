@@ -12,7 +12,7 @@ Suppose my CPython byte code is:
 
 A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with attributes 0, and "a" respectively attached to the two tokens. There is grammar rule, "assign", that matches `LOAD_CONST STORE_NAME` (via grammar rules for "expr" and "designator"). 
 
-From just this, we can derive equivalent Python code: `a = 0` for the derived nonterminal grammar symbol "assign" . Of course on the top,there's a grammar for Python that has the usual Python grammar derivations:
+From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign".  And then we can associate that with Python code: `a = 0` using abstract syntax tree nodes (and their attributes) rooted at that the "assign" nonterminal. Of course on the top,there's a grammar for Python that has the usual Python grammar derivations:
 
         stmts ::= stmts stmt
         stmt ::= assign |  ...
@@ -21,7 +21,7 @@ But one thing to notice is that if the code generation in later Python releases 
 
 And vice versa. If new grammar is added to Python, as it probably uses the same kinds of code generation at lower levels for assignment statements so we don't have to change those patterns either.
 
-I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parsers/parse2.py#L140-L149) for more of the gory details, and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/walker.py#L204) for the more of the details of bytecode deparsing. I omitted, for example, operator precedence.
+I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parsers/parse2.py#L140-L149) and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/walker.py#L204) for the more of the gory details of bytecode deparsing. I omitted, for example, operator precedence, and template-driven semantic actions.
 
 But one eerie thing about this code is that people, myself included, are amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
