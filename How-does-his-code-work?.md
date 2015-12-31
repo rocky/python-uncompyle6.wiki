@@ -172,4 +172,4 @@ from _src_to _dest+. For example in:
 
     'importstmt': ( '%|import %c%x\n', 2, (2,(0,1)), ),
 
-node 2 range information, indicated in `%c` above, is copied to nodes 0 and 1.
+node 2 range information, indicated by `%c` above, is copied to nodes 0 and 1.
