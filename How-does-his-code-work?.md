@@ -73,7 +73,7 @@ Is all of this stricly necessary? In some cases such as for "assert", probably n
 Parsing
 =======
 
-As just described, "scanning" has already done a fair bit of set up to the  tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules"
+As just described, "scanning" has already done a fair bit of set up to the  tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules".
 
 CPython bytecode is stack based: instructions push and pop values from an evaluation stack. For example CPython bytecode for `a + b` is
 
@@ -114,14 +114,13 @@ Semantic Analysis
 =================
 
 The semantic analysis pass is what generates Python source code or source code fragments from the parse tree produced by the parser.
-In uncompyle/decompile this is called the `Walker` class. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's need are a little different, it is a separate class and module.
+In uncompyle/decompile this is called the `Walker` class. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
 
 
 As with parsing, the semantic analysis phase allows for custom rules to added before walking the tree. In particular, senantic actions for each of the custom function rules need a semantic-action counterpart.
 
 The _Walker_ classes are subclasses of _GenericASTTraversal_ which is included in the `spark` module. The main function in there is the
-ine to traverse the tree. It is called (someewhat erroneously), "preorder" For each node with typestring name *name*, if the
-instance has a method called n_*name*, call that before walking
+method to traverse the tree. It is called, somewhat erroneously, "preorder" For each node with typestring name *name*, if the instance has a method called n_*name*, call that before walking
 children. If there is no method defined, the method self.default() is called instead. the node has a method called *name*_exit, that is called after all children have been called.  So in this sense this
 function is both preorder and postorder combined.
 
@@ -130,7 +129,7 @@ The _default_ method used here and in the various uncompyle/decompyle derivative
 These uses a printf-like syntax to direct substitution from attributes
 of the nonterminal and its children..
 
-Beelow we describe how table-driven semantic actions work
+Below we describe how table-driven semantic actions work
 and gives a list of the format specifiers. The default() and engine()
 methods implement most of the below.
 
@@ -139,7 +138,7 @@ table key (K) from the node type (N) (other nodes are shown as O):
 
 
 
-         N                  N               N&K
+       N                  N               N&K
      / | ... \          / | ... \        / | ... \
     O  O      O        O  O      K      O  O      O
               |
@@ -162,16 +161,15 @@ Escapes in the format string are:
     %{...} evaluate ... in context of N
     %% literal '%'
     %p evaluate N setting precedence
+    
+    * indicates an argument (A) required.
 
-   * indicates an argument (A) required.
+A`%` may be followed by a number (C) in square brackets, which makes the format engine walk down to `N[C]` before evaluating the escape code.
 
-The '%' may optionally be followed by a number (C) in square brackets, which makes the format engine walk down to N[C] before evaluating the escape code.
-
-in the fragments deparser, we add an additional format specifier. used 
-   %x takes an argument (src, (dest...)) and copies all of the range attributes
-from src to dest. For example in:
+In the fragments deparser, we add an additional format specifier, `%x`. This takes an argument `(src, (dest...))` and copies all of the range attributes
+from _src_to _dest+. For example in:
 
 
     'importstmt': ( '%|import %c%x\n', 2, (2,(0,1)), ),
 
-node 2 range information, it in %c, is copied to nodes 0 and 1.
+node 2 range information, indicated in `%c` above, is copied to nodes 0 and 1.
