@@ -16,7 +16,7 @@ I think a more appropriate word here would be "Disassembler". At any rate that's
 
 So already I have a little explaining to do for how we get the bytecodes. That is done via the Python modules `load` and `marshal`; `load` reads CPython compiled file and `marshal` extracts this into a "code" object.
 
-If we only needed to desparse CPython bytecodes from CPython running the same version, code for this package could be shortened by using Python's library modules such as the disassembly module "dis", or the Marshal library "marshal"; `types.CodeType()` can be used to create a new Python Code object and `inspect.iscode` can be used to check to see if the object is Python code.
+If we only needed to desparse CPython bytecodes from CPython running the same version, code for this package could be shortened by using Python's library modules such as the disassembly module [dis](https://docs.python.org/3/library/dis.html), or the Marshal library [marshal](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal); [types.CodeType()](https://docs.python.org/3/library/types.html?highlight=codetype#types.CodeType) can be used to create a new Python Code object and [inspect.iscode](https://docs.python.org/3/library/inspect.html?highlight=iscode#inspect.iscode) can be used to check to see if the object is Python code.
 
 But to support deparsing across Python versions, we need to deal with the fact that Python bytecode opcodes and the "code" types have changed. Therefore we need to routines equivalent routines those for each version. And this code needs to be written in a way that it can be run on several Python versions.
 
@@ -24,7 +24,7 @@ Note that this additional code for cross-version interpretation can also be a vi
 
 Now that the issue of getting bytecodes has been addressed we can get back to "scanning" or rather: disassembly. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in Python's `dis` module, disassembly makes more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
-In this package there are a couple of additional passes in addition to finding the targets of jump instrcutions. This is done to make parsing more reliable and to allow us to a write clearer grammar for the lower-level parsing.
+In this package there are a couple of additional passes in addition to finding the targets of jump instructions. This is done to make parsing more reliable and to allow us to a write clearer grammar for the lower-level parsing.
 
 Consider for example this Python code:
 
@@ -68,7 +68,7 @@ In Python 2,`CALL_FUNCTION` opcode names are turned into `CALL_FUNCTION_n` where
 
 At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names.
 
-Is all of this stricly necessary? In some cases such as for "assert", probably not. But as I wrote above, I think it helps clarity. It probably speeds up parsing too.
+Is all of this strictly necessary? In some cases such as for "assert", probably not. But as I wrote above, I think it helps clarity. It probably speeds up parsing too.
 
 Parsing
 =======
