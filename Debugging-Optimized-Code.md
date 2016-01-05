@@ -52,13 +52,15 @@ the deparser produces the equivalent form:
 
 You may decide that you like this formulation better. On the other had if you had:
 
-
+```python
     JUMP_ABSOLUTE = 100
     ...
     if op == JUMP_ABSOLUTE:
+```
 
 And this deparses to:
 
+```python
        if op == 100:
-
+```
 I'd probably stick with the longer form. But my point is that in either case, a programmer would be able to figure out what was going on without being told. And if you didn't have any tool, that's a process you might go through
