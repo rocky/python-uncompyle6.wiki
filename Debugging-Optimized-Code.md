@@ -36,14 +36,18 @@ I believe that if you just present the code just the way the computer sees it, a
 
 As an example, in Python when I deparse:
 
+```python
       if x:
          return x
       else:
          return f(x)
+```
 
 the deparser produces the equivalent form:
 
+```python
        return x or f(x)
+```
 
 
 You may decide that you like this formulation better. On the other had if you had:
