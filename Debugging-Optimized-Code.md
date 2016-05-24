@@ -50,7 +50,7 @@ the deparser produces the equivalent form:
 ```
 
 
-You may decide that you like this formulation better. On the other had if you had:
+You may decide that you like this formulation better. On the other hand, if you had:
 
 ```python
    JUMP_ABSOLUTE = 100
