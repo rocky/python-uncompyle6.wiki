@@ -51,4 +51,5 @@ The reason I give the "opcode" or "parsed type" is that I realized that
 can be ambiguous. Am I in the middle of the call as above, or am I about to use that value in the _binary_expr_?
 The opcode/parsed type makes it clear.
 
-I should say this has been an incredible amount of work to pull off, and there are still lots of bugs. But the bugs don't necessarily impair the program's usefulness for my purposes; however they are more serious for the original use. For me, the program does what's needed in most circumstances, although possibly not all. 
+I should say this has been an incredible amount of work to pull off, and bugs pop up every now and then. But rarely occurring bugs are less impacting in this use where one that only cares about fragments of code. 
+
