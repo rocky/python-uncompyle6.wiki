@@ -50,15 +50,47 @@ The `%` may optionally be followed by a number (`C`) in square brackets, which m
 
 ## Additional fragment deparsing specifiers
 
-In fragment deparsing, in addition to the rules in the last section we need to copy some attributes from a node to one of its siblings. 
 
-`%x` takes an argument (src, (dest...)) and copies all of the range attributes
-from src to dest. For example in:
+1. %x
+-----
 
-```
+   %x takes an argument (src, (dest...)) and copies all of the range attributes
+from src to dest.
+
+For example in:
     'importstmt': ( '%|import %c%x\n', 2, (2,(0,1)), ),
+
+node 2 range information, it in %c, is copied to nodes 0 and 1.
+
+2. %r
+-----
+
+`%r` associates recursively location information for the string that follows
+
+For example in:
+
+```
+   'break_stmt':	( '%|%rbreak\n', ),
 ```
 
-node 2 range information, it in `%c`, is copied to nodes 0 and 1.
+The node will be associated with the text break, excluding the trailing newline.
+
+Note we associate the accumulated text with the node normally, but we just don't
+do it recursively which is where offsets are probably located.
+
+2. %b
+-----
+
+```
+   %b associates the text from the previous start node up to what we have now
+```
+
+For example in:
+
+```
+  'importmultiple':   ( '%|import%b %c%c\n', 0, 2, 3 ),
+```
+
+The node position 0 will be associated with "import".
 
 
