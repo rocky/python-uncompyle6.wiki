@@ -20,11 +20,11 @@ If we only needed to desparse CPython bytecodes from CPython running the same ve
 
 But to support deparsing across Python versions, we need to deal with the fact that Python bytecode opcodes and the "code" types have changed. Therefore we need to routines equivalent routines those for each version. And this code needs to be written in a way that it can be run on several Python versions.
 
-Note that this additional code for cross-version interpretation can also be a virtue as we could provide a cross-python-version `marshal` module.
+We do this via another cross-version disassembly program called `xdis`. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
-Now that the issue of getting bytecodes has been addressed we can get back to "scanning" or rather: disassembly. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in Python's `dis` module, disassembly makes more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
-
-In this package there are a couple of additional passes in addition to finding the targets of jump instructions. This is done to make parsing more reliable and to allow us to a write clearer grammar for the lower-level parsing.
+In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
+ 
+But we massage the instruction stream even more. Right now, this too is called "disassembly" but I will probably change it later to something like "ingest". Again make a passes over the instruction stream for the sole purpose of making grammar parsing easier. 
 
 Consider for example this Python code:
 
@@ -62,18 +62,18 @@ rather than:
 
 `LOAD_CONST` can also be turned into `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
 
-Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropritate; also `RETURN_VALUE` can be changed to `RETURN_END_IF` when appropriate.
+Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate; also `RETURN_VALUE` can be changed to `RETURN_END_IF` when appropriate.
 
 In Python 2,`CALL_FUNCTION` opcode names are turned into `CALL_FUNCTION_n` where _n_ is the number of positional arguments the function has. In Python 3 this transformation is also done, but it is done in a parsing customization phase described in the next section.
 
-At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names.
+At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names. For earlier Python versions this assisted a lot in able to write grammar rules to easily match control-structures. However as the jump optimization has gotten more advanced. We need to have more sophisticated rules for tracking some of this down.
 
-Is all of this strictly necessary? In some cases such as for "assert", probably not. But as I wrote above, I think it helps clarity. It probably speeds up parsing too.
+Is all of this strictly necessary? In some cases such as for "assert", possibly not. But on the other hand possibly yes, as there is a greater likelihood of having several grammar rules match (ambiguity). And as I wrote above, I think it helps clarity. It probably speeds up parsing too.
 
 Parsing
 =======
 
-As just described, "scanning" has already done a fair bit of set up to the  tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules".
+As just described, "scanning" or ingesting has already done a fair bit of set up to the tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules".
 
 CPython bytecode is stack based: instructions push and pop values from an evaluation stack. For example CPython bytecode for `a + b` is
 
@@ -102,7 +102,7 @@ We don't want to handle these with  grammar rules like this:
     ...
 ```
 
-which would slow down parsing immensely. And we'd also have to put an limit on the number of positional arguments allowed.  So instead we add the grammar rules that specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
+which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
 
 ```
     call_function ::= expr CALL_FUNCTION_1
@@ -117,7 +117,7 @@ The semantic analysis pass is what generates Python source code or source code f
 In uncompyle/decompile this is called the `Walker` class. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
 
 
-As with parsing, the semantic analysis phase allows for custom rules to added before walking the tree. In particular, senantic actions for each of the custom function rules need a semantic-action counterpart.
+As with parsing, the semantic analysis phase allows for custom rules to added before walking the tree. In particular, semantic actions for each of the custom function rules need a semantic-action counterpart.
 
 The _Walker_ classes are subclasses of _GenericASTTraversal_ which is included in the `spark` module. The main function in there is the
 method to traverse the tree. It is called, somewhat erroneously, "preorder" For each node with typestring name *name*, if the instance has a method called n_*name*, call that before walking
