@@ -112,6 +112,9 @@ No rule needs to be added for `str` since, by default it will use the rule for `
 
 
 A interpolation's rule would be 
+
+```
   'interpolation':	( "f'%c', 2),
+```
 
 
