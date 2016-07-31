@@ -66,7 +66,8 @@ Since this is currently for Python 3.6 only we add that those two grammar rules 
 In the AST, you'll see a list of formatted values and/or strings is combined together in a list called `JoinedStr` so let's make grammar rules for that:
 
 ```
-   joined_str ::=  LOAD_CONST LOAD_ATTR (format_value | str)+ BUILD_LIST CALL_FUNCTION
+   joined_str ::=  LOAD_CONST LOAD_ATTR (format_value | str)+ 
+                   BUILD_LIST CALL_FUNCTION
 ```
 
 And now I get to the first set of technical issues to discuss. 
