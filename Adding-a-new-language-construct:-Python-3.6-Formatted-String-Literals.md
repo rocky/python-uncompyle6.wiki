@@ -52,7 +52,7 @@ The `call-function` replaced by:
 Consulting Python's AST name, let's call that a `FormattedValue`: 
 
 ```
-   formatted_value ::= LOAD_CONST LOAD_ FORMAT_VALUE
+   formatted_value ::= LOAD_CONST FORMAT_VALUE
 ```
 
 Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. So we add a grammar rule for that as well:
