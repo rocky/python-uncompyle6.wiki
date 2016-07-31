@@ -72,7 +72,7 @@ In the AST, you'll see a list of formatted values and/or strings is combined tog
 
 And now I get to the first set of technical issues to discuss. 
 
-First the simple SPARK parser doesn't have nice operators like `+` which mean one or more of these. So instead we need to write this as the more cumbersome:
+First the simple SPARK parser doesn't have nice operators like `+` and `|`. So instead we need to write this as the more cumbersome:
 
 ```
    joined_str ::=  LOAD_CONST LOAD_ATTR format_value_or_strs BUILD_LIST CALL_FUNCTION
