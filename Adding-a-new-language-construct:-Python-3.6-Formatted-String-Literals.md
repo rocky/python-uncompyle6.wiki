@@ -75,7 +75,8 @@ And now I get to the first set of technical issues to discuss.
 First the simple SPARK parser doesn't have nice operators like `+` and `|`. So instead we need to write this as the more cumbersome:
 
 ```
-   joined_str ::=  LOAD_CONST LOAD_ATTR format_value_or_strs BUILD_LIST CALL_FUNCTION
+   joined_str ::=  LOAD_CONST LOAD_ATTR format_value_or_strs 
+                   BUILD_LIST CALL_FUNCTION
    format_value_or_strs ::= format_value_or_strs format_value_or_str
    format_value_or_strs ::= format_value_or_str
    format_value_or_str ::= format_value
