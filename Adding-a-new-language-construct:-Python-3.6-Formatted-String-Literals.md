@@ -30,7 +30,7 @@ A literal decompilation of the opcodes would be something like:
 
 Try running `uncompyle6 --tree` on the above to get a feel for what the grammar looks like. It's long so I will not copy all of it here. 
 
-But where it is different from the opcodes above is is instead of: 
+But it is a little different from the opcodes above. Instead of: 
 
 ```
   call_function (3)
