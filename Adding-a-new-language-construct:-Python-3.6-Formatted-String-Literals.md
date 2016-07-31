@@ -97,6 +97,21 @@ However in this situation we have `format_value_or_str`. So `joined_str` would b
                    BUILD_LIST CALL_FUNCTION
 ```
 
-This again gives a more efficient parse. Also note though that there is still little bit of over generality in that grammar rule versus what we'd really see. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example ,we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise. 
-    
+This again gives a more efficient parse. Also note though that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise. 
+
+Similarly the rule for `format_value_or_str` might be a little too general as well since we'd never see to string literals in a row.
+
+Finally comes semantic rules to take the AST and produce the right text. 
+
+No rule needs to be added for `str` since, by default it will use the rule for `LOAD_CONST` which just prints the value of the string. However `format_value` has braces around that. So put it in `TABLE_DIRECT` of `pysource.py` as:
+
+```     
+    'format_value':	( '{%c}', 0),
+```
+
+
+
+A interpolation's rule would be 
+  'interpolation':	( "f'%c', 2),
+
 
