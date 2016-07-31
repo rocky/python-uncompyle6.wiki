@@ -61,7 +61,7 @@ Also in the list that makes up a "Formated String Literal" are constant strings 
    str ::= LOAD_CONST
 ```
 
-Since this is currently for Python 3.6 only we add that the two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`. 
+Since this is currently for Python 3.6 only we add that those two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`. 
 
 In the AST, you'll see a list of formatted values and/or strings is combined together in a list called `JoinedStr` so let's make grammar rules for that:
 
