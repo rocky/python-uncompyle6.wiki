@@ -85,7 +85,7 @@ First the simple SPARK parser doesn't have nice operators like `+` and `|`. So i
 
 Note that there is left recursion in `format_value_or_strs` and I've been told that although the Early Algorithm parser will tolerate both forms, the left-recursive form is faster. 
 
-Another thing is that although the above grammar will probably work, this is generally not how things are done in uncompyle6. Instead what happens is that in uncompyle6's "disassembly" method (which I will eventually rename to something like "ingest"),  when we see the `BUILD_LIST` it notices it is a list of size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In other situations it would be: 
+Another thing is that although the above grammar will probably work, this is generally not how things are done in uncompyle6. Instead, in uncompyle6's "disassembly" method (which I will eventually rename to something like "ingest"),  when we see the `BUILD_LIST` it notices it is a list of size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In other situations it would be: 
 
 ```
    build_list ::= expr expr expr BUILD_LIST_3
