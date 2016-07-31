@@ -1,0 +1,102 @@
+As a way to explain how to work with uncompyle6 I'll go into a real example: adding Python 3.6 Formatted String Literals: PEP 498.
+
+The bytecode (or rather _word_ code) for this: 
+
+```python
+def fn(var1, var2):
+    return f'{var1}py36_string_interpolation{var2}'
+```
+
+is:
+
+```
+     2           0  LOAD_CONST                ''
+                 3  LOAD_ATTR                 'join'
+                 6  LOAD_FAST                 'var1'
+->               9  FORMAT_VALUE           0  ''
+                12  LOAD_CONST                'py36_string_interpolation'
+                15  LOAD_FAST                 'var2'
+                18  FORMAT_VALUE           0  ''
+                21  BUILD_LIST             3  ''
+                24  CALL_FUNCTION          1  '1 positional, 0 keyword pair'
+                27  RETURN_VALUE
+```
+
+A literal decompilation of the opcodes would be something like: 
+
+```python
+''.join([fv('var1'), 'py36_string_interpolation', fv('var2')])
+```
+
+Try running `uncompyle6 --tree` on the above to get a feel for what the grammar looks like. It's long so I will not copy all of it here. 
+
+But where it is different from the opcodes above is is instead of: 
+
+```
+  call_function (3)
+       0. expr
+            6  LOAD_NAME      1  'fv'
+       1. expr
+            0  LOAD_CONST     1  'var1'
+       2.  12  CALL_FUNCTION  1  
+```
+
+The `call-function` replaced by: 
+
+```
+    LOAD_FAST      'var1'
+    FORMAT_VALUE    0  
+
+``` 
+
+Consulting Python's AST name, let's call that a `FormattedValue`: 
+
+```
+   formatted_value ::= LOAD_CONST LOAD_ FORMAT_VALUE
+```
+
+Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. So we add a grammar rule for that as well:
+
+```
+   str ::= LOAD_CONST
+```
+
+Since this is currently for Python 3.6 only we add that the two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`. 
+
+In the AST, you'll see a list of formatted values and/or strings is combined together in a list called `JoinedStr` so let's make grammar rules for that:
+
+```
+   joined_str ::=  LOAD_CONST LOAD_ATTR (format_value | str)+ BUILD_LIST CALL_FUNCTION
+```
+
+And now I get to the first set of technical issues to discuss. 
+
+First the simple SPARK parser doesn't have nice operators like `+` which mean one or more of these. So instead we need to write this as the more cumbersome:
+
+```
+   joined_str ::=  LOAD_CONST LOAD_ATTR format_value_or_strs BUILD_LIST CALL_FUNCTION
+   format_value_or_strs ::= format_value_or_strs format_value_or_str
+   format_value_or_strs ::= format_value_or_str
+   format_value_or_str ::= format_value
+   format_value_or_str ::= str
+```
+
+Note that there is left recursion in `format_value_or_strs` and I've been told that although the Early Algorithm parser will tolerate both forms, the left-recursive form is faster. 
+
+Another thing is that although the above grammar will probably work, this is generally not how things are done in uncompyle6. Instead what happens is that in uncompyle6's "disassembly" method (which I will eventually rename to something like "ingest"),  when we see the `BUILD_LIST` it notices it is a list of size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In other situations it would be: 
+
+```
+   build_list ::= expr expr expr BUILD_LIST_3
+```
+
+However in this situation we have `format_value_or_str`. So `joined_str` would be a custom rule added in certain situations when we see `BUILD_LIST` with 3 arguments. So we'd have something like: 
+
+```
+   joined_str ::=  LOAD_CONST LOAD_ATTR 
+                   format_value_or_str format_value_or_str format_value_or_str 
+                   BUILD_LIST CALL_FUNCTION
+```
+
+This again gives a more efficient parse. Also note though that there is still little bit of over generality in that grammar rule versus what we'd really see. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example ,we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise. 
+    
+
