@@ -1,4 +1,4 @@
-As a way to explain how to work with uncompyle6 I'll go into a real example: adding Python 3.6 Formatted String Literals: PEP 498.
+As a way to explain how to work with uncompyle6 I'll go into an example: adding Python 3.6 Formatted String Literals: [PEP 498](https://www.python.org/dev/peps/pep-0498/). I don't do the full spec, but rather just a simplified version of it.
 
 The bytecode (or rather _word_ code) for this:
 
@@ -111,7 +111,7 @@ Similarly the rule for `formatted_value_or_str` might be a little too general as
 
 Finally comes semantic rules to take the AST and produce the right text.
 
-No rule needs to be added for `str` since, by default it will use the rule for `LOAD_CONST` which just prints the value of the string. However `formatted_value` has braces around that. So put it in `TABLE_DIRECT` of `pysource.py` as:
+Nonterminal `formatted_value` has braces around that. So we it in `TABLE_DIRECT` of `pysource.py` as:
 
 ```
     'formatted_value':	( '{%c}', 0),
@@ -124,3 +124,15 @@ A interpolation's rule would be
 ```
   'joined_str:	( "f'%c', 2),
 ```
+
+By default it will use the rule for nonterminal `str` will do nothing but in encountering `LOAD_CONST` underneath it will prints the value of the string. However it will do this with quotes around it and we don't want those.
+
+So instead of a table-driven rule we add a procedural rule:
+
+```python
+    def n_str(self, node):
+        self.write(node[0].pattr)
+        self.prune()
+```
+
+The `self.prune` above causes traversal to stop after printing the "print attributue" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
