@@ -61,7 +61,7 @@ Also in the list that makes up a "Formated String Literal" are constant strings 
    str ::= LOAD_CONST
 ```
 
-Since this is currently for Python 3.6 only we add that those two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`.
+Since this is currently for Python 3.6 only, we add that those two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`.
 
 In the AST, you'll see a list of formatted values and/or strings is combined together in a list called `JoinedStr` so let's make grammar rules for that:
 
@@ -105,13 +105,13 @@ and to hook this into the rest of the grammar:
    expr ::= joined_str
 ```
 
-This again gives a more efficient parse. Also note though that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise.
+This again gives a more efficient parse. Note  that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise.
 
 Similarly the rule for `formatted_value_or_str` might be a little too general as well since we'd never see to string literals in a row.
 
 Finally comes semantic rules to take the AST and produce the right text.
 
-Nonterminal `formatted_value` has braces around that. So we it in `TABLE_DIRECT` of `pysource.py` as:
+Nonterminal `formatted_value` has braces around that. So we add it in `TABLE_DIRECT` of `pysource.py` as:
 
 ```
     'formatted_value':	( '{%c}', 0),
@@ -119,7 +119,7 @@ Nonterminal `formatted_value` has braces around that. So we it in `TABLE_DIRECT`
 
 
 
-A interpolation's rule would be
+An interpolation rule would be
 
 ```
   'joined_str:	( "f'%c', 2),
