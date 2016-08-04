@@ -135,4 +135,6 @@ So instead of a table-driven rule we add a procedural rule:
         self.prune()
 ```
 
+The `n_` prefix tells the the semantic action walker that this routine handles the non-terminal after the prefix, here: `str`.
+
 The `self.prune` above causes traversal to stop after printing the "print attribute" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
