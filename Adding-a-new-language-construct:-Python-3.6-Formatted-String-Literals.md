@@ -37,7 +37,7 @@ But it is a little different from the opcodes above. Instead of:
        0. expr
             6  LOAD_NAME      1  'fv'
        1. expr
-            0  LOAD_CONST     1  'var1'
+           10  LOAD_CONST     1  'var1'
        2.  12  CALL_FUNCTION  1
 ```
 
