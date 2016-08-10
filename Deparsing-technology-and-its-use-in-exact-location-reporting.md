@@ -21,7 +21,7 @@ But one thing to notice is that if the code generation in later Python releases 
 
 And vice versa. If new grammar is added to Python, as it probably uses the same kinds of code generation at lower levels for assignment statements so we don't have to change those patterns either.
 
-I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parser.py#L258-L260) and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/semantics/pysource.py#L254) for the more of the gory details of bytecode deparsing. I omitted, for example, operator precedence, and template-driven semantic actions.
+I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parser.py#L258-L260) and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/semantics/pysource.py#L234) for the more of the gory details of bytecode deparsing. I omitted, for example, operator precedence, and template-driven semantic actions.
 
 But one eerie thing about this code is that people, myself included, are amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
