@@ -51,7 +51,7 @@ The `call-function` replaced by:
 
 In other words, a `FORMAT_VALUE` opcode was added as a special case of a particular kind of function call.
 
-Consulting Python's AST name, let's call that a `FormattedValue`:
+Consulting Python's AST name, it is called a `FormattedValue`. We'll use `formatted_value` just to be consistent with the existing grammar conventions. With this, we have: 
 
 ```
    formatted_value ::= LOAD_FAST FORMAT_VALUE
