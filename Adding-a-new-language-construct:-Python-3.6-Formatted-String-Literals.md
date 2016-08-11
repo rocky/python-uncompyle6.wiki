@@ -13,7 +13,7 @@ is:
      2           0  LOAD_CONST                ''
                  3  LOAD_ATTR                 'join'
                  6  LOAD_FAST                 'var1'
-->               9  FORMAT_VALUE           0  ''
+                 9  FORMAT_VALUE           0  ''
                 12  LOAD_CONST                'py36_string_interpolation'
                 15  LOAD_FAST                 'var2'
                 18  FORMAT_VALUE           0  ''
