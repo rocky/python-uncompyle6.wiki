@@ -1,4 +1,4 @@
-In describing this stuff to  Mark Wegman at IBM Research, he mentioned
+In describing decompilation to Mark Wegman at IBM Research, he mentioned
 the question of debugging optimized code. It was a project his thesis advisor Sue Graham had suggested a while ago, and I think the gold standard for this research is what Polle Zellweger did on her Ph.D thesis.
 
 Also see [An Interactive High-Level Debugger for Control-Flow Optimized Programs](ftp://bitsavers.informatik.uni-stuttgart.de/pdf/xerox/parc/techReports/CSL-83-1_An_Interactive_High-Level_Debugger_for_Control-Flow_Optimized_Programs.pdf)
