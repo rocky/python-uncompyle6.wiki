@@ -3,7 +3,7 @@ a line number as a position in a program. Go's [Pos type](https://golang.org/pkg
 
 I used this idea in the [debugger I did for Go](https://github.com/rocky/ssa-interp). It would be cool if Go used its Pos idea more pervasively.
 
-But now here's another totally different idea.  In any language you can always get something like a program counter. In CPython it is a virtual-machine instruction offset. The packages [uncompyle](https://pypi.python.org/pypi/uncompyle) or [uncompyle2](https://pypi.python.org/pypi/uncompyle2), go back over a decade. They take bytecode and turn it back into Python. The code itself is written in a pretty cool way as it is all pattern-match driven, using a grammar-parsing tool that uses the [Early parsing algorithm](https://en.wikipedia.org/wiki/Earley_parser) and was written by John Aycock.
+But now here's another totally different idea.  In any language you can always get something like a program counter. In CPython it is a virtual-machine instruction offset. The packages [uncompyle](https://pypi.python.org/pypi/uncompyle) or [uncompyle2](https://pypi.python.org/pypi/uncompyle2), go back over a decade. They take bytecode and turn it back into Python. The code itself is written in a pretty cool way as it is all pattern-match driven, using a grammar-parsing tool that uses the [Early parsing algorithm](https://en.wikipedia.org/wiki/Earley_parser).
 
 Suppose my CPython byte code is:
 
