@@ -49,6 +49,8 @@ The `call-function` replaced by:
 
 ```
 
+In other words, a `FORMAT_VALUE` opcode was added as a special case of a particular kind of function call.
+
 Consulting Python's AST name, let's call that a `FormattedValue`:
 
 ```
