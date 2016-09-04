@@ -15,9 +15,9 @@ I think a more appropriate word here would be "Disassembler". At any rate that i
 
 So already I have a little explaining to do for how we get the bytecodes. In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library do this; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
 
-However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis). 
+However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis).
 
-As the the term "disassembly" (in contrast to "scanning") implies, there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+As the term "disassembly" (in contrast to "scanning") implies, there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
 In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
 
