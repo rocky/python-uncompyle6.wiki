@@ -1,4 +1,4 @@
-Working with this code has been an incredible time sink. I doubt many have understood or will understand it in its entirety. More likely, I think programmers have been working on a small part of it and ignoring understanding the rest. That's okay, I guess, it's called modularity. However that prevents wholescale code cleanup.
+Working with this code has been an incredible time sink. I doubt many have understood or will understand it in its entirety. More likely, I think programmers have been working on a small part of it and ignoring understanding the rest. That's okay, I guess, it's called modularity. However that prevents whole-scale code cleanup. And in some cases it means fixes are applied in one phase of the code where it would be better done in another phase.
 
 So here are some of the challenges. 
 
