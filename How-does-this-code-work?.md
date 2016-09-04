@@ -13,15 +13,15 @@ Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. 
 
 I think a more appropriate word here would be "Disassembler". At any rate that is closer to how the various scanners here function. However, in contrast to disassembly, we make additional transformations described below.
 
-So already I have a little explaining to do for how we get the bytecodes. In Python, modules `load` and `marshal` do this; `load` reads CPython compiled file and `marshal` extracts this into a "code" object. However we need the same functions that work for bytecodes that may be different from the running Python. So we can't use these version-specific modules, but instead needs something that is cross version. 
+So already I have a little explaining to do for how we get the bytecodes. In Python, the modules `load` and [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) do this; `load` reads a CPython-compiled file and `marshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
 
-If we only needed to desparse CPython bytecodes from CPython running the same version, code for this package could be shortened by using Python's library modules such as the disassembly module [dis](https://docs.python.org/3/library/dis.html), or the Marshal library [marshal](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal); [types.CodeType()](https://docs.python.org/3/library/types.html?highlight=codetype#types.CodeType) can be used to create a new Python Code object and [inspect.iscode](https://docs.python.org/3/library/inspect.html?highlight=iscode#inspect.iscode) can be used to check to see if the object is Python code. Some other Python decompilers in fact do this. 
+However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis). 
 
-But to support deparsing across Python versions, we need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We do this via another cross-version disassembly program called `xdis`. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+As the the term "disassembly" (in contrast to "scanning") implies, there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
 In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
 
-But we massage the instruction stream even more. This is called "ingestion". Again make a passes over the instruction stream for the sole purpose of making grammar parsing easier.
+But we massage the instruction stream even more. This is called "ingestion". Again this makes passes over the instruction stream. It does this for the sole purpose of making grammar parsing easier.
 
 Consider for example this Python code:
 
