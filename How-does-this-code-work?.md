@@ -13,7 +13,7 @@ Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. 
 
 I think a more appropriate word here would be "Disassembler". At any rate that is closer to how the various scanners here function. However, in contrast to disassembly, we make additional transformations described below.
 
-So already I have a little explaining to do for how we get the bytecodes. In Python, the modules `load` and [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) do this; `load` reads a CPython-compiled file and `marshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
+So already I have a little explaining to do for how we get the bytecodes. In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library do this; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
 
 However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis). 
 
