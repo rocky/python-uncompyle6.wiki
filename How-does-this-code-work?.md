@@ -9,22 +9,19 @@ Scanning
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
 
-Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. And the tokens are CPython byte-code instructions.
-Scanning here has very little or nothing to do with regular expressions.
+Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. And the tokens are CPython byte-code instructions. Scanning here has very little or nothing to do with regular expressions.
 
-I think a more appropriate word here would be "Disassembler". At any rate that's how the various scanners here function.
+I think a more appropriate word here would be "Disassembler". At any rate that is closer to how the various scanners here function. However, in contrast to disassembly, we make additional transformations described below.
 
-So already I have a little explaining to do for how we get the bytecodes. That is done via the Python modules `load` and `marshal`; `load` reads CPython compiled file and `marshal` extracts this into a "code" object.
+So already I have a little explaining to do for how we get the bytecodes. In Python, modules `load` and `marshal` do this; `load` reads CPython compiled file and `marshal` extracts this into a "code" object. However we need the same functions that work for bytecodes that may be different from the running Python. So we can't use these version-specific modules, but instead needs something that is cross version. 
 
-If we only needed to desparse CPython bytecodes from CPython running the same version, code for this package could be shortened by using Python's library modules such as the disassembly module [dis](https://docs.python.org/3/library/dis.html), or the Marshal library [marshal](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal); [types.CodeType()](https://docs.python.org/3/library/types.html?highlight=codetype#types.CodeType) can be used to create a new Python Code object and [inspect.iscode](https://docs.python.org/3/library/inspect.html?highlight=iscode#inspect.iscode) can be used to check to see if the object is Python code.
+If we only needed to desparse CPython bytecodes from CPython running the same version, code for this package could be shortened by using Python's library modules such as the disassembly module [dis](https://docs.python.org/3/library/dis.html), or the Marshal library [marshal](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal); [types.CodeType()](https://docs.python.org/3/library/types.html?highlight=codetype#types.CodeType) can be used to create a new Python Code object and [inspect.iscode](https://docs.python.org/3/library/inspect.html?highlight=iscode#inspect.iscode) can be used to check to see if the object is Python code. Some other Python decompilers in fact do this. 
 
-But to support deparsing across Python versions, we need to deal with the fact that Python bytecode opcodes and the "code" types have changed. Therefore we need to routines equivalent routines those for each version. And this code needs to be written in a way that it can be run on several Python versions.
-
-We do this via another cross-version disassembly program called `xdis`. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+But to support deparsing across Python versions, we need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We do this via another cross-version disassembly program called `xdis`. As the the term "disassembly" implies (in contrast to "scanning"), there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
 In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
- 
-But we massage the instruction stream even more. Right now, this too is called "disassembly" but I will probably change it later to something like "ingest". Again make a passes over the instruction stream for the sole purpose of making grammar parsing easier. 
+
+But we massage the instruction stream even more. This is called "ingestion". Again make a passes over the instruction stream for the sole purpose of making grammar parsing easier.
 
 Consider for example this Python code:
 
@@ -161,7 +158,7 @@ Escapes in the format string are:
     %{...} evaluate ... in context of N
     %% literal '%'
     %p evaluate N setting precedence
-    
+
     * indicates an argument (A) required.
 
 A`%` may be followed by a number (C) in square brackets, which makes the format engine walk down to `N[C]` before evaluating the escape code.
