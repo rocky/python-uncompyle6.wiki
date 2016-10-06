@@ -151,7 +151,7 @@ Escapes in the format string are:
     %c  evaluate children N[A] recursively*
     %C  evaluate children N[A[0]]..N[A[1]-1] recursively, separate by A[2]*
     %P  same as %C but sets operator precedence
-    %,  print ',' if last %C only printed one item (for tuples--unused)
+    %,  print ',' if last %C only printed one item (for tuples, used mostly on the LHS)
     %|  tab to current indentation level
     %+ increase current indentation level
     %- decrease current indentation level
