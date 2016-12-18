@@ -6,11 +6,18 @@ So here are some tips for people who want to foil uncompyle6.
 
 uncompyle6 works off of final release bytecode within a release. So there are intermediary bytecodes that uncompyle doesn't support. Python 3.6 is a good case in point. For Python 3.6.0a1 3 different magic numbers were used and that reflected slight differences in Python bytecode. So a number of Python 3.6.0a1 release won't work with uncompyle6. 
 
+## Use a python bytecode obfuscator 
+
 As mentioned in README.md the PJOrion obfuscated code won't work as is. 
 
 If you have a file with say 32,000 assignment statements that will slow down uncompyle6. I have a possible patch for that but I'm not sure it works well. (Note though that pycdc doesn't suffer from this problem.)
 
+## Use complex control flow
+
 Right now detecting control flow is difficult and too often wrong with complex nested if's and and's with execption handling. 
+
+Python has these weird "else" form on `try, `whole`, and `exception pyuncdc get horribly confused by these and to some extent unocmpiles does as well
+
 
 ## Write custom Python bytecode
 
