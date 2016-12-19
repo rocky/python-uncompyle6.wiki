@@ -16,8 +16,7 @@ If you have a file with say 32,000 assignment statements that will slow down unc
 
 Right now detecting control flow is difficult and too often wrong with complex nested if's and and's with execption handling. 
 
-Python has these weird "else" form on `try, `whole`, and `exception pyuncdc get horribly confused by these and to some extent unocmpiles does as well
-
+Python has these weird "else" form on `try, `for`, and `while` statements. `pyuncdc` might not support them and `uncompyle6` often gets horribly confused by these. 
 
 ## Write custom Python bytecode
 
