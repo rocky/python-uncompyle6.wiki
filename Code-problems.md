@@ -4,8 +4,8 @@ Right now I'm thinking that the best I can probably do is run a sanity grammar c
 
 Specifically:
 
-*  `break`, or `continue` statements which are not inside a loop
-*  `return` statements outside of function
+* `break`, or `continue` statements which are not inside a loop
+* `return` statements outside of function
 * inline operators (e.g. `+=`) inside non-statement expressions (e.g. `if`)
 
 In theory there is a way to write a the grammar that handles these. Specifically the grammar has _l_stmts_ for statements inside a loop. But the proliferation of the grammar to include both _l_stmts_ and _stmts_ apparently became too unwieldy and at some point in the past this idea was largely dropped. (The proliferation in the grammar is sort of like the difference between grammars that don't allow you to specify operator precedence and those that do.)
