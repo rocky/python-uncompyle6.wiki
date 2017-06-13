@@ -1,5 +1,5 @@
 One of my pet peeves has been the vagueness of reporting
-a line number as a position in a program. Go's [Pos type](https://golang.org/pkg/go/token/#Pos type) that is used in Go's AST is more informed in that it can encode the line number, file name, column number and byte offset all very compactly as a pointer. Even better, though, would be extend this to an interval or a pointer to a tuple of Pos'es.  What makes this work or makes it sparse is that the number of "interesting locations" in a program, whether a single point or a pair of points, is sparse compared to the number of bytes of a program.
+a line number as a position in a program. Go's [Pos type](https://golang.org/pkg/go/token/#Pos) type that is used in Go's AST is more informed in that it can encode the line number, file name, column number and byte offset all very compactly as a pointer. Even better, though, would be extend this to an interval or a pointer to a tuple of Pos'es.  What makes this work or makes it sparse is that the number of "interesting locations" in a program, whether a single point or a pair of points, is sparse compared to the number of bytes of a program.
 
 I used this idea in the [debugger I did for Go](https://github.com/rocky/ssa-interp). It would be cool if Go used its Pos idea more pervasively.
 
