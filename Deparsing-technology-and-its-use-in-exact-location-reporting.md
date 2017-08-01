@@ -19,8 +19,8 @@ a grammar rule like
 
 And then we can associate that with Python code: `a = 0` using the abstract syntax tree nodes (and their attributes) rooted at that "assign" nonterminal. Of course, close to the grammar "start" symbol there's a grammar for Python that has the expected Python grammar derivations:
 
-        stmts ::= stmt+
-        stmt ::= assign_stmt |  ...
+    stmts ::= stmt+
+    stmt ::= assign_stmt |  ...
 
 But one thing to notice is that if the code generation in later Python releases changes, the top-level grammar generally doesn't. So we don't need to change those grammar rules above describing the kinds of Python statements.
 
