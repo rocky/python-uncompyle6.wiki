@@ -12,16 +12,21 @@ Suppose my CPython byte code is:
 
 A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with attributes 0, and "a" respectively attached to the two tokens. There is grammar rule, "assign", that matches `LOAD_CONST STORE_NAME` (via grammar rules for "expr" and "designator"). 
 
-From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign".  And then we can associate that with Python code: `a = 0` using the abstract syntax tree nodes (and their attributes) rooted at that "assign" nonterminal. Of course, close to the grammar "start" symbol there's a grammar for Python that has the expected Python grammar derivations:
+From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign" using
+a grammar rule like
 
-        stmts ::= stmts stmt
-        stmt ::= assign |  ...
+   assign_smt ::= expr designator
+
+And then we can associate that with Python code: `a = 0` using the abstract syntax tree nodes (and their attributes) rooted at that "assign" nonterminal. Of course, close to the grammar "start" symbol there's a grammar for Python that has the expected Python grammar derivations:
+
+        stmts ::= stmt+
+        stmt ::= assign_stmt |  ...
 
 But one thing to notice is that if the code generation in later Python releases changes, the top-level grammar generally doesn't. So we don't need to change those grammar rules above describing the kinds of Python statements.
 
 And vice versa. If new grammar is added to Python, as it probably uses the same kinds of code generation at lower levels for assignment statements so we don't have to change those patterns either.
 
-I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parser.py#L258-L260) and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/semantics/pysource.py#L233) for the more of the gory details of bytecode deparsing of the above assignment statement. I omitted, for example, operator precedence, and template-driven semantic actions.
+I'm waving my hands and simplifying a lot. See [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/parser.py#L330-L350) and [here](https://github.com/rocky/python-uncompyle6/blob/master/uncompyle6/semantics/consts.py#L158) for the more of the gory details of bytecode deparsing of the above assignment statement. I omitted, for example, operator precedence, and template-driven semantic actions.
 
 But one eerie thing about this code is that people, myself included, are amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
