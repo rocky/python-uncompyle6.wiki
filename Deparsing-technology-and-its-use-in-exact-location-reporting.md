@@ -7,8 +7,8 @@ But now here's another totally different idea.  In any language you can always g
 
 Suppose my CPython byte code is:
 
-     LOAD_CONST 0
-     STORE_NAME a
+    LOAD_CONST 0
+    STORE_NAME a
 
 A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with attributes 0, and "a" respectively attached to the two tokens. There is grammar rule, "assign", that matches `LOAD_CONST STORE_NAME` (via grammar rules for "expr" and "designator"). 
 
