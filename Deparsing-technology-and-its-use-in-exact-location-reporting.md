@@ -15,7 +15,7 @@ A scanner turns this into a token sequence "LOAD_CONST" and "STORE_NAME" with at
 From those tokens (or rather, CPython instructions), we can derive non-terminal grammar symbol "assign" using
 a grammar rule like
 
-   assign_smt ::= expr designator
+    assign_smt ::= expr designator
 
 And then we can associate that with Python code: `a = 0` using the abstract syntax tree nodes (and their attributes) rooted at that "assign" nonterminal. Of course, close to the grammar "start" symbol there's a grammar for Python that has the expected Python grammar derivations:
 
