@@ -1,4 +1,4 @@
-Decompiling in debugging and location reporting add stuff here
+Decompiling in debugging and location reporting
 =============================================
 
 Abstract:
