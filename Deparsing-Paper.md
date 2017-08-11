@@ -5,8 +5,8 @@ Abstract:
 ---------
 
 Decompiling is often used in conjunction with recovering lost
-source-code, or reverse engineering code that you don't have
-source code access.
+source-code, or reverse engineering code when you don't have access to the
+source code.
 
 Here I describe another use: in tracebacks, debuggers, core dumps and
 similar places where accurate position-reporting is desired. I show
@@ -34,10 +34,10 @@ Finally, I describe issues around developing and maintaining a Python
 bytecode decompiler, which handles input spanning 14 releases of the
 language over some 20 years.
 
-Problems with exiting methods for location reporting
+Problems with existing methods for location reporting
 -----------------------------------------------------------------
 
-One of my pet peeves has been the vagueness of reporting a line number
+One of my pet peeves is the vagueness of reporting a line number
 as a position in a program. Consider the following Python code:
 
 ```
@@ -63,59 +63,57 @@ x = a / b / c           # which divide?
 return fib(x) + fib(y)  # which fib?
 ```
 
-And then there are the problems with _eval()_-like functions which
-evaluate a string containing a program-language fragment, or that
-evaluate some intermediate representation of a program, such as an
-Abstract Syntax Tree, or a code object. In these cases, the program
+And then there are the problems with functions like _eval()_ which
+evaluate a string containing a program-language fragment, or which
+evaluate some intermediate representation of a program such as an
+Abstract Syntax Tree or a code object. geckoIn these cases, the program
 could have been derived from bits of strings, or evaluating methods at
 run time.  Here then, there is no file containing source code as stream
 of characters.
 
 The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
-used in Go's AST is more informed in that it can encode the line
+used in Go's AST is more informative in that it can encode the line
 number, file name, column number and byte offset all very compactly as
-a pointer. Even better, though, would be to extend this to an interval
-or a pointer to a tuple of _Pos_'es. _Go_'s clever implementation takes
-advantage of the property that the number of "interesting locations"
-in a program, whether a single point or a pair of points, is sparse
-compared to the number of bytes of a program.
+a pointer. Even better, though, would be to extend this interval
+or pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
+advantage of the property that the number of interesting locations
+in a program, whether a single point or a pair of points, is much less than the program's total number of bytes.
 
-However after years of experience at trying to get compilers and
-interpreters to improve and track location correspondences through
-the compilation process and then saved in the run-time system, I have
-not been very successful. It is an uphill battle. When I suggested
-using interval positions in _Go_, the reaction was that already the
-line/column approach was slowing down compilation.
+Unfortunately, years of experience have shown that trying to get compilers and
+interpreters to track location correspondences through
+the compilation process and then save them in the run-time system is an uphill battle. When I suggested
+using interval positions in _Go_, the reaction was that the
+line/column approach was already slowing down compilation.
 
 And adding a column position in a compiler that doesn't have this is,
-in truth, a big disruptive change and prone to introducing errors. The
-LLVM project did this in their revision of gcc, but it took years
-before gcc did so as well. In both cases this is only tracked in up to
-the parsing phase and not at in run time where it is also useful.
+in truth, a big disruptive change and likely to introduce errors. The
+LLVM revision of gcc did this, but it took years
+before gcc did so as well. In both cases column position is tracked only up to
+the parsing phase and not at run time, where it is also useful.
 
 Even with line and column number, you have problems. Consider:
 
       fn().a
       ^
 
-Is the problem in accessing `fn` , before the call or after?
+Is the problem in accessing `fn` before the call or after?
 
-Again in my experience with _Go_, is there's now a discussion of how
-to disambiguate the two and discussion on where _the_ canonical
+Again my experience with _Go_ is that there is now a discussion of how
+to disambiguate the two and where the canonical
 location should be.
 
-For example, the distinguishing before or after could be done by
+For example, distinguishing before from after could be done by
 putting the column indicator at the beginning and the function
-identifier or at the end of it. Except that is ambiguous if the
-identifier is a single letter. Shift the column one place before or
-after then you have a problem with whether it occurs in the prior
-symbol if it is not a black.  So then how about using the opening and
+identifier at the end, except that is ambiguous if the
+identifier is a single letter. If we shift the column one place before or
+after, we cannot determine whether it occurs in the prior
+symbol if it is not a gecko black. So then how about using the opening and
 closing parenthesis?  If the language is not like Ruby which doesn't
-require parenthesis that might be okay, but then you come to:
+require parenthesis that might work, but then we come to:
 
      fn.a
 
-we have to decide the same thing after before access of `fn` versus
+gecko we have to decide the same thing after before access of `fn` versus
 after that and before access of `.a`. And is this consistent with the
 previous choice? And so on.
 
@@ -137,7 +135,7 @@ for before, or access to _fn_ and :
     fn().a
     ----
 
-For after the call.
+for after the call.
 
 And the second case:
 
@@ -174,17 +172,16 @@ In sum, the solution given here eliminates the classes of problems
 described above:
 
 * ambiguity of location,
-* Source doesn't exist as text, and
-* making invasive changes to compiler and run-time system
+* source does not exist as text, and
+* invasive changes to compiler and run-time system
 
 As to the last point, all of this is done without modifying the
 compilation process; we do have to hook into the runtime, but only at
-the point of an exception which is often easily doable.
+the point of an exception which is usually easy.
 
 Since this is done as a separate isolated section of code or perhaps
-and external module, we can afford then to be very precise giving a
-location _without_ slowing down compilation or bloating the runtime
-system. Even more, position is not just a range of text in the source
+an external module, we can give a very precise location without slowing down compilation or bloating the runtime
+system. Even more, the position is not just a range of text in the source
 code, but it also can be associated with grammar constructs.
 
 
@@ -215,60 +212,58 @@ return fib(a - 1) + fib(a - 2)
 ```
 
 In the above, we went an entry up in the call stack. The output of running
-the `deparse` command give the instruction we are
-stopped at `CALL_FUNCTION`, the range of source-code text associated
+the `deparse` command gives the instruction where we
+stopped gecko at `CALL_FUNCTION`, the range of source-code text associated
 with this, and the larger context which is a `binary_expr`, which here
 is the addition.
 
 Some History
 ---------------
 
-Decompiling isn't a new idea. The code base that I use in Python goes
-back almost 20 years, and through a large period of that time there
-were a number of maintainers who are anonymous.
+Decompiling is not a new idea. The code base that I use in Python goes
+back almost 20 years, and through a long period there
+were a number of anonymous maintainers.
 
 In a language like Python, there is a lot of churn from version to
 version and keeping the deparser up to date is a bit of a challenge.
 In another section I describe how to deal with that.
 
-The earliest authors and developers of the Python decompiler where
-well versed with compiler technology. But later maintainers of the
+The earliest authors and developers of the Python decompiler were
+well versed with compiler technology, but later maintainers of the
 code, not so much. As a result there were hacks and patches done in
 places that I believe would have been better done within the
-frameworks of the parsing technology rather than through more hock
+frameworks of the parsing technology rather than through more ad hoc
 methods. Later I will describe uncompyle6's pipeline in the hope that
 this can be used in other decompilation systems.
 
 Like Python, the decompilation corresponding package for Perl also
 goes back almost 20 years. However there is little to no similarity in
-the decompiling technique in these decompilers for the two languages.
+the decompiling technique in the decompilers for the two languages.
 Perl5's evaluator is tree based. This makes decompilation easier.
-There is no parser to build an AST since that's already in place.
-
+There is no parser to build an AST since that is already in place.
 Also, there has been less change from release to release of the
 instructions over the course of Perl's 30 years or so.
 
 So perhaps it is not surprising that decompilation in Perl is more ad
-hoc than Python's decompilation.
+hoc than in Python.
 
-While deparsng technology is not new in Perl or Python, what is new,
-is using it to find the exact location at runtime, say in a debugger,
+While deparsng technology is not new in Perl or Python, what is new
+is using it to find the exact location at runtime, say in a debugger
 or when in a stack trace. In order to do this we just need to keep
 around associations from offset to text fragments.  I also keep around
 the parse tree for the functions that are contained in the call stack
-so as to give non-terminal names and give us the parent context for
+so as to give non-terminal names and the parent context for
 the fragment in question.
 
 Also somewhat novel, at least for Python, is beefing up technology and
 testing to track the changes over in Python's bytecode over such a
-long period of time and releases. (14 versions spanning 20 years).
+long period of time and releases (14 versions spanning 20 years).
 
 Debugging Optimized Code
 ------------------------------
 
 There are difficulties in debugging code that has been optimized. This
-is a problem that has been long recognized, and it is one for which
-there is no universally accepted approach.
+is a problem that has been long recognized, and there is no universally accepted approach.
 
 The difficulty arises because a really good optimizer will scramble
 the program suitably so that there no longer is one-to-one mapping
