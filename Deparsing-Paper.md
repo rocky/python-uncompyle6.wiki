@@ -180,8 +180,8 @@ described above:
 
 As to the last point, all of this is done without modifying the
 compilation process; we do have to hook into the runtime, but only at
-the point of an exception which is usually easy. Many time the language has in place
-a callback hook mechanism for handling runtime exceptions.
+the point of an exception which is usually easy. Often the language has in place
+a callback-hook mechanism for handling runtime exceptions.
 
 Since this is done as a separate isolated section of code or perhaps
 an external module, we can give a very precise location without
