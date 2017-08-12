@@ -283,7 +283,7 @@ can be moved around, duplicated, or eliminated. Similarly from the
 instruction point of view, an instruction might correspond to several
 different places in the source code all at once, or an instruction
 might represent an aspect of execution that is implicit in the
-program, and therefore has no corresponding text. Stack cleanup on
+program, and therefore has no corresponding text. Stack clean up on
 leaving a block of code is an example of this. (We cannot associate
 this with the end terminator for the compound statement, for example,
 because Python does not have such a text construct, and a single
@@ -367,23 +367,24 @@ As an example, for the following Python code:
     else:
         return f(x)
 
-when we decompile with _uncompyle6_ the bytecode produced by Python
-for the above an equivalent form is produced:
+when we decompile with _uncompyle6_ the bytecode produced by the C
+Python interpreter, equivalent source code is produced:
 
     return x or f(x)
 
-We may decide we like this formulation better. On the other hand, if we had:
+We may decide we like this formulation better. On the other hand, if
+we had started with instead:
 
     JUMP_ABSOLUTE = 100
     ...
     if op == JUMP_ABSOLUTE:
 
-And this deparses to:
+this deparses to:
 
     if op == 100:
 
-we probably want to keep our orginal formulation was is more verbose for
-clarity and readability.
+Here we probably want to keep our orginal formulation at it was
+intentionally more verbose for clarity, flexibility, and readability.
 
 The kinds of peephole optimizations done by Perl interpreter are often
 undoable and the Perl decompiler makes the reverse transformation when
