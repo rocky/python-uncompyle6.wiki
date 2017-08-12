@@ -113,7 +113,7 @@ or after the identifier, then there may ambiguity as to which token is
 indicated when there is another token like `+` at that position and
 not a blank space. So then how about using the opening and closing
 parenthesis instead?  This is okay if language is not like Ruby which
-doesn't require parenthesis.  But then quickly come to consider:
+doesn't require parenthesis.  But then you quickly come to consider:
 
      fn.a
 
