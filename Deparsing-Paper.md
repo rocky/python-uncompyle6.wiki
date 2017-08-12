@@ -99,7 +99,7 @@ Even with line and column number, you have problems. Consider:
       fn().a
       ^
 
-Is the problem in accessing `fn` before the call or after?
+Is the problem in accessing `fn` before the call or accessing the result after?
 
 In my experience with _Go_, this feature sparked a discussion of how
 to disambiguate the two and where the canonical location should be.
