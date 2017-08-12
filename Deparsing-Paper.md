@@ -44,7 +44,7 @@ as a position in a program. Consider the following Python code:
 prev = [100] + range(3)
 def boom(p):
   x = prev[prev[p]]
-boom(0)
+...
 ```
 
 If you run this in Python you'll get:
