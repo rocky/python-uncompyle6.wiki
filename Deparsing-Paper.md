@@ -72,8 +72,8 @@ AST objects. Either way, there is no file containing source code as
 stream of characters.
 
 The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
-used in Go's AST is more informative in that it can encode the line
-number, file name, column number and byte offset all very compactly as
+used in Go's AST is more informative in that it encodes the line
+number, file name, and column number all very compactly as
 a pointer. Even better, though, would be to extend this interval or
 pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
 advantage of the property that the number of interesting locations in
@@ -113,7 +113,7 @@ or after the identifier, then there may ambiguity as to which token is
 indicated when there is another token like `+` at that position and
 not a blank space. So then how about using the opening and closing
 parenthesis instead?  This is okay if language is not like Ruby which
-doesn't require parenthesis.  But then quicly come to consider:
+doesn't require parenthesis.  But then quickly come to consider:
 
      fn.a
 
