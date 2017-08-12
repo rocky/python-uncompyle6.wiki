@@ -191,7 +191,8 @@ also can be associated with grammar constructs.
 
 
 I close this section with another example, using my Python 3 debugger
-which use uncompyle6's deparsing routines on a simple-minded
+which uses uncompyle6's decompilation routines. This is the interaction 
+of the debugger in debugging a simple-minded
 implementation of the Fibonacci function:
 
 
