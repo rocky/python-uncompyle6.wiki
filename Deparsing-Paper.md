@@ -25,7 +25,7 @@ I show how decompilation also advances the art of debugging optimized
 code.
 
 Although effecting a pervasive change in a compiler is arduous and
-error-prone, the decompiler can be developed independently.
+error-prone, the decompiler can be developed somewhat independently.
 
 I also describe a pipeline for a Python decompiler, and show
 similarities with a conventional programming-language compiler.
