@@ -64,8 +64,8 @@ return fib(x) + fib(y)  # which fib?
 ```
 
 And then there are the problems with functions like _eval()_ which
-evaluate a string containing a program-language fragment, or which
-evaluate some intermediate representation of a program such as an
+evaluate either a string containing a program-language fragment, or 
+some intermediate representation of a program such as an
 Abstract Syntax Tree or a code object. In these cases, the program is
 created at run time, either from strings, or method calls which create
 AST objects. Either way, there is no file containing source code as
