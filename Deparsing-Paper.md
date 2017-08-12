@@ -358,18 +358,18 @@ source code, we will be able to understand why the two are
 equivalent. And in some cases, we might decide to rewrite
 the program along the lines of the transformed program.
 
-As an example, in Python when we deparse:
+As an example, when we decompile with _uncompyle6_ the bytecode produced by Python:
 
     if x:
         return x
     else:
         return f(x)
 
-the deparser produces the equivalent form:
+the decompiler produces an equivalent form:
 
     return x or f(x)
 
-We may like this formulation better. On the other hand, if we had:
+We may decide we like this formulation better. On the other hand, if we had:
 
     JUMP_ABSOLUTE = 100
     ...
