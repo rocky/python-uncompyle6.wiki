@@ -358,7 +358,7 @@ source code, we will be able to understand why the two are
 equivalent. And in some cases, we might decide to rewrite
 the program along the lines of the transformed program.
 
-As an example, when we decompile with _uncompyle6_ the bytecode produced by Python:
+As an example, when we decompile with _uncompyle6_ the bytecode produced by Python that follows:
 
     if x:
         return x
