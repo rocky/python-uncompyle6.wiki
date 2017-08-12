@@ -31,7 +31,7 @@ I also describe a pipeline for a Python decompiler, and show
 similarities with a conventional programming-language compiler.
 
 Finally, I describe issues around developing and maintaining a Python
-bytecode decompiler, which handles input spanning 14 releases of the
+bytecode decompiler, which handles input spanning 15 releases of the
 language over some 20 years.
 
 Problems with existing methods for location reporting
