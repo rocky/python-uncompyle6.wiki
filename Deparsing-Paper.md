@@ -5,8 +5,8 @@ Abstract:
 ---------
 
 Decompiling is often used in conjunction with recovering lost
-source-code, or reverse engineering code when you don't have access to the
-source code.
+source-code, or reverse engineering code when you don't have access to
+the source code.
 
 Here I describe another use: in tracebacks, debuggers, core dumps and
 similar places where accurate position-reporting is desired. I show
@@ -64,7 +64,7 @@ return fib(x) + fib(y)  # which fib?
 ```
 
 And then there are the problems with functions like _eval()_ which
-evaluate either a string containing a program-language fragment, or 
+evaluate either a string containing a program-language fragment, or
 some intermediate representation of a program such as an
 Abstract Syntax Tree or a code object. In these cases, the program is
 created at run time, either from strings, or method calls which create
@@ -73,8 +73,8 @@ stream of characters.
 
 The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
 used in Go's AST is more informative in that it encodes the line
-number, file name, and column number all very compactly as
-a pointer. Even better, though, would be to extend this interval or
+number, file name, and column number all very compactly as a
+pointer. Even better, though, would be to extend this interval or
 pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
 advantage of the property that the number of interesting locations in
 a program, whether a single point or a pair of points, is much smaller
@@ -99,7 +99,8 @@ Even with line and column number, you have problems. Consider:
       fn().a
       ^
 
-Is the problem in accessing `fn` before the call or accessing the result after?
+Is the problem in accessing `fn` before the call or accessing the
+result after?
 
 In my experience with _Go_, this feature sparked a discussion of how
 to disambiguate the two and where the canonical location should be.
@@ -117,8 +118,9 @@ doesn't require parenthesis.  But then you quickly come to consider:
 
      fn.a
 
-and have to decide the same kind of issue when you come to the `.`, an object accessor 
-And is the somewhat arbitrary decision made earlier consistent with this decision? And so on.
+and have to decide the same kind of issue when you come to the `.`, an
+object accessor And is the somewhat arbitrary decision made earlier
+consistent with this decision? And so on.
 
 Even with all this hand wringing, the place ultimately chosen might
 cause confusion. For example in the standard C Python implementation,
@@ -191,7 +193,7 @@ also can be associated with grammar constructs.
 
 
 I close this section with another example, using my Python 3 debugger
-which uses uncompyle6's decompilation routines. This is the interaction 
+which uses uncompyle6's decompilation routines. This is the interaction
 of the debugger in debugging a simple-minded
 implementation of the Fibonacci function:
 
@@ -353,19 +355,20 @@ come the additional steps of untangling or explaining the
 transformations.
 
 So, I believe that if we just present the code simply, the way the
-computer sees it, and if we have reference to the original
-source code, we will be able to understand why the two are
-equivalent. And in some cases, we might decide to rewrite
-the program along the lines of the transformed program.
+computer sees it, and if we have reference to the original source
+code, we will be able to understand why the two are equivalent. And in
+some cases, we might decide to rewrite the program along the lines of
+the transformed program.
 
-As an example, when we decompile with _uncompyle6_ the bytecode produced by Python that follows:
+As an example, for the following Python code:
 
     if x:
         return x
     else:
         return f(x)
 
-the decompiler produces an equivalent form:
+when we decompile with _uncompyle6_ the bytecode produced by Python
+for the above an equivalent form is produced:
 
     return x or f(x)
 
