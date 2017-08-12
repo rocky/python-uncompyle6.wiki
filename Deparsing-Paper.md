@@ -590,7 +590,7 @@ the attribute of that instruction, so having a fixed location of it
 helps.  Right now, we have just one set of semantic-action routines to
 cover all grammars.
 
-#### AST and displayJUMP_IF_TRUE POP_TOP
+#### AST and display
 
 To simplify the display complexities caused by adding the singleton rule, the AST
 display routine is jiggered to hide such singleton derivations between
