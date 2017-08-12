@@ -620,11 +620,15 @@ rather than create a chain like:
 ### Semantic actions - walking the AST
 
 As mentioned above, we do not necessarily have to use all pieces of
-the AST, just enough to recreate the source. In any compiler that maps
-high-level constructs (i.e. more abstract, and thus shorter, sequences)
-into longer, lower-level constructs, we expect that there will be
-places where a token or text might be duplicated. So a decompiler just
-needs to use one of those copies.
+the AST, just enough to recreate the source. (So in that sense the
+tree created from instructions isn't all that abstract: in contrast to
+a conventional AST for a high-level language, little to none of the
+input tokens/instructions have been discarded)
+
+In any compiler that maps high-level constructs (i.e. more abstract,
+and thus shorter, sequences) into longer, lower-level constructs, we
+expect that there will be places where a token or text might be
+duplicated. So a decompiler just needs to use one of those copies.
 
 Here is an example. Suppose we have a loop that iterates over variable
 _i_. There may be code to initialize _i_ before entering the loop and
