@@ -246,8 +246,8 @@ this can be used in other decompilation systems.
 Like Python, the corresponding decompilation package for Perl also
 goes back almost 20 years. However there is little to no similarity in
 the decompiling technique in the decompilers for the two languages.
-Perl5's evaluator is tree based. This makes decompilation easier.
-There is no parser to build an AST since that is already in place.
+Perl5's evaluator is tree based. This makes decompilation easier:
+no parser is needed to build an AST since that is already in place.
 Also, there has been less change from release to release of the
 instructions over the course of Perl's 30 years or so.
 
