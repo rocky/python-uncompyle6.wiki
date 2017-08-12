@@ -77,7 +77,7 @@ number, file name, and column number all very compactly as
 a pointer. Even better, though, would be to extend this interval or
 pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
 advantage of the property that the number of interesting locations in
-a program, whether a single point or a pair of points, is much less
+a program, whether a single point or a pair of points, is much smaller
 than the program's total number of bytes.
 
 Unfortunately, years of experience have shown that trying to get
