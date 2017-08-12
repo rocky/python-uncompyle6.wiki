@@ -117,9 +117,8 @@ doesn't require parenthesis.  But then you quickly come to consider:
 
      fn.a
 
-and have to decide the same thing after before access of `fn` versus
-after that and before access of `.a`. And is this consistent with the
-previous choice? And so on.
+and have to decide the same kind of issue when you come to the `.`, an object accessor 
+And is the somewhat arbitrary decision made earlier consistent with this decision? And so on.
 
 Even with all this hand wringing, the place ultimately chosen might
 cause confusion. For example in the standard C Python implementation,
@@ -231,7 +230,7 @@ back almost 20 years, and through a long period there were a number of
 anonymous maintainers.
 
 In a language like Python, there is a lot of churn from version to
-version and keeping the deparser up to date is a bit of a challenge.
+version and keeping the decompiler up to date is a bit of a challenge.
 In another section I describe how to deal with that.
 
 The earliest authors and developers of the Python decompiler were
@@ -253,7 +252,7 @@ instructions over the course of Perl's 30 years or so.
 So perhaps it is not surprising that decompilation in Perl is more ad
 hoc than in Python.
 
-While deparsng technology is not new in Perl or Python, what is new
+While decompiling technology is not new in Perl or Python, what is new
 is using it to find the exact location at runtime, say in a debugger
 or when in a stack trace. In order to do this we just need to keep
 around associations from offset to text fragments.  I also keep around
