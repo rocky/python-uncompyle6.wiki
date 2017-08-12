@@ -266,23 +266,23 @@ There are difficulties in debugging code that has been optimized. This
 is a problem that has been long recognized, and there is no universally accepted approach.
 
 The difficulty arises because a really good optimizer will scramble
-the program suitably so that there no longer is one-to-one mapping
+the program so that there no longer is one-to-one mapping
 between instructions and source-code constructs. Some source code
 instructions can be moved around, duplicated, or eliminated. Similarly
 from the instruction point of view, an instruction might correspond to
-several different places in the source code all at once. Or an
+several different places in the source code all at once, or an
 instruction might represent an aspect of execution that is implicit in
-the program, and therefore doesn't have corresponding text. Stack
-cleanup on leaving a block of code is an example of this. (If you
-think you could associate this with the end terminator for the
-compound statement, note for example that Python doesn't have such a
+the program, and therefore has no corresponding text. Stack
+cleanup on leaving a block of code is an example of this. (We cannot
+associate this with the end terminator for the
+compound statement, for example, because Python does not have such a
 text construct, and a single newline can close several compound
 statements.)
 
-To work on debuggers in at all, you have to roll up your sleeves and
-get your hands plenty dirty. The additional complexity involved with
-there is code optimization just make this task harder, so it is
-understandable and forgivable that this aspect has largely been ignored.
+To work on debuggers at all, we have to roll up our sleeves and
+get our hands plenty dirty. The additional complexity involved when
+there is code optimization just makes this task harder, so it is
+understandable that this aspect has largely been ignored.
 
 Here is a canonical tricky problem debugging optimized code.
 Suppose the source code looks like:
@@ -308,20 +308,20 @@ as:
 	end
 
 
-Suppose you get an error in the hoisted code, specifically a divide
+Suppose we get an error in the hoisted code, specifically a divide
 by zero error in evaluating `x / z`.
 
-If you're trying to figure out what went wrong you are trying to asses
-why `z` is zero. You really don't care about all the stuff after the
+If we try to figure out what went wrong, we are trying to assess
+why `z` is zero. We really do not care about all the stuff after the
 `t1` assignment in the hoisted code such as what is in the _condition_
 or the unconditional code that appears in the _then_ and _else_
 branches.
 
-In fact, i is helpful to know that you can just forget about all of
-that. What you are interested in is that how `t1` got its value.
-And that is exactly is shown in the deparsed code.
+In fact, it is helpful to know that we can just forget about all of
+that. What we are interested in is that how `t1` got its value.
+And that is exactly what is shown in the deparsed code.
 
-You might be puzzled about the assignment to `t1` since you didn't
+The assignment to `t1` might look like a puzzle since we did not
 write `t1` anywhere. It would be nice if the optimizer recorded
 somewhere its actions. That way you'd know that this code was
 hoisted. Realistically, there is no optimizer in widespread use that
@@ -331,27 +331,26 @@ encountered.
 But if there were information, a decompiler could help here since it
 has a parse tree of the source code. So it could feed the source code
 or abstract syntax tree to some sort of code comparison analyzer
-which also has access to original source.
+which also has access to the original source.
 
-Currently, programmers debugging optimized code will typically have to
-consciously or unconsciously these steps and one of them is a mental
+Currently, programmers debugging optimized code typically have to
+perform these steps consciously or unconsciously. They do a mental
 decompilation to understand what the program was actually doing.  So
-we've just assisted a step there by turning what might be an
-unfamiliar language -- bytecode, or machine instructions -- into the
+we have just assisted a step by turning what might be an
+unfamiliar language -- bytecode or machine instructions -- into the
 programming language that the programmer is already familiar with.
 
-In other words, one service a computer can do to assist debugging
-optimized code is to as simply and naturally as possible describe
-what's there first. From that the additional steps of
-unmangle or explaining the transformations come second.
+In other words, one way a computer can assist debugging
+optimized code is to describe what is there as simply and naturally as possible. Then come the additional steps of
+untangling or explaining the transformations.
 
-So, I believe that if you just present the code, simply, the way the
-computer sees it, if the programmer has reference to the original
-source code, the programmer will be able to understand why the two are
-equivalent. And in some cases, the programmer might decide to rewrite
+So, I believe that if we just present the code simply, the way the
+computer sees it, and if we have reference to the original
+source code, we will be able to understand why the two are
+equivalent. And in some cases, we might decide to rewrite
 the program along the lines of the transformed program.
 
-As an example, in Python when you deparse:
+As an example, in Python when we deparse:
 
     if x:
         return x
@@ -362,7 +361,7 @@ the deparser produces the equivalent form:
 
     return x or f(x)
 
-You may decide that you like this formulation better. On the other hand, if you had:
+We may like this formulation better. On the other hand, if we had:
 
     JUMP_ABSOLUTE = 100
     ...
@@ -372,13 +371,15 @@ And this deparses to:
 
     if op == 100:
 
+gecko (If ... and ...  )
+
 The kinds of peephole optimizations done by Perl interpreter are often
 undoable and the Perl decompiler makes the reverse transformation when
 it can.  In Python some reversable peephole optimizations can
-sometimes be covered by additional grammar rules.
+be covered by additional grammar rules.
 
-However an optimization simplifies code, that transformation is not
-reversable An example of this in Python is where this code:
+However when an optimization simplifies code, that transformation is not
+reversable. An example of this in Python is where this code:
 
     if 1:
       statement
@@ -387,18 +388,18 @@ gets simplified in bytecode to:
 
     statement
 
-If given the line number associated with the original source code
-which is often around in the bytecode a programmer can easily infer
-out what the transformation that Python interpreter made, and why. More
-generally, there may artifacts other than a line number, such as the
-existence of certain dead code that tool might use to warn of such a
+Given the line number associated with the original source code,
+which is often around in the bytecode, we can easily infer
+what transformation the Python interpreter made, and why. More
+generally, there may artifacts other than line numbers, such as
+some dead code, that a tool might use to warn of such a
 situation.
 
 
-In contrast to the simple-minded approach above using decompilation,
+In contrast to this simple approach using decompilation,
 most of the other approaches to debugging optimized code involve
 changes to the compilation system to include additional
-information. That can be an adjunct to decompilation information.
+information. This can be an adjunct to decompilation information.
 
 My own experience in debugging optimized code using decompilation has
 been positive.
@@ -415,77 +416,75 @@ The Python decompiler, _uncompyle6_, uses this decompiling pipeline:
 *  parse using a grammar - (custom grammar rules may added)
 *  work on AST to recreate source text and map offsets to fragments of text
 
-This should look somewhat familiar compiler writers; it is similar to
+This should look somewhat familiar to compiler writers; it is similar to
 the classic compiler pipeline:
 
 * scanning tokens
 * parse using a grammar
-* work on AST (e.g type checking, instruction generation)
+* work on AST (e.g., type checking, instruction generation)
 * register allocation, optimization, final instruction assembly
 
-In this light, decompiling is _much_ simpler than parsing.
+In this light, decompiling is much simpler than parsing.
 
-For example we don't need to do type checking or register allocation.
+For example we do not need to do type checking or register allocation.
 
 And in decompilation it simplifies things to assume the input is well
-formed. So we don't even have to understand or all the instructions or
-understand it in full gory detail, but instead just enough to recreate
+formed. So we do not even have to understand all the instructions in full gory detail, but instead just enough to recreate
 the source.
 
-Below we go into more depth of each decompilation phases.
+Below we go into more depth of each decompilation phase.
 
 ### Scanning
 
-In conventional compilers technology you scan characters and build up
-tokens, like identifier or string. Tokens you have an additional
+In conventional compiler technology we scan characters and build up
+tokens, like identifier or string. Tokens have an additional
 attribute like 5 for number or "rocky" for string.
 
 In a decompiler, the token is an instruction. The token name is then
-the opcode name and the additional attribute is generally the operands
+the opcode name and the additional attribute is generally the operand
 of the instruction.
 
 ### Token massaging
 
-In uncompyle6 we do this for constructs that take a variable-length
+In uncompyle6 we do geckothis for constructs that take a variable-length
 number of arguments where the count is recorded as an attribute of an
 instruction. For example: we see a `BUILD_LIST` instruction that is
 expecting two items instead of using a generic rule like:
 
  `list ::= expr* BUILD_LIST`
 
-we create a custom grammar rule:
+so we create a custom grammar rule:
  `list ::= expr expr BUILD_LIST_2`
 
 This speeds up parsing by reducing the number of possible rules that
 match. It also reduces the possibility of ambiguous parses. Right
 after disassembly we make a pass to convert such opcode names.
 
-You might think that at the first point where we turn `BUILD_LIST` into
-`BUILD_LIST2` why not just go ahead and add the grammar rule? We will
-describe why that isn't done in the Parsing section
+Why not just go ahead and add the grammar rule at the first point where we turn `BUILD_LIST` into
+`BUILD_LIST2`? I will
+explain in the Parsing section
 
 ### Control Flow
 
-When there is little to no branch optimization, e.g. changing the
+When there is little to no branch optimization, gecko (i.e.?)e.g., changing the
 targets of an unconditional jump instruction that jump to other
-unconditional jump instructions, you can often come up with a grammar
-that doesn't need special treatment of control flow. The nesting and
+unconditional jump instructions, we can often come up with a grammar
+that does not need special treatment of control flow. The nesting and
 sequencing of compound statements follows well what grammars can
-track.  Early versions of Python didn't do branch optimization, so the
-decompiler for that didn't have much in the way of control-flow analysis.
+track.  Early versions of Python did not do branch optimization, so the
+their decompilers did not have much in the way of control-flow analysis.
 
-Over time more an more branch optimization took place. Any serious
+Over time more branch optimization took place. Any serious
 deparser for Python 3.6 will need some sort of control-flow analysis.
 
 The approach used in uncompyle6 is to add pseudo bracketing
 tokens. The first one introduced was `COME_FROM`. Later the name was
-refined to indicate the larger compound structure, e.g. `COME_FROM_LOOP`
+refined to indicate the larger compound structure, e.g., `COME_FROM_LOOP`
 
 Local inspection of bytecode around an offset is sometimes all that is
 needed to distinguish two similar kinds of Python constructs.  For
 example, to distinguish `a and b` from `if a: b`, an instruction in the
-`if` statement sets will push a block on the evaluation stack while
-that is not so for an `and` expression.
+`if` statement sets will push a block on the evaluation stack but not for an `and` expression.
 
 I am currently working on full flow-control analysis via basic blocks
 and dominator regions.
@@ -493,17 +492,16 @@ and dominator regions.
 
 ### Parsing
 
-In "Scanning" section above, we added a custom parse rule as a result
+In the "Scanning" section above, we added a custom parse rule as a result
 of seeing `BUILD_LIST` with a attribute of 2 (the list contains two
 items). We said this was done "before parsing" not "after
-disassembly".  You may think that "after disassembly" precisely the
-same thing as "before parsing", and while that is roughly true it is
-not strictly true here. As with conventional compilers there is a
+disassembly."  Note that "after disassembly" is not strictly the
+same thing as "before parsing." As with conventional compilers there is a
 tokenization phase and parsing phase. So these are distinct with
-respect the the larger plan.
+respect to the larger plan.
 
 Since we support multiple versions of Python we use different grammars
-for each version.  So before adding that custom grammar rule, there is
+for each version.  So before adding the custom grammar rule, there is
 some code to pull in the right grammar for that version of Python.
 
 In a conventional compiler, the grammar is unambiguous: we want a given
@@ -518,47 +516,45 @@ grammars.
 #### Making grammars look similar
 
 These may seem obvious, but it is worth mentioning. At the top level
-of the grammar symbols for both the AST used by the compiler and the
+of the grammar, symbols for the AST used by both the compiler and the
 decompiler can and should be the same. For example, generally a
 programming language has statements, and those might be simple
-statements and compound statement, with the compound statements taking
+or compound, with the compound statements taking
 different forms like _if_ statements, _loop_ statements and so on.
 
 For interoperability it is desirable to make the decompiler's
-nonterminals which generally appear at the top a tree match those
-names used in the compilers AST. Again these would be the names for
-_statements_, _if statement_  and so on.
+nonterminals which generally appear at the top of a tree match the
+names used in the compiler's AST. Again these would be the names for
+_statements_, _if statement_,  and so on.
 
-Unavoidably though, there has to be some point at which these differ
+Unavoidably, though, there has to be some point at which these differ
 since ultimately the source code and object code are different
 languages.
 
 One other area of grammar-rule writing that I encountered helps in
-handling multiple grammars for what is logically single language
-n(albeit with slight variations between versions). There are sometimes
+handling multiple grammars for what is logically a single language
+n (albeit with slight variations between versions). There are sometimes
 additional rules in place grouping one or more terminal symbols so
-that at the next level up a grammar rule can be the same between
+that at the next level, up a grammar rule can be the same as that between
 two grammars.
 
-As a specific example, in Python version 2.6 the sequence
+As a specific example, the Python version 2.6 sequence
 `JUMP_IF_TRUE POP_TOP` was combined into a single opcode
 `POP_JUMP_IF_TRUE` in Python 2.7.
 
-So rather than have this rule for the Python 2.7 grammar:
-
-    testtrue_then ::= expr POP_JUMP_IF_TRUE
-
-and this one for the Python 2.6 grammar:
+So rather than have this rule for the Python 2.6 grammar:
 
     testtrue_then ::= expr JUMP_IF_TRUE POP_TOP
 
+and this one for the Python 2.7 grammar:
 
-There is this rule for both Python 2.6, 2.7, and others:
+    testtrue_then ::= expr POP_JUMP_IF_TRUE
+
+there is a single rule for Python 2.6, 2.7, and others:
 
     testtrue_then ::= expr jmp_true
 
-
-with the corresponding rules for `jmp_true`, e.g. for Python 2.6:
+with the corresponding rules for `jmp_true`, e.g., for Python 2.6:
 
     jmp_true ::= JUMP_TRUE POP_TOP
 
@@ -580,16 +576,16 @@ the attribute of that instruction, so having a fixed location of it
 helps.  Right now, we have just one set of semantic-action routines to
 cover all grammars.
 
-#### AST and display
+#### AST and displayJUMP_IF_TRUE POP_TOP
 
-To simplify display caused by adding that singleton rule, the AST
+To simplify the display complexities caused by adding the singleton rule, the AST
 display routine is jiggered to hide such singleton derivations between
 nonterminals.
 
-Another AST simplification we do is to mark certain nonterminals as
+Another AST simplification is to mark certain nonterminals as
 being list-oriented. This effect is deeper than visual display though.
 When the AST tree builder is building nodes for those kinds
-of nonterminals, it appends them to a list. For example:
+of nonterminals, it appends them to a list, for example:
 
     stmts -> [stmt, stmt, stmt]
 
@@ -603,26 +599,25 @@ rather than create a chain like:
 
 ### Semantic actions - walking the AST
 
-As mentioned before, we don't necessarily have to use all pieces of
+As mentioned above, we do not necessarily have to use all pieces of
 the AST, just enough to recreate the source. In any compiler that maps
-high-level constructs (i.e. more abstract and thus shorter sequences)
-into longer, lower-level constructs, you expect that there will be
+high-level constructs (i.e. more abstract, and thus shorter, sequences)
+into longer, lower-level constructs, we expect that there will be
 places where a token or text might be duplicated. So a decompiler just
 needs to use one of those copies.
 
-Here's an example. Suppose you have a loop that iterates over variable
+Here is an example. Suppose we have a loop that iterates over variable
 _i_. There may be code to initialize _i_ before entering the loop and
 another instruction to increment the variable _i_. But in the source
-code the variable might appear only once as in:
+code the variable might appear only once:
 
 ```
 for i in range(10):
    print(i)
 ```
 
-In Python, this particular situation doesn't happen, but still
-duplication occurs in other complicated ways. Specifically function
-information an be obtained from either part of Python's code structure
+This particular situation does not occur in Python, but duplication occurs in other complicated ways. Specifically, function
+information can be obtained from either part of Python's code structure
 for that function or from the instructions that dynamically create the
 function.
 
@@ -633,116 +628,108 @@ function.
 
 A big challenge in the Python decompiler code base is maintaining it
 as new releases come out. Right now there is a new Python release
-about every year. And the code currently supports 15 or so
+about every year, and the code currently supports 15 or so
 releases. More often than not, both the programming language and
 bytecode change.
 
-It is desirable for a number of reasons to store changes as sets of
-differences rather than fully independent code:
+It is desirable to store changes as sets of
+differences rather than fully independent code for a number of reasons:
 
-* changes in opcodes mean changes in grammar rules; using differences the
-  correspondence is more clear, similarly
-* changes in grammar can lead to changes in semantic actions
-* When a bug is found, naturally, it is found a particular release. Keeping differences facilitates understanding what other releases may be effected.
-* Noting differences between release aids in writing other tools. For example, when I started writing a bytecode-to-bytecode converter, totally independent of the decompiler, having listed the version-to-version differences was helpful here.
+* Changes in opcodes mean changes in grammar rules, and using differences makes the
+  correspondence clearer; similarly -
+* Changes in grammar can lead to changes in semantic actions
+* When a bug is found, naturally, it is found a particular release. Keeping differences facilitates understanding what other releases may be affected.
+* Noting differences between release aids in writing other tools. For example, when I started writing a bytecode-to-bytecode converter totally independent of the decompiler, having the version-to-version differences listed was helpful.
 
 The way we handle this in _uncompyle6_ is via Object-Oriented
-subclassing. The base class however isn't the first version of
+subclassing. The base class however is not the first version of
 Python. Instead we use some middle version for each of the Python 2
-and Python 3 releases and work off of that.
+and Python 3 releases and work from that.
 
-Often changes are small, although occasionally there are large
-changes. That is why for example the base class for Python 3 is
+Usually changes are small, although occasionally there are large
+changes. That is why, for example, the base class for Python 3 is
 different from Python 2.
 
-Whenever one works with differences, one needs a way not only to add
-new things, but also a way to remove them. As a result, although a bit
+Whenever we work with differences, we need a way not only to add
+new things, but also a way to remove things. As a result, although a bit
 unusual, I have extended the Earley Algorithm parser so that it can
 remove grammar rules.
 
 ## Testing
 
 As any compiler developer knows, testing is important. It is also
-generally time consuming since there is a lot of data or programs that
+generally time consuming since a lot of data or programs
 need to be tested and the compilation process is usually not that speedy.
 
-We some common-practice techniques for testing; some are often used in
-software engineering, but need a little adaption for compilers.  And
-techniques that are in common use in compiler development, we can't
-use without some adaption.
+We use common-practice techniques for testing, some of which are often used in
+software engineering but need a little adaption for compilers. Some techniques that are in common use in compiler development also require adaption.
 
-Since, as mentioned before, running a full test suite takes a long
-time, we have run quick unit tests first. These target specific bits
-of code the most precisely, so when they fail generally you know
-very narrowly what isolated section of code to look at and fix.
+Since, as mentioned above, running a full test suite takes a long
+time, we run quick unit tests first. These target specific bits
+of code precisely, so when they fail we generally know
+what isolated section of code to look at and fix.
 
 Daniel Bradburn also recently introduced hypothesis testing into the code
-base.
+base. gecko (what this relate to?)
 
-We use three free (for open-source project) continuous integration
-services: CircleCI, Travis and Appveyor. This also helps out with
+We use three free (for open-source projects) continuous-integration
+services: CircleCI, Travis and Appveyor. These help out with
 running massive regression tests in parallel. With Travis we can cover
-may different Python releases which are run in parallel. On CircleCI
+many different Python releases which are run in parallel. On CircleCI
 we do massive testing using the full installed Python system library.
 And Appveyor handles testing on Microsoft Windows.
 
 Another testing technique from software development is measuring code
 coverage. However in _uncompyle6_, recall that some of our "code" is
 grammar rules.  So I have extended the parser system to record grammar
-coverage in the reduction rules. As mentioned before ,rules get pulled
+coverage in the reduction rules. As mentioned above, rules get pulled
 in via subclassing. So looking at grammar coverage has been helpful in
-deciding what rules should go where, what rules to remove, and what
+deciding which rules should go where, which rules to remove, and which
 additional tests are needed.
 
 A common testing technique used especially in compiler testing is
-"round tripping", or performing that some series of transformations
-that should lead back exactly to the starting point.
+"round tripping," or performing some series of transformations
+which should lead back exactly to the starting point. Applied here, this would mean either compiling source, decompiling that and then checking that the source code is the same with some
+fuzzing with respect to say indentation or comments. 
 
-Applied here, this would mean either compiling source, decompiling
-that and then checking that the source code is the same with some
-fuzzing with respect to say indentation or comments. For this to work
+For this to work
 however, we would need to make sure that the source code formatting is
 exactly the same as the output we reproduce. Since this requires
-additional work, we do not do this. A slight variation of this we
-could do is available only in later versions of Python: go one step
-further and compare ASTs generated from the source code.
-
-This removes the inessential source-code differences such as comments
+additional work, we do not do this. A better variation is available in later versions of Python: go one step further and compare ASTs generated from the source code. This removes the inessential source-code differences such as comments
 and indentation style.
 
-Something similar which we do is start out with bytecode rather than
-the source code, decompiling that, and then compile that again. The
-end result bytecode should match the original bytecode with some
-fuzzing.  However this too is not without problems.
+Something similar is to start out with bytecode rather than
+the source code, decompile that, and then compile again. The
+resulting bytecode should match the original bytecode with some
+fuzzing.  
 
+However this, too, is not without problems.
 Although it is rare, Python does optimize code. (An example of this
 was given earlier.) So the source reproduced will represent optimized
-code. We could carry this one step further and do again.
+code. We could carry this one step further and do it again.
 
-For a limited set of programs that we know will rountrip, we do this
-kind of test starting with bytecode. But note that just doing only
-2/3's of the round trip will still find errors: decompile bytecode, compile
+For a limited set of programs that we know will roundtrip, we do this
+kind of test starting with bytecode. But note that doing only
+two-thirds of the round trip will still find errors: decompile bytecode, compile
 source code. In that last step, compiling source code, we often find
-errors because source code we produced isn't valid.
+errors because source code we produced is not valid.
 
-In Python, as in other large systems there already is a test suite for
-checking Python's distributed library code. Since those programs are
+In Python, as in other large systems, there already is a test suite for
+checking the distributed library code. Since those programs are
 self checking, those programs too can be decompiled and run.
 
 # Summary
 
-I introduce the idea of using a decompiler in order to show where a
-program is at any given time and mention its use in runtime errors,
-stack traces and debuggers. I also show how it may be useful in
-debugging optimized code. I then present the design of a decompiler
-for Python and show how it is like a conventional compiler, possibly
-much simpler. I imagine many of the issues and solutions we described
-in the parsing and AST section other compiler writers have encountered
-and dealt with in similar fashion. Finally, I discuss the day-to-day
-issue issues of testing. Again, I imagine this will also be familiar
+I introduce the idea of using a decompilers in order to show where a
+program is at any given time. They are useful in runtime errors,
+stack traces and debuggers, and also in
+debugging optimized code. The design of a decompiler
+for Python is much like that of a conventional compiler, possibly
+much simpler, and many of the issues other compiler writers have encountered can be dealt with in a familiar fashion (see the Parsing and AST sections). Finally, I discuss the day-to-day
+issue issues of testing. Again, this will also be familiar
 those who have worked with compilers.
 
-I hope that this paper serves to demystify a decompilers and encourage
-its use more widely in other languages so that in the future there
-less ambiguity of error reporting, and more assistance in debugging
+I hope that this paper serves to demystify decompilers and encourage
+their use more widely in other languages so that in the future there
+is less ambiguity of error reporting and more assistance in debugging
 optimized code. There is still much to do.
