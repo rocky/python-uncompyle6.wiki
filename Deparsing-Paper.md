@@ -47,7 +47,7 @@ def boom(p):
 ...
 ```
 
-If you run this in Python you'll get:
+If you run this in Python and you get:
 
 ```
 IndexError: list index out of range
