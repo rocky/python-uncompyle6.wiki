@@ -140,7 +140,7 @@ for before, or access to _fn_ and :
 
 for after the call. See below for how to disambiguate in a language like Ruby where parentheses are optional.
 
-And the second case:
+And in the second situation involving object accessors:
 
     fn.a
     --
