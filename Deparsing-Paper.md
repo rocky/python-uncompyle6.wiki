@@ -66,30 +66,33 @@ return fib(x) + fib(y)  # which fib?
 And then there are the problems with functions like _eval()_ which
 evaluate a string containing a program-language fragment, or which
 evaluate some intermediate representation of a program such as an
-Abstract Syntax Tree or a code object. geckoIn these cases, the program
-could have been derived from bits of strings, or evaluating methods at
-run time.  Here then, there is no file containing source code as stream
-of characters.
+Abstract Syntax Tree or a code object. In these cases, the program is
+created at run time, either from strings, or method calls which create
+AST objects. Either way, there is no file containing source code as
+stream of characters.
 
 The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
 used in Go's AST is more informative in that it can encode the line
 number, file name, column number and byte offset all very compactly as
-a pointer. Even better, though, would be to extend this interval
-or pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
-advantage of the property that the number of interesting locations
-in a program, whether a single point or a pair of points, is much less than the program's total number of bytes.
+a pointer. Even better, though, would be to extend this interval or
+pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
+advantage of the property that the number of interesting locations in
+a program, whether a single point or a pair of points, is much less
+than the program's total number of bytes.
 
-Unfortunately, years of experience have shown that trying to get compilers and
-interpreters to track location correspondences through
-the compilation process and then save them in the run-time system is an uphill battle. When I suggested
-using interval positions in _Go_, the reaction was that the
-line/column approach was already slowing down compilation.
+Unfortunately, years of experience have shown that trying to get
+compilers and interpreters to track location correspondences through
+the compilation process and then save them in the run-time system is
+an uphill battle. When I suggested using interval positions in _Go_,
+the reaction was that the line/column approach was already slowing
+down compilation.
 
 And adding a column position in a compiler that doesn't have this is,
 in truth, a big disruptive change and likely to introduce errors. The
-LLVM revision of gcc did this, but it took years
-before gcc did so as well. In both cases column position is tracked only up to
-the parsing phase and not at run time, where it is also useful.
+LLVM project, a fork of the GNU Compiler Collection (GCC), did
+this. However it took years before a corresponding change was added to
+GCC as well. In both cases, column position is tracked only up to the
+parsing phase and not at run time, where it is also useful.
 
 Even with line and column number, you have problems. Consider:
 
@@ -98,31 +101,32 @@ Even with line and column number, you have problems. Consider:
 
 Is the problem in accessing `fn` before the call or after?
 
-Again my experience with _Go_ is that there is now a discussion of how
-to disambiguate the two and where the canonical
-location should be.
+In my experience with _Go_, this feature sparked a discussion of how
+to disambiguate the two and where the canonical location should be.
 
-For example, distinguishing before from after could be done by
-putting the column indicator at the beginning and the function
-identifier at the end, except that is ambiguous if the
-identifier is a single letter. If we shift the column one place before or
-after, we cannot determine whether it occurs in the prior
-symbol if it is not a gecko black. So then how about using the opening and
-closing parenthesis?  If the language is not like Ruby which doesn't
-require parenthesis that might work, but then we come to:
+For example, distinguishing before call from after could be done by
+putting the column indicator at the beginning of the identifier, at
+the "f"; if the column position was position of last letter, the "n",
+then this might be after the call. Except that is ambiguous if the
+identifier is a single letter. If we shift the column one place before
+or after the identifier, then there may ambiguity as to which token is
+indicated when there is another token like `+` at that position and
+not a blank space. So then how about using the opening and closing
+parenthesis instead?  This is okay if language is not like Ruby which
+doesn't require parenthesis.  But then quicly come to consider:
 
      fn.a
 
-gecko we have to decide the same thing after before access of `fn` versus
+and have to decide the same thing after before access of `fn` versus
 after that and before access of `.a`. And is this consistent with the
 previous choice? And so on.
 
-And even with all this hand wringing, the place ultimately chosen
-might cause confusion. For example in the standard C Python
-implementation, the line number reported in a multi-line string
-happens to be the line number at the end of the string, rather than
-the line number of the beginning of a string. I thought this
-confusing the first time I encountered it.
+Even with all this hand wringing, the place ultimately chosen might
+cause confusion. For example in the standard C Python implementation,
+the line number reported in a multi-line string happens to be the line
+number at the end of the string, rather than the line number of the
+beginning of a string. I thought this confusing the first time I
+encountered it.
 
 A much cleaner, clearer solution using less thought is to supply
 an interval. Here the examples above become:
@@ -180,9 +184,10 @@ compilation process; we do have to hook into the runtime, but only at
 the point of an exception which is usually easy.
 
 Since this is done as a separate isolated section of code or perhaps
-an external module, we can give a very precise location without slowing down compilation or bloating the runtime
-system. Even more, the position is not just a range of text in the source
-code, but it also can be associated with grammar constructs.
+an external module, we can give a very precise location without
+slowing down compilation or bloating the runtime system. Even more,
+the position is not just a range of text in the source code, but it
+also can be associated with grammar constructs.
 
 
 I close this section with another example, using my Python 3 debugger
@@ -211,18 +216,19 @@ return fib(a - 1) + fib(a - 2)
        -----------------------
 ```
 
-In the above, we went an entry up in the call stack. The output of running
-the `deparse` command gives the instruction where we
-stopped gecko at `CALL_FUNCTION`, the range of source-code text associated
-with this, and the larger context which is a `binary_expr`, which here
-is the addition.
+In the above, we went an entry up in the call stack. The output of
+running the `deparse` command gives us:
+
+* the instruction where we are  stopped. Above it is at the `CALL_FUNCTION` instruction.
+* The source-code text associated with this, and
+* the larger context which is a `binary_expr`, which here is an addition.
 
 Some History
 ---------------
 
 Decompiling is not a new idea. The code base that I use in Python goes
-back almost 20 years, and through a long period there
-were a number of anonymous maintainers.
+back almost 20 years, and through a long period there were a number of
+anonymous maintainers.
 
 In a language like Python, there is a lot of churn from version to
 version and keeping the deparser up to date is a bit of a challenge.
@@ -236,7 +242,7 @@ frameworks of the parsing technology rather than through more ad hoc
 methods. Later I will describe uncompyle6's pipeline in the hope that
 this can be used in other decompilation systems.
 
-Like Python, the decompilation corresponding package for Perl also
+Like Python, the corresponding decompilation package for Perl also
 goes back almost 20 years. However there is little to no similarity in
 the decompiling technique in the decompilers for the two languages.
 Perl5's evaluator is tree based. This makes decompilation easier.
@@ -263,21 +269,21 @@ Debugging Optimized Code
 ------------------------------
 
 There are difficulties in debugging code that has been optimized. This
-is a problem that has been long recognized, and there is no universally accepted approach.
+is a problem that has been long recognized, and there is no
+universally accepted approach.
 
 The difficulty arises because a really good optimizer will scramble
-the program so that there no longer is one-to-one mapping
-between instructions and source-code constructs. Some source code
-instructions can be moved around, duplicated, or eliminated. Similarly
-from the instruction point of view, an instruction might correspond to
-several different places in the source code all at once, or an
-instruction might represent an aspect of execution that is implicit in
-the program, and therefore has no corresponding text. Stack
-cleanup on leaving a block of code is an example of this. (We cannot
-associate this with the end terminator for the
-compound statement, for example, because Python does not have such a
-text construct, and a single newline can close several compound
-statements.)
+the program so that there no longer is one-to-one mapping between
+instructions and source-code constructs. Some source code instructions
+can be moved around, duplicated, or eliminated. Similarly from the
+instruction point of view, an instruction might correspond to several
+different places in the source code all at once, or an instruction
+might represent an aspect of execution that is implicit in the
+program, and therefore has no corresponding text. Stack cleanup on
+leaving a block of code is an example of this. (We cannot associate
+this with the end terminator for the compound statement, for example,
+because Python does not have such a text construct, and a single
+newline can close several compound statements.)
 
 To work on debuggers at all, we have to roll up our sleeves and
 get our hands plenty dirty. The additional complexity involved when
@@ -308,41 +314,41 @@ as:
 	end
 
 
-Suppose we get an error in the hoisted code, specifically a divide
-by zero error in evaluating `x / z`.
+Suppose we get an error in the hoisted code, specifically a divide by
+zero error in evaluating `x / z`.
 
-If we try to figure out what went wrong, we are trying to assess
-why `z` is zero. We really do not care about all the stuff after the
-`t1` assignment in the hoisted code such as what is in the _condition_
-or the unconditional code that appears in the _then_ and _else_
-branches.
+If we try to figure out what went wrong, we are trying to assess why
+`z` is zero. We really do not care about all the stuff after the `t1`
+assignment in the hoisted code such as what is in the _condition_ or
+the unconditional code that appears in the _then_ and _else_ branches.
 
 In fact, it is helpful to know that we can just forget about all of
-that. What we are interested in is that how `t1` got its value.
-And that is exactly what is shown in the deparsed code.
+that. What we are interested in is that how `t1` got its value.  And
+that is exactly what is shown in the deparsed code.
 
-The assignment to `t1` might look like a puzzle since we did not
-write `t1` anywhere. It would be nice if the optimizer recorded
-somewhere its actions. That way you'd know that this code was
+The assignment to `t1` might look like a puzzle since we did not write
+`t1` anywhere. It would be nice if the optimizer recorded somewhere
+its actions. That way you'd know that this code was
 hoisted. Realistically, there is no optimizer in widespread use that
 does this in a way that is accessible to a programmer when an error is
 encountered.
 
 But if there were information, a decompiler could help here since it
 has a parse tree of the source code. So it could feed the source code
-or abstract syntax tree to some sort of code comparison analyzer
-which also has access to the original source.
+or abstract syntax tree to some sort of code comparison analyzer which
+also has access to the original source.
 
 Currently, programmers debugging optimized code typically have to
 perform these steps consciously or unconsciously. They do a mental
 decompilation to understand what the program was actually doing.  So
-we have just assisted a step by turning what might be an
-unfamiliar language -- bytecode or machine instructions -- into the
-programming language that the programmer is already familiar with.
+we have just assisted a step by turning what might be an unfamiliar
+language -- bytecode or machine instructions -- into the programming
+language that the programmer is already familiar with.
 
-In other words, one way a computer can assist debugging
-optimized code is to describe what is there as simply and naturally as possible. Then come the additional steps of
-untangling or explaining the transformations.
+In other words, one way a computer can assist debugging optimized code
+is to describe what is there as simply and naturally as possible. Then
+come the additional steps of untangling or explaining the
+transformations.
 
 So, I believe that if we just present the code simply, the way the
 computer sees it, and if we have reference to the original
@@ -371,12 +377,13 @@ And this deparses to:
 
     if op == 100:
 
-gecko (If ... and ...  )
+we probably want to keep our orginal formulation was is more verbose for
+clarity and readability.
 
 The kinds of peephole optimizations done by Perl interpreter are often
 undoable and the Perl decompiler makes the reverse transformation when
-it can.  In Python some reversable peephole optimizations can
-be covered by additional grammar rules.
+it can.  In Python some reversable peephole optimizations can be
+covered by additional grammar rules.
 
 However when an optimization simplifies code, that transformation is not
 reversable. An example of this in Python is where this code:
@@ -446,45 +453,52 @@ of the instruction.
 
 ### Token massaging
 
-In uncompyle6 we do geckothis for constructs that take a variable-length
-number of arguments where the count is recorded as an attribute of an
-instruction. For example: we see a `BUILD_LIST` instruction that is
-expecting two items instead of using a generic rule like:
+In _uncompyle6_ we change the opcode name for those opcodes that take
+a variable number of arguments. Here, the the number of arguments for
+a specific instruction, found as an operand of the instruction, is
+appended to the opcode name. For example: if we see a `BUILD_LIST`
+instruction which an argument of 2 (is operates on the top two
+expressions on the stack), instead of using a generic rule like:
 
- `list ::= expr* BUILD_LIST`
+    list ::= expr* BUILD_LIST
 
-so we create a custom grammar rule:
- `list ::= expr expr BUILD_LIST_2`
+we create a custom grammar rule:
 
-This speeds up parsing by reducing the number of possible rules that
-match. It also reduces the possibility of ambiguous parses. Right
-after disassembly we make a pass to convert such opcode names.
+    list ::= expr expr BUILD_LIST_2
 
-Why not just go ahead and add the grammar rule at the first point where we turn `BUILD_LIST` into
-`BUILD_LIST2`? I will
-explain in the Parsing section
+This speeds up parsing by reducing the number of possible grammar
+rules that can be applied. It also reduces the possibility of ambiguous
+parses. Right after disassembly we make a pass to convert such opcode
+names.
+
+Why not just go ahead and add the grammar rule at the first point
+where we turn `BUILD_LIST` into `BUILD_LIST2`? I will explain in the
+Parsing section
 
 ### Control Flow
 
-When there is little to no branch optimization, gecko (i.e.?)e.g., changing the
-targets of an unconditional jump instruction that jump to other
+When there is little to no branch optimization, e.g., changing
+the targets of an unconditional jump instruction that jump to other
 unconditional jump instructions, we can often come up with a grammar
 that does not need special treatment of control flow. The nesting and
 sequencing of compound statements follows well what grammars can
-track.  Early versions of Python did not do branch optimization, so the
-their decompilers did not have much in the way of control-flow analysis.
+track.  Early versions of Python did not do branch optimization, so
+the their decompilers did not have much in the way of control-flow
+analysis.
 
-Over time more branch optimization took place. Any serious
-deparser for Python 3.6 will need some sort of control-flow analysis.
+Over time more branch optimization took place. Any serious deparser
+for Python 3.6 will need some sort of control-flow analysis.
 
 The approach used in uncompyle6 is to add pseudo bracketing
 tokens. The first one introduced was `COME_FROM`. Later the name was
-refined to indicate the larger compound structure, e.g., `COME_FROM_LOOP`
+refined to indicate the larger compound structure, e.g.,
+`COME_FROM_LOOP`
 
 Local inspection of bytecode around an offset is sometimes all that is
 needed to distinguish two similar kinds of Python constructs.  For
-example, to distinguish `a and b` from `if a: b`, an instruction in the
-`if` statement sets will push a block on the evaluation stack but not for an `and` expression.
+example, to distinguish `a and b` from `if a: b`, an instruction in
+the `if` statement sets will push a block on the evaluation stack but
+not for an `and` expression.
 
 I am currently working on full flow-control analysis via basic blocks
 and dominator regions.
@@ -492,11 +506,11 @@ and dominator regions.
 
 ### Parsing
 
-In the "Scanning" section above, we added a custom parse rule as a result
-of seeing `BUILD_LIST` with a attribute of 2 (the list contains two
-items). We said this was done "before parsing" not "after
-disassembly."  Note that "after disassembly" is not strictly the
-same thing as "before parsing." As with conventional compilers there is a
+In the "Scanning" section above, we added a custom parse rule as a
+result of seeing `BUILD_LIST` with a attribute of 2 (the list contains
+two items). We said this was done "before parsing" not "after
+disassembly."  Note that "after disassembly" is not strictly the same
+thing as "before parsing." As with conventional compilers there is a
 tokenization phase and parsing phase. So these are distinct with
 respect to the larger plan.
 
@@ -661,16 +675,19 @@ As any compiler developer knows, testing is important. It is also
 generally time consuming since a lot of data or programs
 need to be tested and the compilation process is usually not that speedy.
 
-We use common-practice techniques for testing, some of which are often used in
-software engineering but need a little adaption for compilers. Some techniques that are in common use in compiler development also require adaption.
+We use common-practice techniques for testing, some of which are often
+used in software engineering but need a little adaption for
+compilers. Some techniques that are in common use in compiler
+development also require adaption.
 
 Since, as mentioned above, running a full test suite takes a long
-time, we run quick unit tests first. These target specific bits
-of code precisely, so when they fail we generally know
-what isolated section of code to look at and fix.
+time, we run quick unit tests first. These target specific bits of
+code precisely, so when they fail we generally know what isolated
+section of code to look at and fix.
 
-Daniel Bradburn also recently introduced hypothesis testing into the code
-base. gecko (what this relate to?)
+Daniel Bradburn also recently introduced hypothesis testing into the
+code base as another means to get broader coverage with a small
+amount of code.
 
 We use three free (for open-source projects) continuous-integration
 services: CircleCI, Travis and Appveyor. These help out with
@@ -688,20 +705,24 @@ deciding which rules should go where, which rules to remove, and which
 additional tests are needed.
 
 A common testing technique used especially in compiler testing is
-"round tripping," or performing some series of transformations
-which should lead back exactly to the starting point. Applied here, this would mean either compiling source, decompiling that and then checking that the source code is the same with some
-fuzzing with respect to say indentation or comments. 
+"round tripping," or performing some series of transformations which
+should lead back exactly to the starting point. Applied here, this
+would mean either compiling source, decompiling that and then checking
+that the source code is the same with some fuzzing with respect to say
+indentation or comments.
 
-For this to work
-however, we would need to make sure that the source code formatting is
-exactly the same as the output we reproduce. Since this requires
-additional work, we do not do this. A better variation is available in later versions of Python: go one step further and compare ASTs generated from the source code. This removes the inessential source-code differences such as comments
-and indentation style.
+For this to work however, we would need to make sure that the source
+code formatting is exactly the same as the output we reproduce. Since
+this requires additional work, we do not do this. A better variation
+is available in later versions of Python: go one step further and
+compare ASTs generated from the source code. This removes the
+inessential source-code differences such as comments and indentation
+style.
 
 Something similar is to start out with bytecode rather than
 the source code, decompile that, and then compile again. The
 resulting bytecode should match the original bytecode with some
-fuzzing.  
+fuzzing.
 
 However this, too, is not without problems.
 Although it is rare, Python does optimize code. (An example of this
@@ -721,13 +742,14 @@ self checking, those programs too can be decompiled and run.
 # Summary
 
 I introduce the idea of using a decompilers in order to show where a
-program is at any given time. They are useful in runtime errors,
-stack traces and debuggers, and also in
-debugging optimized code. The design of a decompiler
-for Python is much like that of a conventional compiler, possibly
-much simpler, and many of the issues other compiler writers have encountered can be dealt with in a familiar fashion (see the Parsing and AST sections). Finally, I discuss the day-to-day
-issue issues of testing. Again, this will also be familiar
-those who have worked with compilers.
+program is at any given time. They are useful in runtime errors, stack
+traces and debuggers, and also in debugging optimized code. The design
+of a decompiler for Python is much like that of a conventional
+compiler, possibly much simpler, and many of the issues other compiler
+writers have encountered can be dealt with in a familiar fashion (see
+the Parsing and AST sections). Finally, I discuss the day-to-day issue
+issues of testing. Again, this will also be familiar those who have
+worked with compilers.
 
 I hope that this paper serves to demystify decompilers and encourage
 their use more widely in other languages so that in the future there
