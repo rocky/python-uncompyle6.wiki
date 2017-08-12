@@ -263,7 +263,8 @@ the fragment in question.
 
 Also somewhat novel, at least for Python, is beefing up technology and
 testing to track the changes over in Python's bytecode over such a
-long period of time and releases (14 versions spanning 20 years).
+long period of time and releases (15 versions spanning 20 years and variations
+on individual versions).
 
 Debugging Optimized Code
 ------------------------------
@@ -324,7 +325,7 @@ the unconditional code that appears in the _then_ and _else_ branches.
 
 In fact, it is helpful to know that we can just forget about all of
 that. What we are interested in is that how `t1` got its value.  And
-that is exactly what is shown in the deparsed code.
+that is exactly what is shown in the decompiled code.
 
 The assignment to `t1` might look like a puzzle since we did not write
 `t1` anywhere. It would be nice if the optimizer recorded somewhere
