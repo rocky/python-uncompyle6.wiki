@@ -55,7 +55,7 @@ IndexError: list index out of range
 
 But which index caused the problem?
 
-Or how about errors in:
+Or how about errors in these lines:
 
 ```
 [x[0] for x in d[i] if got[j] == e[j]] # which index?
