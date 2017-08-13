@@ -21,13 +21,13 @@ giving a pattern for writing decompilers.  I hope to encourage the
 incorporation of decompilation into tracebacks, debuggers, core dumps,
 and so on.
 
-I show how decompilation also advances the art of debugging optimized
+I also show how decompilation advances the art of debugging optimized
 code.
 
 Although effecting a pervasive change in a compiler is arduous and
 error-prone, the decompiler can be developed somewhat independently.
 
-I also describe a pipeline for a Python decompiler, and show
+Next, I describe a pipeline for a Python decompiler, and show
 similarities with a conventional programming-language compiler.
 
 Finally, I describe issues around developing and maintaining a Python
@@ -47,7 +47,7 @@ def boom(p):
 ...
 ```
 
-If you run this in Python and you get:
+If we run this in Python, we get:
 
 ```
 IndexError: list index out of range
@@ -71,11 +71,11 @@ at run time, either from strings or from method calls which create AST
 objects. Either way, there is no file containing source code as a
 stream of characters.
 
-The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
+The Go language gecko[Pos type type](https://golang.org/pkg/go/token/#Pos)
 used in Go's AST is more informative in that it encodes the line
-number, file name, and column number all very compactly as a
+number, file name and column number all very compactly as a
 pointer. Even better, though, would be to extend this interval or
-pointer to a tuple of _Pos_'s. _Go_'s implementation cleverly takes
+pointer to a tuple of _Pos_'s. Go's implementation cleverly takes
 advantage of the property that the number of interesting locations in
 a program, whether a single point or a pair of points, is much smaller
 than the program's total number of bytes.
@@ -83,11 +83,11 @@ than the program's total number of bytes.
 Unfortunately, years of experience have shown that trying to get
 compilers and interpreters to track location correspondences through
 the compilation process and then save them in the run-time system is
-an uphill battle. When I suggested using interval positions in _Go_,
+an uphill battle. When I suggested using interval positions in Go,
 the reaction was that the line/column approach was already slowing
 down compilation.
 
-And adding a column position in a compiler that doesn't have this is,
+And adding a column position in a compiler that lacks this is,
 in truth, a big disruptive change and likely to introduce errors. The
 LLVM project, a fork of the GNU Compiler Collection (GCC), did
 this. However it took years before a corresponding change was added to
@@ -102,17 +102,17 @@ Even with line and column number, you have problems. Consider:
 Is the problem in accessing `fn` before the call or accessing the
 result after?
 
-In my experience with _Go_, this feature sparked a discussion of how
+In my experience with Go, this feature sparked a discussion of how
 to disambiguate the two and where the canonical location should be.
 
-For example, distinguishing before from after a call could be done by
+Distinguishing before from after a call could be done by
 putting the column indicator at the beginning of the identifier, at
 the "f." If the column position was the position of the last letter,
-the "n," then the will be after the call. But the position is
+the "n" will be after the call. But the position is
 ambiguous if the identifier is a single letter. If we shift the column
-one place before or after the identifier, then there is ambiguity as
-to which token is indicated if there is another token like `+` at that
-position instead of a blank space. So then how about using the opening
+one place before or after the identifier, then there might be ambiguity as
+to which token is indicated because there might be another token like `+` there
+instead of a blank space. Can we use the opening
 and closing parentheses instead?  This will work if the language does
 not require parentheses (so it will not work in Ruby).  But then we
 consider:
@@ -124,14 +124,13 @@ attribute accessors? And is our somewhat arbitrary decision consistent
 with our earlier decision? And so on.
 
 Even with all this hand wringing, the place ultimately chosen might
-cause confusion. For example in the standard C Python implementation,
+cause confusion. For example in the standard CPython implementation,
 the line number reported in a multi-line string happens to be the line
-number at the end of the string, rather than the line number of the
-beginning of a string. I thought this confusing the first time I
+number at the end of the string, rather than at the beginning. I thought this confusing the first time I
 encountered it. In the PyPy Python implementation it is at the
 beginning.
 
-Basically the problem is that a line and a column number has too
+Basically the problem is that a line number and a column number have too
 little information to fully describe a position in a program.
 
 A much cleaner, more accurate solution using less thought is to supply
@@ -140,7 +139,7 @@ an interval. Here the examples above become:
     fn().a
     --
 
-for before, or access to _fn_ and :
+for before, or geckoaccess to _fn_, and :
 
     fn().a
     ----
@@ -158,7 +157,7 @@ vs.
     fn.a
       --
 
-There is still some ambiguity, but much less. Ambiguity that remains
+There is much less ambiguity, and the little that remains
 is covered by suppling a grammar nonterminal name or instruction
 information at the stopping point.
 
@@ -190,8 +189,8 @@ described above:
 * source does not exist as text, and
 * invasive changes to compiler and run-time environment
 
-As to the last point, all of this is done without modifying the
-compilation process; we do have to hook into the run-time environment,
+As to the last point, all of this is done without modifying thedoesn't have
+compilation process. We do have to hook into the run-time environment,
 but only at the point of an exception which is usually easy. Often the
 language has in place a callback-hook mechanism for handling run-time
 exceptions.
@@ -250,7 +249,7 @@ version and keeping the decompiler up to date is a bit of a challenge.
 In another section I describe how to deal with that.
 
 The earliest authors and developers of the Python decompiler were
-well versed with compiler technology, but later maintainers of the
+well versed in compiler technology, but later maintainers of the
 code, not so much. As a result there were hacks and patches done in
 places that I believe would have been better done within the
 frameworks of the parsing technology rather than through more ad hoc
@@ -258,8 +257,7 @@ methods. Later I will describe uncompyle6's pipeline in the hope that
 this can be used in other decompilation systems.
 
 Like Python, the corresponding decompilation package for Perl also
-goes back almost 20 years. However there is little to no similarity in
-the decompiling technique in the decompilers for the two languages.
+goes back almost 20 years. However the decompiling technique in the decompilers for the two languages are very different.
 Perl5's evaluator is tree based. This makes decompilation easier:
 no parser is needed to build an AST since that is already in place.
 Also, there has been less change from release to release of the
@@ -273,13 +271,12 @@ is using it to find the exact location at runtime, say in a debugger
 or when in a stack trace. In order to do this we just need to keep
 around associations from offset to text fragments.  I also keep around
 the parse tree for the functions that are contained in the call stack
-so as to give non-terminal names and the parent context for
+so as to give nonterminal names and the parent context for
 the fragment in question.
 
 Also somewhat novel, at least for Python, is beefing up technology and
-testing to track the changes over in Python's bytecode over such a
-long period of time and releases (15 versions spanning 20 years and
-variations on individual versions).
+testing to track the changes over in Python's bytecode over a
+long period (15 versions, with variations, spanning 20 years).
 
 Debugging Optimized Code
 ------------------------------
@@ -339,12 +336,11 @@ assignment in the hoisted code such as what is in the _condition_ or
 the unconditional code that appears in the _then_ and _else_ branches.
 
 In fact, it is helpful to know that we can just forget about all of
-that. What we are interested in is that how `t1` got its value.  And
+that. What we are interested in is how `t1` got its value.  And
 that is exactly what is shown in the decompiled code.
 
 The assignment to `t1` might look like a puzzle since we did not write
-`t1` anywhere. It would be nice if the optimizer recorded somewhere
-its actions. That way you'd know that this code was
+`t1` anywhere. It would be nice if the optimizer recorded its actions somewhere. That way we would know that this code was
 hoisted. Realistically, there is no optimizer in widespread use that
 does this in a way that is accessible to a programmer when an error is
 encountered.
@@ -354,21 +350,20 @@ has a parse tree of the source code. So it could feed the source code
 or abstract syntax tree to some sort of code comparison analyzer which
 also has access to the original source.
 
-Currently, programmers debugging optimized code typically have to
-perform these steps consciously or unconsciously. They do a mental
+Currently, programmers debugging optimized code typically perform these steps consciously or unconsciously. They do a mental
 decompilation to understand what the program was actually doing.  So
 we have just assisted a step by turning what might be an unfamiliar
-language -- bytecode or machine instructions -- into the programming
-language that the programmer is already familiar with.
+language -- bytecode or machine instructions -- into a familiar programming
+language.
 
 In other words, one way a computer can assist debugging optimized code
 is to describe what is there as simply and naturally as possible. Then
 come the additional steps of untangling or explaining the
 transformations.
 
-So, I believe that if we just present the code simply, the way the
+I believe that if we just present the code simply, the way the
 computer sees it, and if we have reference to the original source
-code, we will be able to understand why the two are equivalent. And n
+code, we will be able to understand why the two are equivalent. And in
 some cases, we might decide to rewrite the program along the lines of
 the transformed program.
 
@@ -379,13 +374,13 @@ As an example, for the following Python code:
     else:
         return f(x)
 
-when we decompile with _uncompyle6_ the bytecode produced by the C
+when we use uncompyle6 to decompile the bytecode produced by the C
 Python interpreter, equivalent source code is produced:
 
     return x or f(x)
 
 We may decide we like this formulation better. On the other hand, if
-we had started with instead:
+we had started with:
 
     JUMP_ABSOLUTE = 100
     ...
@@ -395,10 +390,10 @@ this deparses to:
 
     if op == 100:
 
-Here we probably want to keep our original formulation at it was
-intentionally more verbose for clarity, flexibility, and readability.
+Here we probably want to keep our original formulation as it was
+intentionally more verbose for clarity, flexibility and readability.
 
-The kinds of peephole optimizations done by Perl interpreter are often
+The kinds of peephole optimizations done by the Perl interpreter are often
 undoable and the Perl decompiler makes the reverse transformation when
 it can.  In Python some reversable peephole optimizations can be
 covered by additional grammar rules.
@@ -415,7 +410,7 @@ gets simplified in bytecode to:
 
 Given the line number associated with the original source code,
 which is often around in the bytecode, we can easily infer
-what transformation the Python interpreter made, and why. More
+what transformation the Python interpreter made and why. More
 generally, there may artifacts other than line numbers, such as
 some dead code, that a tool might use to warn of such a
 situation.
@@ -423,7 +418,7 @@ situation.
 
 In contrast to this simple approach using decompilation,
 most of the other approaches to debugging optimized code involve
-changes to the compilation system to include additional
+changing the compilation system to include additional
 information. This can be an adjunct to decompilation information.
 
 My own experience in debugging optimized code using decompilation has
@@ -433,7 +428,7 @@ been positive.
 Anatomy of a Deparser: Decompiling is compiler technology too!
 ------------------------------------------------------------
 
-The Python decompiler, _uncompyle6_, uses this decompiling pipeline:
+The Python decompiler _uncompyle6_ uses this decompiling pipeline:
 
 *  disassemble
 *  massage disassembly
@@ -444,14 +439,12 @@ The Python decompiler, _uncompyle6_, uses this decompiling pipeline:
 This should look somewhat familiar to compiler writers; it is similar to
 the classic compiler pipeline:
 
-* scanning tokens
+* scan tokens
 * parse using a grammar
 * work on AST (e.g., type checking, instruction generation)
 * register allocation, optimization, final instruction assembly
 
-In this light, decompiling is much simpler than parsing.
-
-For example we do not need to do type checking or register allocation.
+In this light, decompiling is much simpler than parsing. For example we do not need to do type checking or register allocation.
 
 And in decompilation it simplifies things to assume the input is well
 formed. So we do not even have to understand all the instructions in
@@ -471,11 +464,11 @@ of the instruction.
 
 ### Token massaging
 
-In _uncompyle6_ we change the opcode name for those opcodes that take
+In uncompyle6 we change the opcode name for those opcodes that take
 a variable number of arguments. Here the number of arguments for
 a specific instruction, found as an operand of the instruction, is
 appended to the opcode name. For example: if we see a `BUILD_LIST`
-instruction which an argument of 2 (is operates on the top two
+instruction which an argument of 2 (it operates on the top two
 expressions on the stack), instead of using a generic rule like:
 
     list ::= expr* BUILD_LIST
@@ -496,12 +489,12 @@ Parsing section
 ### Control Flow
 
 When there is little to no branch optimization, e.g., changing
-the targets of an unconditional jump instruction that jump to other
+the targets of an unconditional jump instruction that jumps to other
 unconditional jump instructions, we can often come up with a grammar
 that does not need special treatment of control flow. The nesting and
-sequencing of compound statements follows well what grammars can
+sequencing of compound statements follow well what grammars can
 track.  Early versions of Python did not do branch optimization, so
-the their decompilers did not have much in the way of control-flow
+their decompilers did not have much in the way of control-flow
 analysis.
 
 Over time more branch optimization took place. Any serious decompiler
@@ -515,7 +508,7 @@ refined to indicate the larger compound structure, e.g.,
 Local inspection of bytecode around an offset is sometimes all that is
 needed to distinguish two similar kinds of Python constructs.  For
 example, to distinguish `a and b` from `if a: b`, an instruction in
-the `if` statement sets will push a block on the evaluation stack but
+the `if` statement setsgecko (plural?) will push a block on the evaluation stack but
 not for an `and` expression.
 
 I am currently working on full flow-control analysis via basic blocks
@@ -524,15 +517,14 @@ and dominator regions.
 
 ### Parsing
 
-In the "Scanning" section above, we added a custom parse rule as a
+In the Scanning section above, we added a custom parse rule as a
 result of seeing `BUILD_LIST` with a attribute of 2 (the list contains
 two items). We said this was done "before parsing" not "after
-disassembly."  Note that "after disassembly" is not strictly the same
-thing as "before parsing." As with conventional compilers there is a
-tokenization phase and parsing phase. So these are distinct with
+disassembly."  The two are not strictly the same. As with conventional compilers there is a
+tokenization phase and parsing phase, and these are distinct with
 respect to the larger plan.
 
-Since we support multiple versions of Python we use different grammars
+Since we support multiple versions of Python, we use different grammars
 for each version.  So before adding the custom grammar rule, there is
 some code to pull in the right grammar for that version of Python.
 
@@ -557,17 +549,17 @@ different forms like _if_ statements, _loop_ statements and so on.
 For interoperability it is desirable to make the decompiler's
 nonterminals which generally appear at the top of a tree match the
 names used in the compiler's AST. Again these would be the names for
-_statements_, _if statement_,  and so on.
+statements, _if_ statements,  and so on.
 
 Unavoidably, though, there has to be some point at which these differ
-since ultimately the source code and object code are different
+since the source code and object code are different
 languages.
 
 One other area of grammar-rule writing that I encountered helps in
 handling multiple grammars for what is logically a single language
-n (albeit with slight variations between versions). There are sometimes
+wit,h slight variations between versions. There are sometimes
 additional rules in place grouping one or more terminal symbols so
-that at the next level, up a grammar rule can be the same as that between
+that at the next level up a grammar rule can be the same as that between
 two grammars.
 
 As a specific example, the Python version 2.6 sequence
@@ -595,18 +587,15 @@ and for Python 2.7 the singleton rule:
     jmp_true ::= POP_JUMP_IF_TRUE
 
 Although this adds levels to the generated tree, it simplifies
-semantic actions.
-
-For example, in the Python grammars `jmp_true` is also used in this rule:
+semantic actions. For example, in the Python grammars `jmp_true` is also used in this rule:
 
     assert ::= assert_expr jmp_true LOAD_ASSERT RAISE_VARARGS_1 come_froms_pop
 
 By using a single nonterminal here rather than one or two terminal
 symbols depending on grammar version, the ordinal position of
 `LOAD_ASSERT` is kept the same.  The semantic actions need to pull out
-the attribute of that instruction, so having a fixed location of it
-helps.  Right now, we have just one set of semantic-action routines to
-cover all grammars.
+the attribute of that instruction, and having a fixed location of it
+helps.  Right now, just one set of semantic-action routines covers all grammars.
 
 #### AST and display
 
@@ -621,7 +610,7 @@ of nonterminals, it appends them to a list, for example:
 
     stmts -> [stmt, stmt, stmt]
 
-rather than create a chain like:
+rather than creating a chain like:
 
     stmts -> [stmts, stmt]
                 |
@@ -631,16 +620,16 @@ rather than create a chain like:
 
 ### Semantic actions - walking the AST
 
-As mentioned above, we do not necessarily have to use all pieces of
-the AST, just enough to recreate the source. (So in that sense the
-tree created from instructions isn't all that abstract: in contrast to
-a conventional AST for a high-level language, little to none of the
-input tokens/instructions have been discarded)
+As mentioned above, we do not necessarily have to use all the pieces of
+the AST, just enough to recreate the source. (In that sense the
+tree created from instructions is not all that abstract: in contrast to
+a conventional AST for a high-level language, few if any of the
+input tokens ir instructions have been discarded)
 
-In any compiler that maps high-level constructs (i.e. more abstract,
+In any compiler that maps high-level constructs (i.e., more abstract,
 and thus shorter, sequences) into longer, lower-level constructs, we
 expect that there will be places where a token or text might be
-duplicated. So a decompiler just needs to use one of those copies.
+duplicated. A decompiler needs to use just one of those copies.
 
 Here is an example. Suppose we have a loop that iterates over variable
 _i_. There may be code to initialize _i_ before entering the loop and
@@ -669,20 +658,20 @@ releases. More often than not, both the programming language and
 bytecode change.
 
 It is desirable to store changes as sets of
-differences rather than fully independent code for a number of reasons:
+differences rather than as fully independent code for a number of reasons:
 
 * Changes in opcodes mean changes in grammar rules, and using differences makes the
-  correspondence clearer; similarly -
+  correspondence clearer; similarly ...
 * Changes in grammar can lead to changes in semantic actions
 * When a bug is found, naturally, it is found a particular
-  release. Keeping differences facilitates understanding what other
+  release. Tracking the differences facilitates understanding what other
   releases may be affected.
-* Noting differences between release aids in writing other tools. For
+* Noting the differences between releases aids in writing other tools. For
   example, when I started writing a bytecode-to-bytecode converter
   totally independent of the decompiler, having the version-to-version
   differences listed was helpful.
 
-The way we handle this in _uncompyle6_ is via Object-Oriented
+The way we handle this in uncompyle6 is via Object-Oriented
 subclassing. The base class however is not the first version of
 Python. Instead we use some middle version for each of the Python 2
 and Python 3 releases and work from that.
@@ -692,7 +681,7 @@ changes. That is why, for example, the base class for Python 3 is
 different from Python 2.
 
 Whenever we work with differences, we need a way not only to add
-new things, but also a way to remove things. As a result, although a bit
+things, but also to remove things. As a result, although a bit
 unusual, I have extended the Earley Algorithm parser so that it can
 remove grammar rules.
 
@@ -700,14 +689,14 @@ remove grammar rules.
 
 As any compiler developer knows, testing is important. It is also
 generally time consuming since a lot of data or programs
-need to be tested and the compilation process is usually not that speedy.
+needs to be tested and the compilation process is usually not that speedy.
 
 We use common-practice techniques for testing, some of which are often
 used in software engineering but need a little adaption for
 compilers. Some techniques that are in common use in compiler
 development also require adaption.
 
-Since, as mentioned above, running a full test suite takes a long
+Since running a full test suite takes a long
 time, we run quick unit tests first. These target specific bits of
 code precisely, so when they fail we generally know what isolated
 section of code to look at and fix.
@@ -721,21 +710,21 @@ services: CircleCI, Travis and Appveyor. These help out with
 running massive regression tests in parallel. With Travis we can cover
 many different Python releases which are run in parallel. On CircleCI
 we do massive testing using the full installed Python system library.
-And Appveyor handles testing on Microsoft Windows.
+Appveyor handles testing on Microsoft Windows.
 
 Another testing technique from software development is measuring code
-coverage. However in _uncompyle6_, recall that some of our "code" is
+coverage. However in uncompyle6, recall that some of our "code" is
 grammar rules.  So I have extended the parser system to record grammar
 coverage in the reduction rules. As mentioned above, rules get pulled
-in via subclassing. So looking at grammar coverage has been helpful in
+in via subclassing, and looking at grammar coverage has been helpful in
 deciding which rules should go where, which rules to remove, and which
 additional tests are needed.
 
 A common testing technique used especially in compiler testing is
 "round tripping," or performing some series of transformations which
 should lead back exactly to the starting point. Applied here, this
-would mean either compiling source, decompiling that and then checking
-that the source code is the same with some fuzzing with respect to say
+would mean compiling source, decompiling that, and then checking
+that the source code is the same with some fuzzing with respect to inessential differences such as 
 indentation or comments.
 
 For this to work however, we would need to make sure that the source
@@ -743,10 +732,9 @@ code formatting is exactly the same as the output we reproduce. Since
 this requires additional work, we do not do this. A better variation
 is available in later versions of Python: go one step further and
 compare ASTs generated from the source code. This removes the
-inessential source-code differences such as comments and indentation
-style.
+inessential differences.
 
-Something similar is to start out with bytecode rather than
+A similar procedure would be to start out with bytecode rather than
 the source code, decompile that, and then compile again. The
 resulting bytecode should match the original bytecode with some
 fuzzing.
@@ -770,13 +758,13 @@ self checking, those programs too can be decompiled and run.
 # Summary
 
 I introduce the idea of using a decompilers in order to show where a
-program is at any given time. They are useful in runtime errors, stack
+program is at any given time. They are useful in runtime-error analysis, stack
 traces and debuggers, and also in debugging optimized code. The design
 of a decompiler for Python is much like that of a conventional
 compiler, possibly much simpler, and many of the issues other compiler
 writers have encountered can be dealt with in a familiar fashion (see
 the Parsing and AST sections). Finally, I discuss the day-to-day issue
-issues of testing. Again, this will also be familiar those who have
+issues of testing. Again, this will also be familiar to those who have
 worked with compilers.
 
 I hope that this paper serves to demystify decompilers and encourage
