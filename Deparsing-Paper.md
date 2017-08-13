@@ -58,7 +58,7 @@ But which index caused the problem?
 Or how about errors in these lines:
 
 ```
-[x[0] for x in d[i] if got[j] == e[j]] # which index?
+[x[0] for i in d[j] if got[i] == e[i]] # which index?
 x = a / b / c           # which divide?
 return fib(x) + fib(y)  # which fib?
 ```
@@ -131,7 +131,10 @@ beginning of a string. I thought this confusing the first time I
 encountered it. In the PyPy Python implementation it is at the
 beginning.
 
-A much cleaner, clearer solution using less thought is to supply
+Basically the problem is that a line and a column number has too
+little information to fully describe a position in a program.
+
+A much cleaner, more accurate solution using less thought is to supply
 an interval. Here the examples above become:
 
     fn().a
@@ -155,8 +158,9 @@ vs.
     fn.a
       --
 
-There is still some ambiguity, but much less. And what remains is
-covered by suppling a grammar nonterminal name at the stopping point.
+There is still some ambiguity, but much less. Ambiguity that remains
+is covered by suppling a grammar nonterminal name or instruction
+information at the stopping point.
 
 For the examples given at the beginning of this section, the
 uncompyle6 decompiler gives:
@@ -166,14 +170,14 @@ uncompyle6 decompiler gives:
             --------
     x = prev[prev[0]]
         -------------
-	[x[0] for x in d[i] if got[j] == e[j]]
-      ---
-	[x[0] for x in d[i] if got[j] == e[j]]
-                    ---
-	[x[0] for x in d[i] if got[j] == e[j]]
-                              ---
-	[x[0] for x in d[i] if got[j] == e[j]]
-                                      ---
+	[x[0] for i in d[j] if got[i] == e[i]]
+     ----
+	[x[0] for i in d[j] if got[i] == e[i]]
+                   ----
+	[x[0] for i in d[j] if got[i] == e[i]]
+                           ------
+	[x[0] for i in d[j] if got[i] == e[i]]
+                                     ----
 	x = a / b / c
               -
 	x = a / b / c
