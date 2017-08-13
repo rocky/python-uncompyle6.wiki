@@ -128,7 +128,8 @@ cause confusion. For example in the standard C Python implementation,
 the line number reported in a multi-line string happens to be the line
 number at the end of the string, rather than the line number of the
 beginning of a string. I thought this confusing the first time I
-encountered it.
+encountered it. In the PyPy Python implementation it is at the
+beginning.
 
 A much cleaner, clearer solution using less thought is to supply
 an interval. Here the examples above become:
@@ -153,6 +154,9 @@ vs.
 
     fn.a
       --
+
+There is still some ambiguity, but much less. And what remains is
+covered by suppling a grammar nonterminal name at the stopping point.
 
 For the examples given at the beginning of this section, the
 uncompyle6 decompiler gives:
