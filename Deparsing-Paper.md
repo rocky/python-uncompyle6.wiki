@@ -65,10 +65,10 @@ return fib(x) + fib(y)  # which fib?
 
 And then there are the problems with functions like _eval()_ which
 evaluate either a string containing a program-language fragment, or
-some intermediate representation of a program such as an
-Abstract Syntax Tree or a code object. In these cases, the program is
-created at run time, either from strings, or method calls which create
-AST objects. Either way, there is no file containing source code as
+some intermediate representation of a program such as an Abstract
+Syntax Tree or a code object. In these cases, the program is created
+at run time, either from strings or from method calls which create AST
+objects. Either way, there is no file containing source code as a
 stream of characters.
 
 The Go language [Pos type type](https://golang.org/pkg/go/token/#Pos)
@@ -105,22 +105,23 @@ result after?
 In my experience with _Go_, this feature sparked a discussion of how
 to disambiguate the two and where the canonical location should be.
 
-For example, distinguishing before call from after could be done by
+For example, distinguishing before from after a call could be done by
 putting the column indicator at the beginning of the identifier, at
-the "f"; if the column position was position of last letter, the "n",
-then this might be after the call. Except that is ambiguous if the
-identifier is a single letter. If we shift the column one place before
-or after the identifier, then there may ambiguity as to which token is
-indicated when there is another token like `+` at that position and
-not a blank space. So then how about using the opening and closing
-parenthesis instead?  This is okay if language is not like Ruby which
-doesn't require parenthesis.  But then you quickly come to consider:
+the "f." If the column position was the position of the last letter,
+the "n," then the will be after the call. But the position is
+ambiguous if the identifier is a single letter. If we shift the column
+one place before or after the identifier, then there is ambiguity as
+to which token is indicated if there is another token like `+` at that
+position instead of a blank space. So then how about using the opening
+and closing parentheses instead?  This will work if the language does
+not require parentheses (so it will not work in Ruby).  But then we
+consider:
 
      fn.a
 
-and have to decide the same kind of issue when you come to the `.`, an
-object accessor And is the somewhat arbitrary decision made earlier
-consistent with this decision? And so on.
+and have the same issue: where to put the column position for
+attribute accessors? And is our somewhat arbitrary decision consistent
+with our earlier decision? And so on.
 
 Even with all this hand wringing, the place ultimately chosen might
 cause confusion. For example in the standard C Python implementation,
@@ -140,7 +141,8 @@ for before, or access to _fn_ and :
     fn().a
     ----
 
-for after the call. See below for how to disambiguate in a language like Ruby where parentheses are optional.
+for after the call. See below for how to disambiguate in a language
+like Ruby where parentheses are optional.
 
 And in the second situation involving object accessors:
 
@@ -152,8 +154,8 @@ vs.
     fn.a
       --
 
-For the examples given at the beginning of this section, the uncompyle6 decompiler
-gives:
+For the examples given at the beginning of this section, the
+uncompyle6 decompiler gives:
 
 
     x = prev[prev[0]]
@@ -178,16 +180,17 @@ described above:
 
 * ambiguity of location,
 * source does not exist as text, and
-* invasive changes to compiler and run-time system
+* invasive changes to compiler and run-time environment
 
 As to the last point, all of this is done without modifying the
-compilation process; we do have to hook into the runtime, but only at
-the point of an exception which is usually easy. Often the language has in place
-a callback-hook mechanism for handling runtime exceptions.
+compilation process; we do have to hook into the run-time environment,
+but only at the point of an exception which is usually easy. Often the
+language has in place a callback-hook mechanism for handling run-time
+exceptions.
 
 Since this is done as a separate isolated section of code or perhaps
 an external module, we can give a very precise location without
-slowing down compilation or bloating the runtime system. Even more,
+slowing down compilation or bloating the run-time system. Even more,
 the position is not just a range of text in the source code, but it
 also can be associated with grammar constructs.
 
@@ -222,9 +225,10 @@ return fib(a - 1) + fib(a - 2)
 In the above, we went an entry up in the call stack. The output of
 running the `deparse` command gives us:
 
-* the instruction where we are  stopped. Above it is at the `CALL_FUNCTION` instruction.
+* The instruction where we are stopped. In the example above, it is
+  the `CALL_FUNCTION` instruction.
 * The source-code text associated with this, and
-* the larger context which is a `binary_expr`, which here is an addition.
+* The larger context which is a `binary_expr`, here an addition.
 
 Some History
 ---------------
@@ -266,8 +270,8 @@ the fragment in question.
 
 Also somewhat novel, at least for Python, is beefing up technology and
 testing to track the changes over in Python's bytecode over such a
-long period of time and releases (15 versions spanning 20 years and variations
-on individual versions).
+long period of time and releases (15 versions spanning 20 years and
+variations on individual versions).
 
 Debugging Optimized Code
 ------------------------------
@@ -356,7 +360,7 @@ transformations.
 
 So, I believe that if we just present the code simply, the way the
 computer sees it, and if we have reference to the original source
-code, we will be able to understand why the two are equivalent. And in
+code, we will be able to understand why the two are equivalent. And n
 some cases, we might decide to rewrite the program along the lines of
 the transformed program.
 
@@ -383,7 +387,7 @@ this deparses to:
 
     if op == 100:
 
-Here we probably want to keep our orginal formulation at it was
+Here we probably want to keep our original formulation at it was
 intentionally more verbose for clarity, flexibility, and readability.
 
 The kinds of peephole optimizations done by Perl interpreter are often
@@ -442,8 +446,8 @@ In this light, decompiling is much simpler than parsing.
 For example we do not need to do type checking or register allocation.
 
 And in decompilation it simplifies things to assume the input is well
-formed. So we do not even have to understand all the instructions in full gory detail, but instead just enough to recreate
-the source.
+formed. So we do not even have to understand all the instructions in
+full gory detail, but instead just enough to recreate the source.
 
 Below we go into more depth of each decompilation phase.
 
@@ -460,7 +464,7 @@ of the instruction.
 ### Token massaging
 
 In _uncompyle6_ we change the opcode name for those opcodes that take
-a variable number of arguments. Here, the the number of arguments for
+a variable number of arguments. Here the number of arguments for
 a specific instruction, found as an operand of the instruction, is
 appended to the opcode name. For example: if we see a `BUILD_LIST`
 instruction which an argument of 2 (is operates on the top two
@@ -492,7 +496,7 @@ track.  Early versions of Python did not do branch optimization, so
 the their decompilers did not have much in the way of control-flow
 analysis.
 
-Over time more branch optimization took place. Any serious deparser
+Over time more branch optimization took place. Any serious decompiler
 for Python 3.6 will need some sort of control-flow analysis.
 
 The approach used in uncompyle6 is to add pseudo bracketing
@@ -598,9 +602,9 @@ cover all grammars.
 
 #### AST and display
 
-To simplify the display complexities caused by adding the singleton rule, the AST
-display routine is jiggered to hide such singleton derivations between
-nonterminals.
+To simplify the display complexities caused by adding the singleton
+rule, the AST display routine is jiggered to hide such singleton
+derivations between nonterminals.
 
 Another AST simplification is to mark certain nonterminals as
 being list-oriented. This effect is deeper than visual display though.
@@ -662,8 +666,13 @@ differences rather than fully independent code for a number of reasons:
 * Changes in opcodes mean changes in grammar rules, and using differences makes the
   correspondence clearer; similarly -
 * Changes in grammar can lead to changes in semantic actions
-* When a bug is found, naturally, it is found a particular release. Keeping differences facilitates understanding what other releases may be affected.
-* Noting differences between release aids in writing other tools. For example, when I started writing a bytecode-to-bytecode converter totally independent of the decompiler, having the version-to-version differences listed was helpful.
+* When a bug is found, naturally, it is found a particular
+  release. Keeping differences facilitates understanding what other
+  releases may be affected.
+* Noting differences between release aids in writing other tools. For
+  example, when I started writing a bytecode-to-bytecode converter
+  totally independent of the decompiler, having the version-to-version
+  differences listed was helpful.
 
 The way we handle this in _uncompyle6_ is via Object-Oriented
 subclassing. The base class however is not the first version of
@@ -739,11 +748,12 @@ Although it is rare, Python does optimize code. (An example of this
 was given earlier.) So the source reproduced will represent optimized
 code. We could carry this one step further and do it again.
 
-For a limited set of programs that we know will roundtrip, we do this
+For a limited set of programs that we know will round trip, we do this
 kind of test starting with bytecode. But note that doing only
-two-thirds of the round trip will still find errors: decompile bytecode, compile
-source code. In that last step, compiling source code, we often find
-errors because source code we produced is not valid.
+two-thirds of the round trip will still find errors: decompile
+bytecode, compile source code. In that last step, compiling source
+code, we often find errors because source code we produced is not
+valid.
 
 In Python, as in other large systems, there already is a test suite for
 checking the distributed library code. Since those programs are
