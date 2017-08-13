@@ -71,14 +71,14 @@ at run time, either from strings or from method calls which create AST
 objects. Either way, there is no file containing source code as a
 stream of characters.
 
-The Go language gecko[Pos type type](https://golang.org/pkg/go/token/#Pos)
-used in Go's AST is more informative in that it encodes the line
-number, file name and column number all very compactly as a
-pointer. Even better, though, would be to extend this interval or
-pointer to a tuple of _Pos_'s. Go's implementation cleverly takes
-advantage of the property that the number of interesting locations in
-a program, whether a single point or a pair of points, is much smaller
-than the program's total number of bytes.
+The [Pos type](https://golang.org/pkg/go/token/#Pos) in Go's AST
+is more informative in that it encodes the line number, file name and
+column number all very compactly as a pointer. Even better, though,
+would be to extend this interval or pointer to a tuple of
+_Pos_'s. Go's implementation cleverly takes advantage of the property
+that the number of interesting locations in a program, whether a
+single point or a pair of points, is much smaller than the program's
+total number of bytes.
 
 Unfortunately, years of experience have shown that trying to get
 compilers and interpreters to track location correspondences through
@@ -139,7 +139,7 @@ an interval. Here the examples above become:
     fn().a
     --
 
-for before, or geckoaccess to _fn_, and :
+for before the call, or to _fn_, and :
 
     fn().a
     ----
@@ -158,7 +158,7 @@ vs.
       --
 
 There is much less ambiguity, and the little that remains
-is covered by suppling a grammar nonterminal name or instruction
+is covered by supplying a grammar nonterminal name or instruction
 information at the stopping point.
 
 For the examples given at the beginning of this section, the
@@ -189,7 +189,7 @@ described above:
 * source does not exist as text, and
 * invasive changes to compiler and run-time environment
 
-As to the last point, all of this is done without modifying thedoesn't have
+As to the last point, all of this is done without modifying the
 compilation process. We do have to hook into the run-time environment,
 but only at the point of an exception which is usually easy. Often the
 language has in place a callback-hook mechanism for handling run-time
@@ -267,7 +267,7 @@ So perhaps it is not surprising that decompilation in Perl is more ad
 hoc than in Python.
 
 While decompiling technology is not new in Perl or Python, what is new
-is using it to find the exact location at runtime, say in a debugger
+is using it to find the exact location at run time, say in a debugger
 or when in a stack trace. In order to do this we just need to keep
 around associations from offset to text fragments.  I also keep around
 the parse tree for the functions that are contained in the call stack
@@ -508,7 +508,7 @@ refined to indicate the larger compound structure, e.g.,
 Local inspection of bytecode around an offset is sometimes all that is
 needed to distinguish two similar kinds of Python constructs.  For
 example, to distinguish `a and b` from `if a: b`, an instruction in
-the `if` statement setsgecko (plural?) will push a block on the evaluation stack but
+the `if` statement will push a block on the evaluation stack but
 not for an `and` expression.
 
 I am currently working on full flow-control analysis via basic blocks
@@ -724,7 +724,7 @@ A common testing technique used especially in compiler testing is
 "round tripping," or performing some series of transformations which
 should lead back exactly to the starting point. Applied here, this
 would mean compiling source, decompiling that, and then checking
-that the source code is the same with some fuzzing with respect to inessential differences such as 
+that the source code is the same with some fuzzing with respect to inessential differences such as
 indentation or comments.
 
 For this to work however, we would need to make sure that the source
@@ -758,14 +758,14 @@ self checking, those programs too can be decompiled and run.
 # Summary
 
 I introduce the idea of using a decompilers in order to show where a
-program is at any given time. They are useful in runtime-error analysis, stack
-traces and debuggers, and also in debugging optimized code. The design
-of a decompiler for Python is much like that of a conventional
-compiler, possibly much simpler, and many of the issues other compiler
-writers have encountered can be dealt with in a familiar fashion (see
-the Parsing and AST sections). Finally, I discuss the day-to-day issue
-issues of testing. Again, this will also be familiar to those who have
-worked with compilers.
+program is at any given time. They are useful in run-time error
+analysis, stack traces and debuggers, and also in debugging optimized
+code. The design of a decompiler for Python is much like that of a
+conventional compiler, possibly much simpler, and many of the issues
+other compiler writers have encountered can be dealt with in a
+familiar fashion (see the Parsing and AST sections). Finally, I
+discuss the day-to-day issue issues of testing. Again, this will also
+be familiar to those who have worked with compilers.
 
 I hope that this paper serves to demystify decompilers and encourage
 their use more widely in other languages so that in the future there
