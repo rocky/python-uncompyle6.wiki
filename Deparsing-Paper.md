@@ -557,7 +557,7 @@ languages.
 
 One other area of grammar-rule writing that I encountered helps in
 handling multiple grammars for what is logically a single language
-wit,h slight variations between versions. There are sometimes
+with slight variations between versions. There are sometimes
 additional rules in place grouping one or more terminal symbols so
 that at the next level up a grammar rule can be the same as that between
 two grammars.
