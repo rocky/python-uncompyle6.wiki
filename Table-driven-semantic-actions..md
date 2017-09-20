@@ -1,7 +1,7 @@
 # Introduction
 
-A number of semantic actions rules are specified via rules in a
-dictionary. This greatly reduces the need to methods for write
+A number of semantic actions rules are specified via rules in some
+dictionaries. This greatly reduces the need to methods for write
 semantic actions that are very similar. And if you know the codes, you
 can get a more compact description of actions are to be done.
 
