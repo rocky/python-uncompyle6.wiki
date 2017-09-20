@@ -299,7 +299,7 @@ Decrease current indentation level. Takes no arguments.
 
 ## %{ ... }
 
-Evaluates `...` in context current node. This specifier takes no arguments.
+Evaluates `...` in the context of the current parent node. This specifier takes no arguments.
 
 The most common and simplest situation is to pick out the printable attribute
 field of an instruction. For example for `from os import path as p`,
