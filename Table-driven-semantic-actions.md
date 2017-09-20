@@ -56,7 +56,7 @@ The most used table is `TABLE_DIRECT`.
 
 Here both the nonterminal name and key are at the parent.
 
-The genenerate case where there a grammar item has no children, or is
+The degenerate case is where there a grammar item has no children, or is
 an instruction but has text associated with it you will find here.
 
 Terminal Instructions like `BINARY_ADD` (`+`), or `INPLACE_ADD`
