@@ -207,18 +207,18 @@ with a better example and description.
 
 
 
-## %C
+## %C (capital C)
 
 This is used for list-like nodes that can have an arbitrary number of
 similar children. It needs a tuple of 3 items, a starting node, the
 maximimum value of an end node, and a string to be inserted between
-sibling children. Consider the statement
+sibling children. Consider the Python statement:
 
 ```
 a, b, c = (1, 2, 3)
 ```
 
-An AST fragment for this is:
+The AST fragment for this is:
 
 ```
     assign (2)
@@ -243,7 +243,7 @@ The table entry for `unpack` then is:
   'unpack':		( '%C%,', (1, maxint, ', ') )
 ```
 
-Which indicates we skip the first node `UNPACK_SEQUNCE_3`. To indicate
+Which indicates we skip the first node `UNPACK_SEQUENCE_3`. To indicate
 we want all remaining items, we give a high number `maxint` which is
 defined in the program. And finally we indicate that terms are separated with `, `.
 
