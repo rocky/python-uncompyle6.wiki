@@ -1,58 +1,258 @@
 # Introduction
-A number of semantic actions rules are specified via rules in a dictionary. 
-See [Writing Semantic-action Rules](https://github.com/rocky/python-spark/wiki/Writing-Semantic-action-rules) for a general overview. 
 
-Here we discuss the specific table rules. We do this by listing it in one of the tables: `MAP_R0`, `MAP_R`, or `MAP_DIRECT`.
+A number of semantic actions rules are specified via rules in a
+dictionary. This greatly reduces the need to methods for write
+semantic actions that are very similar. And if you know the codes, you
+can get a more compact description of actions are to be done.
 
-These uses a printf-like syntax to direct substitution from attributes
-of the nonterminal and its children. The methods `default()` and `engine()`
-methods implement most of the below.
+See
+[Writing Semantic-action Rules](https://github.com/rocky/python-spark/wiki/Writing-Semantic-action-rules)
+for a general overview.
 
-Step 1 determines a table (T) and a path to a table key (`K`) from the node type (`N`) (other nodes are shown as O):
+Here we discuss the specific table rules. We do this by listing it in
+one of the tables: `MAP_R0`, `MAP_R`, or `MAP_DIRECT`.
+
+While the `gen_source()` routine is the top level routine for creating
+walking the AST tree produced by parsing, the method `default()` is
+the routine that is called for each node whenwalking the AST. It
+figures out from the tables and method definitions that start with
+`n_` which method to call. Methods that begin with `n_` take
+precidence over format specifiers in tables.
+
+Where there aren't custom `n_` methods actions are directed via
+tables, and the `template_engine()` method carries out the actions. It
+takes a template tuple list as its first argument and a list arguments
+to be applied to the template similar to how the string `%` operator
+works in Python.
+
+# Mapping Parse Tree Nodes to a Format Table
+
+The AST tree build by parsing follows a number of common patterns.
+
+For each kind of pattern we have a table to match that pattern.
+
+The tables specifically are:
+
+* `MAP_R0`,
+* `MAP_R`,
+* `MAP_DIRECT`.
+
 
 ```
 
          N                  N               N&K
-     / | ... \          / | ... \        / | ... \
-    O  O      O        O  O      K      O  O      O
-              |
-              K
+       / | ... \          / | ... \        / | ... \
+      O  O      O        O  O      K      O  O      O
+                |
+                K
 
   MAP_R0 (TABLE_R0)  MAP_R (TABLE_R)  MAP_DIRECT (TABLE_DIRECT)
+
 ```
 
 The default is a direct mapping.  The key `K` is then extracted from the subtree and used to find a table entry `T[K]`, if any.  The result is a format string and arguments (a la printf()) for the formatting engine.
- 
-# Entire source-code deparsing specifiers
 
-Escapes in the format string are:
+
+# Format specifiers
+
+In this section we describe the meaning of specific format specifiers like `%c` or `%|`.
+
+_Note I am not sure about the below:_
+
+The `%` may optionally be followed by a number (`C`) in square
+brackets, which makes the engine walk down to `N[C]` before evaluating
+the escape code.
+
+
+## %c
+
+This is probably the most common specifier. Its argument is a single
+integer representing a node index. The specifies that the node and its
+children should be decended. For example, For a unary expression
+`-val`. We might have the AST tree fragment:
 
 ```
-    %c  evaluate children N[A] recursively*
-    %C  evaluate children N[A[0]]..N[A[1]-1] recursively, separate by A[2]*
-    %P  same as %C but sets operator precedence
-    %D  same as %C but is for left-recursive lists like kwargs which
-        goes to epsilon at the beginning. Using %C an extra separator
-        with an epsilon appears at the beginning
-    %,  print ',' if last %C only printed one item (for tuples--unused)
-    %|  tab to current indentation level
-    %+ increase current indentation level
-    %- decrease current indentation level
-    %{...} evaluate ... in context of N
-    %% literal '%'
-    %p evaluate N setting precedence
-
-
-  * indicates an argument (A) required.
+      unary_expr (2)
+        0. expr
+           L.   2       4  LOAD_NAME                'val'
+        1. unary_op
+                        6  UNARY_NEGATIVE
 ```
 
-The `%` may optionally be followed by a number (`C`) in square brackets, which makes the engine walk down to `N[C]` before evaluating the escape code.
+A template rule for `unary_expr` to have it descend into the `unary_op`
+subtree first, (the second child), and _then_ `expr` we would write:
+
+```
+    'unary_expr':   ( '%c%c', 1, 0)
+```
+
+## %p
+
+Like `%c` but sets default operator precedence for all the nodes under
+the one specificed. Its argument then is a tuple indicating the node
+index and the precidence value, an integer.
+
+Operator precidence can change output in requiring grouping symbols or
+changing where they appear.
+
+For example, in arithmetic expressions it may determine whether we
+need parenthesis or not.
+
+Consider this tree:
+
+
+```
+    binary_expr (3)
+      0. expr
+         binary_expr (3)
+           0. expr
+             L.   2       4  LOAD_NAME                'x'
+           1. expr
+                          6  LOAD_NAME                'y'
+           2. binary_op
+                         8  BINARY_MULTIPLY
+      1. expr
+                10  LOAD_NAME                'z'
+      2. binary_op
+                12  BINARY_ADD
+
+```
+
+The tree is unambigous that "x" and "y" should be multiplied before "z" is
+added.  That also matches Pythons default or non-parenthesised operator precidence.
+
+When te precidence value of `BINARY_MULTIPLY` is less than that of
+`BINARY_ADD` as it is done in the code, we are indicating that
+`BINARY_MULTIPLY` in the absense of parenthesis, it groups first and
+closest. So the output will for this portion will be: `x * y + z` and
+no parenthesis is needed.
+
+However suppose we instead set the precidence of `BINARY_MULTIPLY` to
+a larger value than `BINARY_ADD`.  In this case the code will think
+that the meaning of `x * y + z` is by default equvalent to `x * (y +
+z)`, but the tree indicates that multiplcation" and you must be done
+first. So in the output the code will add the explicit parenthesis
+giving `(x * y) + z`.
+
+The above is all nice and good, but alas it doesn't explain how `%p`
+is used specifically in the code. The above is handle all by setting values for
+`BINARY_ADD` and `BINARY_MULTIPLY` in the `PRECIDENCE` dictionary.
+
+So let me describe how it is typically used in the code. Often it is
+used to set a node to a very high value which ensures that node groups last
+and grabs the most. For example in slices like `a[5:]` we have the
+rule:
+
+```
+   'slice1':		( '%c[%p:]', 0, (1, 100) ),
+```
+
+I am not sure this is strictly needed. Perhaps someone can come up
+with a better example and description.
+
+
+
+## %C
+
+This is used for list-like nodes that can have an arbitrary number of
+similar children. It needs a tuple of 3 items, a starting node, the
+maximimum value of an end node, and a string to be inserted between
+sibling children. Consider the statement
+
+```
+a, b, c = (1, 2, 3)
+```
+
+An AST fragment for this is:
+
+```
+    assign (2)
+       0. expr
+          L.   1       0  LOAD_CONST               (1, 2, 3)
+       1. designator
+          unpack (4)
+              0.              2  UNPACK_SEQUENCE_3     3
+              1. designator
+                              4  STORE_NAME               'a'
+              2. designator
+                              6  STORE_NAME               'b'
+              3. designator
+                              8  STORE_NAME               'c'
+```
+
+Notice that here we want `, ` added between "a" and "b" and "b" and "c".
+
+The table entry for `unpack` then is:
+
+```
+  'unpack':		( '%C%,', (1, maxint, ', ') )
+```
+
+Which indicates we skip the first node `UNPACK_SEQUNCE_3`. To indicate
+we want all remaining items, we give a high number `maxint` which is
+defined in the program. And finally we indicate that terms are separated with `, `.
+
+Notice there is also `%,` described next.
+
+## %,
+
+Append `,` if last `%C` only printed one item. This is mostly for tuples
+on the LHS of an assignment statement since `BUILD_TUPLE_n` pretty-prints
+other tuples. This specifier takes no arguments.
+
+
+## %P
+
+Similar to `%C` but you also include an additional precidence value as
+you add when going from `%c` to `%p`. As with `%C`, I don't have a
+good explanation yet of why it is needed. But here is an example from
+the code:
+
+```
+    'build_tuple2':	( '%P', (0, -1, ', ', 100) )
+```
+
+Note that index -1, is used to indicate the last item in the list.
+
+
+## %D
+
+Same as `%C` this s for left-recursive lists like _kwargs_ where
+goes to epsilon at the beginning. If we were to use `%C` an extra separator
+with an epsilon would appear at the beginning.
+
+Example:
+
+```
+    'kwargs':    	( '%D', (0, maxint, ', ') )
+
+```
+
+## %|
+
+Insert spaces to the current indentation level. Takes no arguments.
+
+## %+
+
+Increase current indentation level. Takes no arguments.
+
+
+## %-
+
+Decrease current indentation level. Takes no arguments.
+
+
+## %{ .. }
+
+## %%
+
+Write a `%`. Takes no arguments.
+
 
 ## Additional fragment deparsing specifiers
 
 
-1. %x
------
+### %x
 
    %x takes an argument (src, (dest...)) and copies all of the range attributes
 from src to dest.
@@ -62,8 +262,7 @@ For example in:
 
 node 2 range information, it in %c, is copied to nodes 0 and 1.
 
-2. %r
------
+### %r
 
 `%r` associates recursively location information for the string that follows
 
@@ -78,8 +277,7 @@ The node will be associated with the text break, excluding the trailing newline.
 Note we associate the accumulated text with the node normally, but we just don't
 do it recursively which is where offsets are probably located.
 
-2. %b
------
+### %b
 
 ```
    %b associates the text from the previous start node up to what we have now
@@ -92,5 +290,3 @@ For example in:
 ```
 
 The node position 0 will be associated with "import".
-
-
