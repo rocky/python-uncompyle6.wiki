@@ -12,9 +12,9 @@ for a general overview.
 Here we discuss the specific table rules. We do this by listing it in
 one of the tables: `MAP_R0`, `MAP_R`, or `MAP_DIRECT`.
 
-While the `gen_source()` routine is the top level routine for creating
+While the `gen_source()` routine is the top level routine for
 walking the AST tree produced by parsing, the method `default()` is
-the routine that is called for each node whenwalking the AST. It
+the routine that is called for each node when walking the AST. It
 figures out from the tables and method definitions that start with
 `n_` which method to call. Methods that begin with `n_` take
 precidence over format specifiers in tables.
