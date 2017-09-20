@@ -396,7 +396,7 @@ The AST fragment for `f'{abc!s}'` is:
                          1.              2  FORMAT_VALUE          1  '!s'
 ```
 
-The format specifier is for `fstring_single` is:
+The `TABLE_DIRECT` entry for `fstring_single` is:
 
 
 ```
