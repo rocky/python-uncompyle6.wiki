@@ -68,7 +68,7 @@ the `async_call_function` nonterminal called
 "async" at the front of a call.  After outputting "aysnc" it changes
 the type of its node to `call function` and then calls
 `template_engine()` with this modified node. Since `template_engine()`
-has already made a pass over the node, after `template_engine()
+has already made a pass over the node, after `template_engine()`
 finishes, `self.prune()` is called to ensure another pass over the
 node doesn't appear.
 
