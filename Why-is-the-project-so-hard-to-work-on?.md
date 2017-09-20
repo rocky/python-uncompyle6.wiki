@@ -14,4 +14,4 @@ So some of the cause of code duplication in earlier versions was a result of Pyt
 
 Of course that causes a lot of code bloat. But you still need to ensure that you can run say a Python 3.5.1 disassembler on Python 2.7.11, so then the standard Python code still has to be modified.
 
-But even with that which is now addressed, now we get to the difficulty that code generation of Python bytecode itself changes a bit from version to version. Probably more so than Ruby MRI. Adding to this is the unfamiliarity of many of how to write and debug grammar rules. See [[How does this code work?]] and [[Adding a new language-construct: Python 3.6 Formatted String Literals]] for more information on this.
+But even with that which is now addressed, now we get to the difficulty that code generation of Python bytecode itself changes a bit from version to version. More so than for other VMs like JVM, or Ruby's VM or Emacs Lisp's bytecode. Adding to this is the unfamiliarity of many of how to write and debug grammar rules. See [[How does this code work?]] and [[Adding a new language-construct: Python 3.6 Formatted String Literals]] for more information on this.
