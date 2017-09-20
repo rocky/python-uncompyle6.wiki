@@ -134,8 +134,8 @@ children should be decended. For example, For a unary expression
                         6  UNARY_NEGATIVE
 ```
 
-A template rule for `unary_expr` to have it descend into the `unary_op`
-subtree first, (the second child), and _then_ `expr` we would write:
+The below template rule for `unary_expr` descends into the `unary_op`
+subtree first, (the second child), and _then_  into `expr`:
 
 ```
     'unary_expr':   ( '%c%c', 1, 0)
