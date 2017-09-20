@@ -150,7 +150,7 @@ index and the precidence value, an integer.
 Operator precidence can change output in requiring grouping symbols or
 changing where they appear.
 
-For example, in arithmetic expressions it may determine whether we
+For example, in arithmetic expressions it determines whether we
 need parenthesis or not.
 
 Consider this tree:
