@@ -55,7 +55,7 @@ similar to how the string `%` operator works in Python.
 
 
 In some case, an instance method may do some setup and call another
-non-terminal method ore `template_engine` directly.
+non-terminal method or call `template_engine` directly.
 
 Aside from `default()` and `template_engine`, another routine that is
 called a lot is `prune()`. This is called when processing for a node
