@@ -71,9 +71,9 @@ Here are some invalid rules:
 ```
     'INPLACE_MODULO':	( '%=',),     # there is no %= specifier
     'INPLACE_OR':	( '|=' , 0),  # no argument has been called for in the string
-    'binary_expr':	( '%c %c %c', 0, -1),  # not enough arguments
+    'binary_expr':	( '%c %c %c', 0, -1 ), # not enough arguments
     'unary_not':	( 'not %c', 'a' ),     # expecting an integer argument
-    'slice1':		( '%c[%p:]', 0, 1),    # %p expects a tuple
+    'slice1':		( '%c[%p:]', 0, 1 ),   # %p expects a tuple
 ```
 
 In some case, an instance method may do some setup and call another
