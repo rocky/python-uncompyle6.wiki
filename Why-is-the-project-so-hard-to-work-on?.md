@@ -6,7 +6,7 @@ The first problem is that it is old, runs on lots of versions of Python and alre
 
 * spark_parser: SPARK which handles generic parsing with some generic scanning and abstract syntax routines
 * Python version independent code disassembly and demarshaling. 
-* the rest: uncompiling.
+* the rest: decompiling.
 
 Having one project to work on is of course easier in the sense that you don't have to fix two code bases. However having two code bases does enforce a little bit of modularity and forces APIs to be cleaner. 
 
