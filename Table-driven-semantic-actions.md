@@ -57,7 +57,8 @@ The most used table is `TABLE_DIRECT`.
 Here both the nonterminal name and key are at the parent.
 
 The degenerate case is where there a grammar item has no children, or is
-an instruction but has text associated with it you will find here.
+an instruction but has text associated with that needs to be output. Those kinds of things
+you will find here in this dictionary.
 
 Terminal Instructions like `BINARY_ADD` (`+`), or `INPLACE_ADD`
 (`+=`), `UNARY_POSITIVE` (`+`) fall into this category.
