@@ -300,7 +300,7 @@ The AST fragment for this is:
 
 Notice that here we want `, ` added between "a" and "b" and "b" and "c".
 
-The table entry for `unpack` then is:
+The `TABLE_DIRECT` entry for `unpack` then is:
 
 ```
   'unpack':		( '%C%,', (1, maxint, ', ') )
