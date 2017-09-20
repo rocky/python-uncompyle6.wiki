@@ -18,7 +18,7 @@
     - [%-](#-)
     - [%{ ... }](#--)
     - [%%](#)
-- [Fragment deparsing specifiers](#fragment-deparsing-specifiers)
+- [Additional Fragment Format Specifiers](#additional-fragment-format-specifiers)
     - [%x](#x)
     - [%r](#r)
     - [%b](#b)
@@ -128,6 +128,12 @@ A fragment of an AST for `unary_not` this would look like this
           L.   1       0  LOAD_NAME                'a'
 ```
 
+and the `TABLE_DIRECT` entry for this would look like:
+
+```
+    'unary_not':	( 'not %c', 0 ),
+```
+
 
 ## `TABLE_R`
 
@@ -143,7 +149,12 @@ for `del sys.a` is:
         1.             2  DELETE_ATTR              'a'
 ```
 
-And the format specifier for this is `'%|del %c.%[-1]{pattr}\n', 0 )`
+And the `TABLE_R` entry for this is
+
+```
+ 'DELETE_ATTR': ( '%|del %c.%[-1]{pattr}\n', 0 )
+```
+
 Something similar goes on for storing attributes as is found in the
 `x.a` of `x.a = 5`
 
@@ -402,10 +413,11 @@ Write a `%`. Takes no arguments. It is used for example when we
 want to output the in place modulo operator `%=`.
 
 
-# Fragment deparsing specifiers
+# Additional Fragment Format Specifiers
 
-When we are handling fragment deparsing, we have the additional work
-of associating instruciton offsets with nodes. To accomplish this,
+When we are handling fragment deparsing, all of the above format
+specifiers are used, but we have the additional work to do in
+associating instruciton offsets with nodes. To accomplish this,
 additional format specifiers are needed.
 
 
