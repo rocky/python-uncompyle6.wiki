@@ -377,7 +377,7 @@ the AST fragment generated is:
 ```
 
 Here we want to pull at the printable attribute of `IMPORT_NAME` and
-`STORE_NAME` name. So the format specifier for these keys is:
+`STORE_NAME` name. So the `TABLE_DIRECT` entries for is:
 
 
 ```
