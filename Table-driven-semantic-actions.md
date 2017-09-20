@@ -67,7 +67,7 @@ And what about instructions that sometimes don't have text associated
 with them, like `POP_TOP`?  They just don't appear in a table or are
 referenced inside a template for any rule that they appear in.
 
-An example of a true non-terminals that does have a child is `unary not`.
+An example of a true non-terminal that has a child is `unary not`.
 
 A fragment of an AST for `unary_not` this would look like this
 
