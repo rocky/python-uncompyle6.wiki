@@ -1,3 +1,11 @@
+<!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
+**Table of Contents**
+
+- [Scanning](#scanning)
+- [Parsing](#parsing)
+- [Semantic Analysis](#semantic-analysis)
+
+<!-- markdown-toc end -->
 When I first looked at uncompyle2 I was a little confused as to how this code worked, even though I am familiar with compilers and compiler technology.
 
 Part of the confusion I think was due to the terminology used and how that is used compared to uses in other settings. Part I think was a little bit of hype on how deparsing is all table driven now, and part was just the novelty of everything.
