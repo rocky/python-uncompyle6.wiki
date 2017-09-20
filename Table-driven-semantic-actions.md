@@ -107,8 +107,8 @@ The degenerate case is where there a grammar item has no children. In
 other words it is an instruction that has text associated with that
 needs to be output.
 
-Examples include instructions like `BINARY_ADD` (`+`), or
-`INPLACE_ADD` (`+=`), `UNARY_POSITIVE` (`+`) .
+Examples include instructions like `BINARY_ADD` (`+`),
+`INPLACE_ADD` (`+=`), or `UNARY_POSITIVE` (`+`) .
 
 What about instructions that sometimes _don't_ have text associated
 with them, like `POP_TOP`?  They just don't appear in a table or are
