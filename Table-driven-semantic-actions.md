@@ -176,7 +176,7 @@ Consider this tree:
 The tree is unambigous that "x" and "y" should be multiplied before "z" is
 added.  That also matches Pythons default or non-parenthesised operator precidence.
 
-When te precidence value of `BINARY_MULTIPLY` is less than that of
+When the precedence value of `BINARY_MULTIPLY` is less than that of
 `BINARY_ADD` as it is done in the code, we are indicating that
 `BINARY_MULTIPLY` in the absense of parenthesis, it groups first and
 closest. So the output will for this portion will be: `x * y + z` and
