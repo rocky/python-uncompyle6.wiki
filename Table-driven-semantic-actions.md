@@ -31,37 +31,91 @@ Rules for working with an AST tree built after parsing fall into a number of com
 
 For each kind of pattern we have a table to match that pattern.
 
-The tables specifically are:
-
-* `MAP_R0`,
-* `MAP_R`,
-* `MAP_DIRECT`.
-
+The tables in summary form  are:
 
 ```
 
-         N                  N               N&K
-       / | ... \          / | ... \        / | ... \
-      O  O      O        O  O      K      O  O      O
-                |
-                K
-
-  MAP_R0 (TABLE_R0)  MAP_R (TABLE_R)  MAP_DIRECT (TABLE_DIRECT)
+          N&K               N                  N
+         / | ... \        / | ... \          / | ... \
+        O  O      O      O  O      K         O O      O
+                                                      |
+                                                      K
+      TABLE_DIRECT      TABLE_R             TABLE_R0
 
 ```
 
-The default is a direct mapping.  The key `K` is then extracted from the subtree and used to find a table entry `T[K]`, if any.  The result is a format string and arguments (a la printf()) for the formatting engine.
+The values of this table are format specifiers which are described in
+a later. But before this we describe in more detail
+tables types and give examples of each.
+
+
+
+## `TABLE_DIRECT`
+
+The most used table is `TABLE_DIRECT`.
+
+Here both the nonterminal name and key are at the parent.
+
+The genenerate case where there a grammar item has no children, or is
+an instruction but has text associated with it you will find here.
+
+Terminal Instructions like `BINARY_ADD` (`+`), or `INPLACE_ADD`
+(`+=`), `UNARY_POSITIVE` (`+`) fall into this category.
+
+And what about instructions that sometimes don't have text associated
+with them, like `POP_TOP`?  They just don't appear in a table or are
+referenced inside a template for any rule that they appear in.
+
+An example of a true non-terminals that does have a child is `unary not`.
+
+A fragment of an AST for `unary_not` this would look like this
+
+```
+    unary_not (2)
+       0. expr
+          L.   1       0  LOAD_NAME                'a'
+```
+
+
+## `TABLE_R`
+
+The key appears as the last child.
+
+The AST fragment for `del sys.a` is:
+
+```
+    del_stmt (2)
+        0. expr
+          L.   1       0  LOAD_NAME                'sys'
+        1.              2  DELETE_ATTR              'a'
+```
+
+And the format specifier for this iss `'%|del %c.%[-1]{pattr}\n', 0 )`
+Something simlar goes on for storing attributes as is fond in the `x.a` of
+`x.a = 5`
+
+
+The current python grammar doesn't use this very much.
+
+## `TABLE_R0`
+
+This kind of table doesn't seem to be used.
 
 
 # Format specifiers
 
 In this section we describe the meaning of specific format specifiers like `%c` or `%|`.
 
-_Note I am not sure about the below:_
-
 The `%` may optionally be followed by a number (`C`) in square
 brackets, which makes the engine walk down to `N[C]` before evaluating
-the escape code.
+the escape code. The few `TABLE_R` entries ake use of this.
+For example
+
+```
+
+    'STORE_ATTR':	( '%c.%[1]{pattr}', 0),
+    'DELETE_ATTR':	( '%|del %c.%[-1]{pattr}\n', 0 ),
+```
 
 
 ## %c
@@ -242,11 +296,57 @@ Increase current indentation level. Takes no arguments.
 Decrease current indentation level. Takes no arguments.
 
 
-## %{ .. }
+## %{ ... }
+
+Evaluates `...` in context current node. This specifier takes no arguments.
+
+The most common and simplest situation is to pick out the printable attribute
+field of an instruction. For example for `from os import path as p`,
+the AST fragment generated is:
+
+
+```
+                  import_as (2)
+                         0.              6  IMPORT_FROM              'path'
+                         1. designator
+                                         8  STORE_NAME               'p'
+```
+
+Here we want to pull at the printable attribute of `IMPORT_NAME` and
+`STORE_NAME` name. So the format specifier for these keys is:
+
+
+```
+
+    'IMPORT_FROM':	( '%{pattr}', ),
+    'STORE_NAME':	( '%{pattr}', ),
+```
+
+A more involved case is in Python 3.6 format specifiers.
+The AST fragment for `f'{abc!s}'` is:
+
+```
+                  fstring_single (2)
+                         0. expr
+                            L.   1       0  LOAD_NAME                'abc'
+                         1.              2  FORMAT_VALUE          1  '!s'
+```
+
+The format specifier is for `fstring_single` is:
+
+
+```
+'fstring_single': ( "f'{%c%{conversion}}'", 0),
+```
+
+There is also an `n_fstring_method()` which gets called first. That stores
+into the `conversion` attribute.
+
 
 ## %%
 
-Write a `%`. Takes no arguments.
+Write a `%`. Takes no arguments. It is used for example when we
+want to output the inplace modulo operator `%=`.
 
 
 ## Additional fragment deparsing specifiers
