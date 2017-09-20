@@ -27,7 +27,7 @@ works in Python.
 
 # Mapping Parse Tree Nodes to a Format Table
 
-The AST tree build by parsing follows a number of common patterns.
+Rules for working with an AST tree built after parsing fall into a number of common patterns.
 
 For each kind of pattern we have a table to match that pattern.
 
