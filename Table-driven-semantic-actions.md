@@ -400,7 +400,7 @@ The `TABLE_DIRECT` entry for `fstring_single` is:
 
 
 ```
-'fstring_single': ( "f'{%c%{conversion}}'", 0),
+    'fstring_single': ( "f'{%c%{conversion}}'", 0),
 ```
 
 There is also an `n_fstring_method()` which gets called first. That stores
