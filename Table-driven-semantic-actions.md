@@ -88,7 +88,7 @@ The AST fragment for `del sys.a` is:
     del_stmt (2)
         0. expr
           L.   1       0  LOAD_NAME                'sys'
-        1.              2  DELETE_ATTR              'a'
+        1.             2  DELETE_ATTR              'a'
 ```
 
 And the format specifier for this iss `'%|del %c.%[-1]{pattr}\n', 0 )`
