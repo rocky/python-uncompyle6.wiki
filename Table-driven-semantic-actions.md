@@ -49,10 +49,32 @@ When that isn't found, the tables are then consulted.
 
 When a table entry is found using the nonterminal name as the key,
 that entry and the node name are passed as parameters to the
-`template_engine()` method.  It takes a template tuple list as its
-first argument and a list arguments to be applied to the template
+`template_engine()` method.  Entries in tables are tuples: first entry is
+a string with possible format specifiers, and after that items that will
+be used by the format specifier. The number of items and types of the arguments
+after the first argument is determined by the format specifier. This is 
 similar to how the string `%` operator works in Python.
 
+Some examples of valid are given below. The only thing you need
+to know below is that `%c` requires one integer argument while `%%` takes no argument, and `%p` requires
+a tuple of two integers:
+
+```
+    'INPLACE_MODULO':	( '%%=',),
+    'INPLACE_OR':	( '|=' ,),
+    'binary_expr':	( '%c %c %c', 0, -1, 1 ),
+    'unary_not':	( 'not %c', 0 ),
+    'slice1':		( '%c[%p:]', 0, (1, 100) ),
+```
+Here are some invalid rules: 
+
+```
+    'INPLACE_MODULO':	( '%=',),     # there is no %= specifier
+    'INPLACE_OR':	( '|=' , 0),  # no argument has been called for in the string
+    'binary_expr':	( '%c %c %c', 0, -1),  # not enough arguments
+    'unary_not':	( 'not %c', 'a' ),     # expecting an integer argument
+    'slice1':		( '%c[%p:]', 0, 1),    # %p expects a tuple
+```
 
 In some case, an instance method may do some setup and call another
 non-terminal method or call `template_engine` directly.
