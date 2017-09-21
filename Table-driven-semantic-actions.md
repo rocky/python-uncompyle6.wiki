@@ -52,12 +52,12 @@ that entry and the node name are passed as parameters to the
 `template_engine()` method.  Entries in tables are tuples: first entry is
 a string with possible format specifiers, and after that items that will
 be used by the format specifier. The number of items and types of the arguments
-after the first argument is determined by the format specifier. This is 
+after the first argument is determined by the format specifier. This is
 similar to how the string `%` operator works in Python.
 
-Some examples of valid are given below. The only thing you need
-to know below is that `%c` requires one integer argument while `%%` takes no argument, and `%p` requires
-a tuple of two integers:
+Some examples of valid are given below. The only thing you need to
+know below is that `%c` requires one integer argument while `%%` takes
+no argument, and `%p` requires a tuple of two integers:
 
 ```
     'INPLACE_MODULO':	( '%%=',),
@@ -66,7 +66,7 @@ a tuple of two integers:
     'unary_not':	( 'not %c', 0 ),
     'slice1':		( '%c[%p:]', 0, (1, 100) ),
 ```
-Here are some invalid rules: 
+Here are some invalid rules:
 
 ```
     'INPLACE_MODULO':	( '%=',),     # there is no %= specifier
