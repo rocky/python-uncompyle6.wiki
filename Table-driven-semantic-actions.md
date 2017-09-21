@@ -53,7 +53,7 @@ that entry and the node name are passed as parameters to the
 a string often with %-escaped format specifiers; after that is the arguments to the 
 be used by the format specifiers. The number of items and types of the arguments
 after the first argument is determined by the format string. This is
-similar to how the string `%` operator works in Python.
+similar to how the C and other languages handle formatted output.
 
 Some examples of valid are given below. The only thing you need to
 know below is that `%c` requires one integer argument while `%%` takes
