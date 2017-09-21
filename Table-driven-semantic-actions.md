@@ -26,7 +26,7 @@
 <!-- markdown-toc end -->
 # Introduction
 
-A number of semantic actions rules are specified via rules in some
+A number of semantic actions rules are specified via pattern-matching rules in some
 dictionaries. This greatly reduces the need to write methods for
 semantic actions that are very similar. Furthermore, if you know the
 codes, you can get a more compact description of actions are to be
