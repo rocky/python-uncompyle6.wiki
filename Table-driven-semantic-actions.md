@@ -50,9 +50,9 @@ When that isn't found, the tables are then consulted.
 When a table entry is found using the nonterminal name as the key,
 that entry and the node name are passed as parameters to the
 `template_engine()` method.  Entries in tables are tuples: first entry is
-a string with possible format specifiers, and after that items that will
-be used by the format specifier. The number of items and types of the arguments
-after the first argument is determined by the format specifier. This is
+a string often with %-escaped format specifiers; after that is the arguments to the 
+be used by the format specifiers. The number of items and types of the arguments
+after the first argument is determined by the format string. This is
 similar to how the string `%` operator works in Python.
 
 Some examples of valid are given below. The only thing you need to
