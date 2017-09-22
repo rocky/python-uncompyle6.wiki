@@ -76,7 +76,7 @@ And now I get to the first set of technical issues to discuss.
 
 First the simple SPARK parser doesn't have nice operators like `|`, and 
 grouping of grammar symbols. It does have a `+` that can be applied here where
-there one nonterminal.
+there is only one nonterminal on the left-hand-side.
 
 So instead we need to write this as the more cumbersome:
 
