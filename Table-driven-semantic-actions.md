@@ -279,7 +279,7 @@ no parenthesis is needed.
 However suppose we instead set the precedence of `BINARY_MULTIPLY` to
 a larger value than `BINARY_ADD`.  In this case the code will think
 that the meaning of `x * y + z` is by default equivalent to `x * (y +
-z)`, but the tree indicates that multiplication" and you must be done
+z)`, but the tree indicates that multiplication must be done
 first. So in the output the code will add the explicit parenthesis
 giving `(x * y) + z`.
 
