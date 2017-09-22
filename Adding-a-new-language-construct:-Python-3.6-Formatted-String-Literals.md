@@ -75,7 +75,7 @@ In the AST, you'll see a list of formatted values and/or strings is combined tog
 And now I get to the first set of technical issues to discuss.
 
 First the simple SPARK parser doesn't have nice operators like `|`, and 
-grouping of grammar symbols. It does have a `+` that can be applied here where
+grouping of grammar symbols. It does have a `+` and a `*` that can be applied here where
 there is only one nonterminal on the left-hand-side.
 
 So instead we need to write this as the more cumbersome:
@@ -88,9 +88,18 @@ So instead we need to write this as the more cumbersome:
    formatted_value_or_str ::= str
 ```
 
-Note that there is left recursion in `formatted_value_or_strs` and I've been told that although the Early Algorithm parser will tolerate both forms, the left-recursive form is faster.
+Note that there is left recursion in `formatted_value_or_strs` and
+I've been told that although the Early Algorithm parser will tolerate
+both forms, the left-recursive form is faster. So that is how `+` gets
+implemented. Where you need to code this out because you `+` and `*`
+are not general enough, prefer a left-recursive rule.
 
-Another thing is that although the above grammar will probably work, this is generally not how things are done in uncompyle6. Instead, in uncompyle6's "disassembly" method (which I will eventually rename to something like "ingest"),  when we see the `BUILD_LIST` it notices it is a list of size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In other situations it would be:
+Athough the above grammar will probably work, this is generally not
+how things are done in uncompyle6. Instead, in uncompyle6's
+"disassembly" method (which I will eventually rename to something like
+"ingest"), when we see the `BUILD_LIST` it notices it is a list of
+size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing
+a custom rule is added. In other situations it would be:
 
 ```
    build_list ::= expr expr expr BUILD_LIST_3
