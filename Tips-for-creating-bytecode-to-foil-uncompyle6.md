@@ -14,7 +14,7 @@ If you have a file with say 32,000 assignment statements that will slow down unc
 
 ## Use complex control flow
 
-Right now detecting control flow is difficult and too often wrong with complex nested if's and and's with execption handling. 
+Right now detecting control flow is difficult and too often wrong with complex nested if's and and's with exception handling. 
 
 Python has these weird "else" form on `try`, `for`, and `while` statements. `pyuncdc` might not support them and `uncompyle6` often gets horribly confused by these. 
 
