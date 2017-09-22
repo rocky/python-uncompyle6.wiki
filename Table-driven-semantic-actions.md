@@ -177,8 +177,17 @@ And the `TABLE_R` entry for this is
  'DELETE_ATTR': ( '%|del %c.%[-1]{pattr}\n', 0 )
 ```
 
+However we need to record in `del_stmt` that we are using the `TABLE_R` pattern. The
+way that is done is by entering it in `MAP` like this:
+
+```
+   MAP = { 
+      'del_stmt': MAP_R', # ...
+          }
+```
+
 Something similar goes on for storing attributes as is found in the
-`x.a` of `x.a = 5`
+`x.a` of `x.a = 5`  and those are grouped under `designator`.
 
 
 The current python grammar doesn't use this very much.
