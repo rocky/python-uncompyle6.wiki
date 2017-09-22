@@ -84,7 +84,6 @@ So instead we need to write this as the more cumbersome:
    joined_str ::=  LOAD_CONST LOAD_ATTR formatted_value_or_strs
                    BUILD_LIST CALL_FUNCTION
    formatted_value_or_strs ::= formatted_value_or_str+
-   formatted_value_or_strs ::= formatted_value_or_str
    formatted_value_or_str ::= formatted_value
    formatted_value_or_str ::= str
 ```
