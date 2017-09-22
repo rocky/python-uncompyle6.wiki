@@ -346,7 +346,7 @@ Notice there is also `%,` described next.
 ## %,
 
 Append a comma (`,`) if the last `%C` only printed one item. This is mostly for tuples
-on the LHS of an assignment statement since `BUILD_TUPLE_n` pretty-prints
+on the left-hand side of an assignment statement since `BUILD_TUPLE_n` pretty-prints
 other tuples. This specifier takes no arguments.
 
 
