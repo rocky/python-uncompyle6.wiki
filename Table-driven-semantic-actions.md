@@ -42,8 +42,8 @@ output and how to traverse the AST tree.
 The instance method `gen_source()` is the top level routine for
 walking the AST tree produced by parsing. But the instance method
 `default()` is the routine that is called for each node when walking
-the AST. It introspects over nonterminal instance methods and the
-tables to determine what to do .  Instance method definitions that
+the AST. It introspects or searches the class it is in for nonterminal instance 
+methods and some tables to determine what to do.  Instance method definitions that
 start with `n_` and end in the nonterminal name considered first.
 When that isn't found, the tables are then consulted.
 
