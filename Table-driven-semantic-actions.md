@@ -50,7 +50,7 @@ When that isn't found, the tables are then consulted.
 When a table entry is found using the nonterminal name as the key,
 that entry and the node name are passed as parameters to the
 `template_engine()` method.  Entries in tables are tuples: first entry is
-a string often with %-escaped format specifiers; after that is the arguments to the 
+a string often with %-escaped format specifiers; after that is the arguments to the
 be used by the format specifiers. The number of items and types of the arguments
 after the first argument is determined by the format string. This is
 similar to how the C and other languages handle formatted output.
@@ -181,7 +181,7 @@ However we need to record in `del_stmt` that we are using the `TABLE_R` pattern.
 way that is done is by entering it in `MAP` like this:
 
 ```
-   MAP = { 
+   MAP = {
       'del_stmt': MAP_R', # ...
           }
 ```
@@ -304,7 +304,7 @@ with a better example and description.
 ## %C (capital C)
 
 This is used for list-like nodes that can have an arbitrary number of
-similar children. It needs a tuple of 3 items, a starting node, the
+similar children. It needs a tuple of 3 items: a starting node, the
 maximum value of an end node, and a string to be inserted between
 sibling children. Consider the Python statement:
 
