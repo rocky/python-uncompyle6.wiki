@@ -82,16 +82,17 @@ source-code, or reverse engineering code when you don't have access to
 the source code.
 
 Here I describe another use: in tracebacks, debuggers, core dumps and
-similar places where accurate position-reporting is desired. I show how
-more conventional methods of source-code reporting are vague and
+similar places where accurate position-reporting is desired. I show
+how more conventional methods of source-code reporting are vague and
 ambiguous.
 
 Decompilation is the most accurate way to describe where the program
-currently is, in high-level terms familiar to the programmer. It is not
-in widespread use because it is unfamiliar and labor-intensive. This
-paper shows how to ameliorate these problems by giving a pattern for
-writing decompilers. I hope to encourage the incorporation of
-decompilation into tracebacks, debuggers, core dumps, and so on.
+currently is, in high-level terms familiar to the programmer. It is
+not in widespread use because it is unfamiliar and
+labor-intensive. This paper shows how to ameliorate these problems by
+giving a pattern for writing decompilers.  I hope to encourage the
+incorporation of decompilation into tracebacks, debuggers, core dumps,
+and so on.
 
 I also show how decompilation advances the art of debugging optimized
 code.
@@ -157,19 +158,19 @@ number of interesting locations in a program, whether a single point or
 a pair of points, is much smaller than the program's total number of
 bytes.
 
-Years of experience have shown that trying to get
-compilers and interpreters to track location correspondences through the
-compilation process and then save them in the run-time system is an
-uphill battle. When I suggested using interval positions in Go, the
-reaction was that the line/column approach was already slowing down
+Years of experience have shown that trying to get compilers and
+interpreters to track location correspondences through the compilation
+process and then save them in the run-time system is an uphill
+battle. When I suggested using interval positions in Go, the reaction
+was that the line/column approach was already slowing down
 compilation.
 
-And adding a column position in a compiler that lacks this is, in truth,
-a big disruptive change and likely to introduce errors. The LLVM
-project, a fork of the GNU Compiler Collection (GCC), did this. However
-it took years before a corresponding change was added to GCC as well. In
-both cases, column position is tracked only up to the parsing phase and
-not at run time, where it is also useful.
+And adding a column position in a compiler that lacks this is, in
+truth, a big disruptive change and likely to introduce errors. The
+LLVM project, a fork of the GNU Compiler Collection (GCC), did
+this. However it took years before a corresponding change was added to
+GCC as well. In both cases, column position is tracked only up to the
+parsing phase and not at run time, where it is also useful.
 
 Even with line and column number, you have problems. Consider:
 
@@ -186,14 +187,15 @@ disambiguate the two and where the canonical location should be.
 
 Distinguishing before from after a call could be done by putting the
 column indicator at the beginning of the identifier, at the ``f.'' If
-the column position was the position of the last letter, the ``n'' will
-be after the call. But the position is ambiguous if the identifier is a
-single letter. If we shift the column one place before or after the
-identifier, then there might be ambiguity as to which token is indicated
-because there might be another token like \texttt{+} there instead of a
-blank space. Can we use the opening and closing parentheses instead?
-This will work if the language does not require parentheses (so it will
-not work in Ruby). But then we consider:
+the column position was the position of the last letter, the ``n''
+will be after the call. But the position is ambiguous if the
+identifier is a single letter. If we shift the column one place before
+or after the identifier, then there might be ambiguity as to which
+token is indicated because there might be another token like
+\texttt{+} there instead of a blank space. Can we use the opening and
+closing parentheses instead?  This will work if the language does not
+require parentheses (so it will not work in Ruby). But then we
+consider:
 
 \begin{verbatim}
  fn.a
@@ -204,11 +206,11 @@ accessors? And is our somewhat arbitrary decision consistent with our
 earlier decision? And so on.
 
 Even with all this hand wringing, the place ultimately chosen might
-cause confusion. For example in the standard CPython implementation, the
-line number reported in a multi-line string happens to be the line
-number at the end of the string, rather than at the beginning. I thought
-this confusing the first time I encountered it. In the PyPy Python
-implementation it is at the beginning.
+cause confusion. For example in the standard CPython implementation,
+the line number reported in a multi-line string happens to be the line
+number at the end of the string, rather than at the beginning. I
+thought this confusing the first time I encountered it. In the PyPy
+Python implementation it is at the beginning.
 
 Basically the problem is that a line number and a column number have too
 little information to fully describe a position in a program.
@@ -228,8 +230,8 @@ fn().a
 ----
 \end{verbatim}
 
-for after the call. See below for how to disambiguate in a language like
-Ruby where parentheses are optional.
+for after the call. See below for how to disambiguate in a language
+like Ruby where parentheses are optional.
 
 And in the second situation involving object accessors:
 
@@ -245,9 +247,9 @@ fn.a
   --
 \end{verbatim}
 
-There is much less ambiguity, and the little that remains is covered by
-supplying a grammar nonterminal name or instruction information at the
-stopping point.
+There is much less ambiguity, and the little that remains is covered
+by supplying a grammar nonterminal name or instruction information at
+the stopping point.
 
 For the examples given at the beginning of this section, the uncompyle6
 decompiler gives:
@@ -289,16 +291,16 @@ but only at the point of an exception which is usually easy. Often the
 language has in place a callback-hook mechanism for handling run-time
 exceptions.
 
-Since this is done as a separate isolated section of code or perhaps an
-external module, we can give a very precise location without slowing
-down compilation or bloating the run-time system. Even more, the
-position is not just a range of text in the source code, but it also can
-be associated with grammar constructs.
+Since this is done as a separate isolated section of code or perhaps
+an external module, we can give a very precise location without
+slowing down compilation or bloating the run-time system. Even more,
+the position is not just a range of text in the source code, but it
+also can be associated with grammar constructs.
 
 I close this section with another example, using my Python 3 debugger
-which uses uncompyle6's decompilation routines. This is the interaction
-of the debugger in debugging a simple-minded implementation of the
-Fibonacci function:
+which uses uncompyle6's decompilation routines. This is the
+interaction of the debugger in debugging a simple-minded
+implementation of the Fibonacci function:
 
 \begin{verbatim}
 (/tmp/fib.py:1): fib
@@ -345,31 +347,31 @@ version and keeping the decompiler up to date is a bit of a challenge.
 In another section I describe how to deal with that.
 
 The earliest authors and developers of the Python decompiler were well
-versed in compiler technology, but later maintainers of the code, not so
-much. As a result there were hacks and patches done in places that I
-believe would have been better done within the frameworks of the parsing
-technology rather than through more ad hoc methods. Later I will
-describe uncompyle6's pipeline in the hope that this can be used in
-other decompilation systems.
+versed in compiler technology, but later maintainers of the code, not
+so much. As a result there were hacks and patches done in places that
+I believe would have been better done within the frameworks of the
+parsing technology rather than through more ad hoc methods. Later I
+will describe uncompyle6's pipeline in the hope that this can be used
+in other decompilation systems.
 
-Like Python, the corresponding decompilation package for Perl also goes
-back almost 20 years. However the decompiling technique in the
-decompilers for the two languages are very different. Perl5's evaluator
-is tree based. This makes decompilation easier: no parser is needed to
-build an AST since that is already in place. Also, there has been less
-change from release to release of the instructions over the course of
-Perl's 30 years or so.
+Like Python, the corresponding decompilation package for Perl also
+goes back almost 20 years. However the decompiling technique in the
+decompilers for the two languages are very different. Perl5's
+evaluator is tree based. This makes decompilation easier: no parser is
+needed to build an AST since that is already in place.  Also, there has
+been less change from release to release of the instructions over the
+course of Perl's 30 years or so.
 
 So perhaps it is not surprising that decompilation in Perl is more ad
 hoc than in Python.
 
 While decompiling technology is not new in Perl or Python, what is new
-is using it to find the exact location at run time, say in a debugger or
-when in a stack trace. In order to do this we just need to keep around
-associations from offset to text fragments. I also keep around the parse
-tree for the functions that are contained in the call stack so as to
-give nonterminal names and the parent context for the fragment in
-question.
+is using it to find the exact location at run time, say in a debugger
+or when in a stack trace. In order to do this we just need to keep
+around associations from offset to text fragments. I also keep around
+the parse tree for the functions that are contained in the call stack
+so as to give nonterminal names and the parent context for the
+fragment in question.
 
 Also somewhat novel, at least for Python, is beefing up technology and
 testing to track the changes over in Python's bytecode over a long
@@ -378,29 +380,29 @@ period (15 versions, with variations, spanning 20 years).
 \section{Debugging Optimized Code}\label{debugging-optimized-code}
 
 There are difficulties in debugging code that has been optimized. This
-is a problem that has been long recognized, and there is no universally
-accepted approach.
+is a problem that has been long recognized, and there is no
+universally accepted approach.
 
-The difficulty arises because a really good optimizer will scramble the
-program so that there no longer is one-to-one mapping between
+The difficulty arises because a really good optimizer will scramble
+the program so that there no longer is one-to-one mapping between
 instructions and source-code constructs. Some source code instructions
 can be moved around, duplicated, or eliminated. Similarly from the
 instruction point of view, an instruction might correspond to several
-different places in the source code all at once, or an instruction might
-represent an aspect of execution that is implicit in the program, and
-therefore has no corresponding text. Stack clean up on leaving a block
-of code is an example of this. (We cannot associate this with the end
-terminator for the compound statement, for example, because Python does
-not have such a text construct, and a single newline can close several
-compound statements.)
+different places in the source code all at once, or an instruction
+might represent an aspect of execution that is implicit in the
+program, and therefore has no corresponding text. Stack clean up on
+leaving a block of code is an example of this. (We cannot associate
+this with the end terminator for the compound statement, for example,
+because Python does not have such a text construct, and a single
+newline can close several compound statements.)
 
 To work on debuggers at all, we have to roll up our sleeves and get our
 hands plenty dirty. The additional complexity involved when there is
 code optimization just makes this task harder, so it is understandable
 that this aspect has largely been ignored.
 
-Here is a canonical tricky problem debugging optimized code. Suppose the
-source code looks like:
+Here is a canonical tricky problem debugging optimized code.  Suppose
+the source code looks like:
 
 \begin{verbatim}
 if condition then
@@ -446,16 +448,17 @@ hoisted. Realistically, there is no optimizer in widespread use that
 does this in a way that is accessible to a programmer when an error is
 encountered.
 
-But if there were information, a decompiler could help here since it has
-a parse tree of the source code. So it could feed the source code or
-abstract syntax tree to some sort of code comparison analyzer which also
-has access to the original source.
+But if there were information, a decompiler could help here since it
+has a parse tree of the source code. So it could feed the source code
+or abstract syntax tree to some sort of code comparison analyzer which
+also has access to the original source.
 
-Currently, programmers debugging optimized code typically perform these
-steps consciously or unconsciously. They do a mental decompilation to
-understand what the program was actually doing. So we have just assisted
-a step by turning what might be an unfamiliar language -- bytecode or
-machine instructions -- into a familiar programming language.
+Currently, programmers debugging optimized code typically perform
+these steps consciously or unconsciously. They do a mental
+decompilation to understand what the program was actually doing. So we
+have just assisted a step by turning what might be an unfamiliar
+language -- bytecode or machine instructions --- into a familiar
+programming language.
 
 In other words, one way a computer can assist debugging optimized code
 is to describe what is there as simply and naturally as possible. Then
@@ -521,11 +524,11 @@ gets simplified in bytecode to:
 statement
 \end{verbatim}
 
-Given the line number associated with the original source code, which is
-often around in the bytecode, we can easily infer what transformation
-the Python interpreter made and why. More generally, there may artifacts
-other than line numbers, such as some dead code, that a tool might use
-to warn of such a situation.
+Given the line number associated with the original source code, which
+is often around in the bytecode, we can easily infer what
+transformation the Python interpreter made and why. More generally,
+there may artifacts other than line numbers, such as some dead code,
+that a tool might use to warn of such a situation.
 
 In contrast to this simple approach using decompilation, most of the
 other approaches to debugging optimized code involve changing the
@@ -910,10 +913,10 @@ program is at any given time. They are useful in run-time error
 analysis, stack traces and debuggers, and also in debugging optimized
 code. The design of a decompiler for Python is much like that of a
 conventional compiler, possibly much simpler, and many of the issues
-other compiler writers have encountered can be dealt with in a familiar
-fashion (see the Parsing and AST sections). Finally, I discuss the
-day-to-day issue issues of testing. Again, this will also be familiar to
-those who have worked with compilers.
+other compiler writers have encountered can be dealt with in a
+familiar fashion (see the Parsing and AST sections). Finally, I
+discuss the day-to-day issue issues of testing. Again, this will also
+be familiar to those who have worked with compilers.
 
 I hope that this paper serves to demystify decompilers and encourage
 their use more widely in other languages so that in the future there is
