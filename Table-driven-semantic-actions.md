@@ -26,7 +26,7 @@
 <!-- markdown-toc end -->
 # Introduction
 
-A number of semantic actions rules are specified via rules in some
+A number of semantic actions rules are specified via pattern-matching rules in some
 dictionaries. This greatly reduces the need to write methods for
 semantic actions that are very similar. Furthermore, if you know the
 codes, you can get a more compact description of actions are to be
@@ -42,22 +42,22 @@ output and how to traverse the AST tree.
 The instance method `gen_source()` is the top level routine for
 walking the AST tree produced by parsing. But the instance method
 `default()` is the routine that is called for each node when walking
-the AST. It introspects over nonterminal instance methods and the
-tables to determine what to do .  Instance method definitions that
+the AST. It introspects or searches the class it is in for nonterminal instance 
+methods and some tables to determine what to do.  Instance method definitions that
 start with `n_` and end in the nonterminal name considered first.
 When that isn't found, the tables are then consulted.
 
 When a table entry is found using the nonterminal name as the key,
 that entry and the node name are passed as parameters to the
 `template_engine()` method.  Entries in tables are tuples: first entry is
-a string with possible format specifiers, and after that items that will
-be used by the format specifier. The number of items and types of the arguments
-after the first argument is determined by the format specifier. This is 
-similar to how the string `%` operator works in Python.
+a string often with %-escaped format specifiers; after that is the arguments to the
+be used by the format specifiers. The number of items and types of the arguments
+after the first argument is determined by the format string. This is
+similar to how the C and other languages handle formatted output.
 
-Some examples of valid are given below. The only thing you need
-to know below is that `%c` requires one integer argument while `%%` takes no argument, and `%p` requires
-a tuple of two integers:
+Some examples of valid are given below. The only thing you need to
+know below is that `%c` requires one integer argument while `%%` takes
+no argument, and `%p` requires a tuple of two integers:
 
 ```
     'INPLACE_MODULO':	( '%%=',),
@@ -66,7 +66,7 @@ a tuple of two integers:
     'unary_not':	( 'not %c', 0 ),
     'slice1':		( '%c[%p:]', 0, (1, 100) ),
 ```
-Here are some invalid rules: 
+Here are some invalid rules:
 
 ```
     'INPLACE_MODULO':	( '%=',),     # there is no %= specifier
@@ -177,8 +177,17 @@ And the `TABLE_R` entry for this is
  'DELETE_ATTR': ( '%|del %c.%[-1]{pattr}\n', 0 )
 ```
 
+However we need to record in `del_stmt` that we are using the `TABLE_R` pattern. The
+way that is done is by entering it in `MAP` like this:
+
+```
+   MAP = {
+      'del_stmt': MAP_R', # ...
+          }
+```
+
 Something similar goes on for storing attributes as is found in the
-`x.a` of `x.a = 5`
+`x.a` of `x.a = 5`  and those are grouped under `designator`.
 
 
 The current python grammar doesn't use this very much.
@@ -270,7 +279,7 @@ no parenthesis is needed.
 However suppose we instead set the precedence of `BINARY_MULTIPLY` to
 a larger value than `BINARY_ADD`.  In this case the code will think
 that the meaning of `x * y + z` is by default equivalent to `x * (y +
-z)`, but the tree indicates that multiplication" and you must be done
+z)`, but the tree indicates that multiplication must be done
 first. So in the output the code will add the explicit parenthesis
 giving `(x * y) + z`.
 
@@ -295,7 +304,7 @@ with a better example and description.
 ## %C (capital C)
 
 This is used for list-like nodes that can have an arbitrary number of
-similar children. It needs a tuple of 3 items, a starting node, the
+similar children. It needs a tuple of 3 items: a starting node, the
 maximum value of an end node, and a string to be inserted between
 sibling children. Consider the Python statement:
 
@@ -337,7 +346,7 @@ Notice there is also `%,` described next.
 ## %,
 
 Append a comma (`,`) if the last `%C` only printed one item. This is mostly for tuples
-on the LHS of an assignment statement since `BUILD_TUPLE_n` pretty-prints
+on the left-hand side of an assignment statement since `BUILD_TUPLE_n` pretty-prints
 other tuples. This specifier takes no arguments.
 
 
