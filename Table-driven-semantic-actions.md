@@ -55,7 +55,7 @@ be used by the format specifiers. The number of items and types of the arguments
 after the first argument is determined by the format string. This is
 similar to how the C and other languages handle formatted output.
 
-Some examples of valid are given below. The only thing you need to
+Some examples of valid format rules are given below. The only thing you need to
 know below is that `%c` requires one integer argument while `%%` takes
 no argument, and `%p` requires a tuple of two integers:
 

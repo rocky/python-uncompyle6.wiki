@@ -65,6 +65,8 @@ rather than:
         assert ::= assert_expr jmp_true LOAD_NAME RAISE_VARARGS_1
 ```
 
+Overall this makes the parsing faster since we've reduced the number of grammar rules that match. It also reduces the amount of grammar ambiguity.
+ 
 `LOAD_CONST` can also be turned into `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
 
 Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate; also `RETURN_VALUE` can be changed to `RETURN_END_IF` when appropriate.
@@ -73,7 +75,7 @@ In Python 2,`CALL_FUNCTION` opcode names are turned into `CALL_FUNCTION_n` where
 
 At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names. For earlier Python versions this assisted a lot in able to write grammar rules to easily match control-structures. However as the jump optimization has gotten more advanced. We need to have more sophisticated rules for tracking some of this down.
 
-Is all of this strictly necessary? In some cases such as for "assert", possibly not. But on the other hand possibly yes, as there is a greater likelihood of having several grammar rules match (ambiguity). And as I wrote above, I think it helps clarity. It probably speeds up parsing too.
+Some of this might not be strictly necessary, but I think it helps clarity which is a big concern when you have to debug a problem. And as mentioned above, It probably speeds up parsing too.
 
 Parsing
 =======
