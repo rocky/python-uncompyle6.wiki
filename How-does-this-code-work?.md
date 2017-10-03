@@ -65,6 +65,8 @@ rather than:
         assert ::= assert_expr jmp_true LOAD_NAME RAISE_VARARGS_1
 ```
 
+Overall this makes the parsing faster since we've reduced the number of grammar rules that match. It also reduces the amount of grammar ambiguity.
+ 
 `LOAD_CONST` can also be turned into `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
 
 Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate; also `RETURN_VALUE` can be changed to `RETURN_END_IF` when appropriate.
