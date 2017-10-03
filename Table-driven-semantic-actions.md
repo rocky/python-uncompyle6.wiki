@@ -42,7 +42,7 @@ output and how to traverse the AST tree.
 The instance method `gen_source()` is the top level routine for
 walking the AST tree produced by parsing. But the instance method
 `default()` is the routine that is called for each node when walking
-the AST. It introspects or searches the class it is in for nonterminal instance 
+the AST. It introspects or searches the class it is in for nonterminal instance
 methods and some tables to determine what to do.  Instance method definitions that
 start with `n_` and end in the nonterminal name considered first.
 When that isn't found, the tables are then consulted.
@@ -96,11 +96,17 @@ node doesn't appear.
 
 # Mapping Parse Tree Nodes to a Format Table
 
-Rules for working with an AST tree built after parsing fall into a number of common patterns.
+When we don't have a custom method for a nonterminal, we look up the
+nonterminal in one of three tables.
 
-For each kind of pattern we have a table to match that pattern.
+The format actions of the rules in each table entry is the same in
+each of the table. What is different the AST node is located with
+repect to the nonterminal name we look up.
 
-The tables in summary form  are:
+Below, "K" is the nonterminal key name we lookup up, and "N" is the
+node where that rule should be applied to.
+
+The three tables and now they apply to the nonterminal key in are:
 
 ```
 
@@ -113,17 +119,17 @@ The tables in summary form  are:
 
 ```
 
-The values of this table are format specifiers which are described in
-a later. But before this we describe in more detail
+The dictionary values in the tables are format specifiers which are
+described in a later. But before this we describe in more detail
 tables types and give examples of each.
-
 
 
 ## `TABLE_DIRECT`
 
 By far, the most used table is `TABLE_DIRECT`.
 
-Here both the nonterminal name and key are at the parent.
+Here both nonterminal key name to lookup up and the node to apply that rule
+are in the same place: at the parent node.
 
 The degenerate case is where there a grammar item has no children. In
 other words it is an instruction that has text associated with that
@@ -159,7 +165,8 @@ and the `TABLE_DIRECT` entry for this would look like:
 
 ## `TABLE_R`
 
-The key appears as the last child.
+The nonterminal key appears as the last child of its siblings, while
+the node to apply the rule is in its parent.
 
 An example of something that uses this is `del_stmt`. The AST fragment
 for `del sys.a` is:
