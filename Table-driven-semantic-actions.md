@@ -97,7 +97,7 @@ node doesn't appear.
 # Mapping Parse Tree Nodes to a Format Table
 
 When we don't have a custom method for a nonterminal, we look up the
-nonterminal in one of three tables.
+the action to perform on the nonterminal via one of three tables.
 
 The format actions of the rules in each table entry is the same in
 each of the table. What is different the AST node is located with
