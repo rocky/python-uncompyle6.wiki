@@ -109,7 +109,7 @@ We don't want to handle these with  grammar rules like this:
     ...
 ```
 
-which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
+which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that are specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
 
 ```
     call_function ::= expr CALL_FUNCTION_1
