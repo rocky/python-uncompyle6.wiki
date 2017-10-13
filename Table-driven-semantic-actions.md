@@ -222,9 +222,16 @@ escape code. A few `TABLE_R` entries make use of this.  For example
 ## %c
 
 This is probably the most common specifier. Its argument is a single
-integer representing a node index. The format specifier indicates that
-the node and its children should be descended. For example, For a unary
-expression `-val`. We might have the AST tree fragment:
+integer representing a node index, or a tuple where the first entry of
+the tuple is an integer representing a node index, and a string which
+is the node 'kind' field (the terminal/nonterminal name) that this
+node is asserted to be. That is, if a string is there, it is checked
+against the node.
+
+
+The format specifier indicates that the node and its children should
+be descended. For example, For a unary expression `-val`. We might
+have the AST tree fragment:
 
 ```
       unary_expr (2)
@@ -241,6 +248,26 @@ _then_ into `expr`:
 ```
     'unary_expr':   ( '%c%c', 1, 0)
 ```
+
+There is just one grammar rule for `unary_expr`, and it is:
+
+```
+	unary_expr ::= expr unary_op
+```
+
+Therefore, a more stringent template format specifier can be used:
+
+```
+    'unary_expr': ( '%c%c',
+                    (1, 'unary_op'),
+                    (0, 'expr') ),
+```
+
+The above specifier documents that node 0 is an "expression' node,
+while node 1 is an 'unary_op' node. Note only is this documented in
+the code, but the template engine also will check this at runtime when
+encountering this template. Sure, the assert check slows things down a
+little, but not noticably, and I think there is great benefit here.
 
 ## %p
 
