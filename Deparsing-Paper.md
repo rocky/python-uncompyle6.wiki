@@ -1,6 +1,9 @@
 Decompiling in debugging and location reporting
 =============================================
 
+
+For a newer more technical version see https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf
+
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
