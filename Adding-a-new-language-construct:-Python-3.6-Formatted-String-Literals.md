@@ -51,7 +51,7 @@ The `call-function` replaced by:
 
 In other words, a `FORMAT_VALUE` opcode was added as a special case of a particular kind of function call.
 
-Consulting Python's AST name, it is called a `FormattedValue`. We'll use `formatted_value` just to be consistent with the existing grammar conventions. With this, we have: 
+Consulting Python's AST name, it is called a `FormattedValue`. We'll use `formatted_value` just to be consistent with the existing grammar conventions. With this, we have:
 
 ```
    formatted_value ::= LOAD_FAST FORMAT_VALUE
@@ -74,7 +74,7 @@ In the AST, you'll see a list of formatted values and/or strings is combined tog
 
 And now I get to the first set of technical issues to discuss.
 
-First the simple SPARK parser doesn't have nice operators like `|`, and 
+First the simple SPARK parser doesn't have nice operators like `|`, and
 grouping of grammar symbols. It does have a `+` and a `*` that can be applied here where
 there is only one nonterminal on the left-hand-side.
 
@@ -95,11 +95,13 @@ implemented. Where you need to code this out because you `+` and `*`
 are not general enough, prefer a left-recursive rule.
 
 Athough the above grammar will probably work, this is generally not
-how things are done in uncompyle6. Instead, in uncompyle6's
-"disassembly" method (which I will eventually rename to something like
-"ingest"), when we see the `BUILD_LIST` it notices it is a list of
-size 3 and changes the opcode name to `BUILD_LIST_3`. Then in parsing
-a custom rule is added. In other situations it would be:
+how things are done in uncompyle6. We need to ensure that we keep
+grammar parsing efficient. See https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf for details
+
+So instead, in uncompyle6's "ingest" method, when we see the
+`BUILD_LIST` it notices it is a list of size 3 and changes the opcode
+name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In
+other situations it would be:
 
 ```
    build_list ::= expr expr expr BUILD_LIST_3
