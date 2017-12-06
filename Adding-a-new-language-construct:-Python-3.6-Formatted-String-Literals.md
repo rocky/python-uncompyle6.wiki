@@ -33,7 +33,7 @@ Try running `uncompyle6 --tree` on the above to get a feel for what the grammar 
 But it is a little different from the opcodes above. Instead of:
 
 ```
-  call_function (3)
+  call (3)
        0. expr
             6  LOAD_NAME      1  'fv'
        1. expr
@@ -41,7 +41,7 @@ But it is a little different from the opcodes above. Instead of:
        2.  12  CALL_FUNCTION  1
 ```
 
-The `call-function` replaced by:
+The `call` replaced by:
 
 ```
     LOAD_FAST      'var1'
@@ -69,7 +69,7 @@ In the AST, you'll see a list of formatted values and/or strings is combined tog
 
 ```
    joined_str ::=  LOAD_CONST LOAD_ATTR (formatted_value | str)+
-                   BUILD_LIST CALL_FUNCTION
+                   BUILD_STRING CALL_FUNCTION
 ```
 
 And now I get to the first set of technical issues to discuss.
@@ -82,7 +82,7 @@ So instead we need to write this as the more cumbersome:
 
 ```
    joined_str ::=  LOAD_CONST LOAD_ATTR formatted_value_or_strs
-                   BUILD_LIST CALL_FUNCTION
+                   BUILD_STRING CALL_FUNCTION
    formatted_value_or_strs ::= formatted_value_or_str+
    formatted_value_or_str ::= formatted_value
    formatted_value_or_str ::= str
@@ -99,20 +99,20 @@ how things are done in uncompyle6. We need to ensure that we keep
 grammar parsing efficient. See https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf for details
 
 So instead, in uncompyle6's "ingest" method, when we see the
-`BUILD_LIST` it notices it is a list of size 3 and changes the opcode
-name to `BUILD_LIST_3`. Then in parsing a custom rule is added. In
+`BUILD_STRING` it notices it is a list of size 3 and changes the opcode
+name to `BUILD_STRING_3`. Then in parsing a custom rule is added. In
 other situations it would be:
 
 ```
-   build_list ::= expr expr expr BUILD_LIST_3
+   build_list ::= expr expr expr BUILD_STRING_3
 ```
 
-However in this situation we have `formatted_value_or_str`. So `joined_str` would be a custom rule added in certain situations when we see `BUILD_LIST` with 3 arguments. So we'd have something like:
+However in this situation we have `formatted_value_or_str`. So `joined_str` would be a custom rule added in certain situations when we see `BUILD_STRING` with 3 arguments. So we'd have something like:
 
 ```
    joined_str ::=  LOAD_CONST LOAD_ATTR
                    formatted_value_or_str formatted_value_or_str formatted_value_or_str
-                   BUILD_LIST CALL_FUNCTION
+                   BUILD_STRING CALL_FUNCTION
 ```
 
 and to hook this into the rest of the grammar:
@@ -121,7 +121,7 @@ and to hook this into the rest of the grammar:
    expr ::= joined_str
 ```
 
-This again gives a more efficient parse. Note  that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_LIST` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise.
+This again gives a more efficient parse. Note  that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_STRING` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise.
 
 Similarly the rule for `formatted_value_or_str` might be a little too general as well since we'd never see to string literals in a row.
 
@@ -154,3 +154,6 @@ So instead of a table-driven rule we add a procedural rule:
 The `n_` prefix tells the the semantic action walker that this routine handles the non-terminal after the prefix, here: `str`.
 
 The `self.prune` above causes traversal to stop after printing the "print attribute" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
+
+__Note: since writing this, the grammar has been redone to cover more cases. In the refactor,
+`formatted_value` is now called `fstring_expr` while `formatted_value_or_str` is now called `formatted_value`. This matches a typical corresponding Python AST more closely. Another nonterminal `fstring_multi` was added to encompass instructions including `BUILD_STRING`.__
