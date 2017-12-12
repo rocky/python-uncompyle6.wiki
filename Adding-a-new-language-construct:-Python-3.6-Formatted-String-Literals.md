@@ -89,7 +89,7 @@ formatted_value_or_str ::= str
 ```
 
 Note that there is recursion in `formatted_value_or_strs` and
-I've been told that although the Early Algorithm parser will tolerate
+I've been told that although the Earley Algorithm parser will tolerate
 both forms, the left-recursive form is faster. (There is another memoization
 technique that could be added to the parser that would make it handle right recursion
 efficiently. However that is currently not done.)
