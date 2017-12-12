@@ -151,7 +151,7 @@ An interpolation rule would be
   'joined_str:	( "f'%c', 2),
 ```
 
-By default it will use the rule for nonterminal `str` will do nothing but in encountering `LOAD_CONST` underneath it will prints the value of the string. However it will do this with quotes around it and we don't want those.
+By default it will use the rule for nonterminal `str` which will output nothing. However, in encountering `LOAD_CONST` underneath it will print the value of the string. However it will do this with quotes around it and we don't want those. We have single quotes added in the above `joined_str` rule.
 
 So instead of a table-driven rule we add a procedural rule:
 
@@ -163,7 +163,7 @@ So instead of a table-driven rule we add a procedural rule:
 
 The `n_` prefix tells the the semantic action walker that this routine handles the non-terminal after the prefix, here: `str`.
 
-The `self.prune` above causes traversal to stop after printing the "print attribute" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
+The `self.prune()` above causes traversal to stop after printing the "print attribute" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
 
 __Note: since writing this, the grammar has been redone to cover more cases. In the refactor,
 `formatted_value` is now called `fstring_expr` while `formatted_value_or_str` is now called `formatted_value`. This matches a typical corresponding Python AST more closely. Another nonterminal `fstring_multi` was added to encompass instructions including `BUILD_STRING`.__
