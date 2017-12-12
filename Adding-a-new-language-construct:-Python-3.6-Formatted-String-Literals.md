@@ -101,7 +101,7 @@ formatted_value_or_strs ::= formatted_value_or_strs formatted_value_or_str
 formatted_value_or_strs ::= format_value_or_str
 ```
 
-So when you need to code recursion out because you `+` and `*`
+So when you need to code recursion out because `+` and `*`
 are not general enough, prefer a left-recursive rule as shown above.
 
 Although the above grammar will probably work, this is generally not
