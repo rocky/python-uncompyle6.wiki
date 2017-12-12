@@ -81,20 +81,30 @@ there is only one nonterminal on the left-hand-side.
 So instead we need to write this as the more cumbersome:
 
 ```
-   joined_str ::=  LOAD_CONST LOAD_ATTR formatted_value_or_strs
-                   BUILD_STRING CALL_FUNCTION
-   formatted_value_or_strs ::= formatted_value_or_str+
-   formatted_value_or_str ::= formatted_value
-   formatted_value_or_str ::= str
+joined_str ::=  LOAD_CONST LOAD_ATTR formatted_value_or_strs
+                BUILD_STRING CALL_FUNCTION
+formatted_value_or_strs ::= formatted_value_or_str+
+formatted_value_or_str ::= formatted_value
+formatted_value_or_str ::= str
 ```
 
-Note that there is left recursion in `formatted_value_or_strs` and
+Note that there is recursion in `formatted_value_or_strs` and
 I've been told that although the Early Algorithm parser will tolerate
-both forms, the left-recursive form is faster. So that is how `+` gets
-implemented. Where you need to code this out because you `+` and `*`
-are not general enough, prefer a left-recursive rule.
+both forms, the left-recursive form is faster. (There is another memoization
+technique that could be added to the parser that would make it handle right recursion
+efficiently. However that is currently not done.)
 
-Athough the above grammar will probably work, this is generally not
+So `+` gets implemented as a left recursion rule, specficially:
+
+```
+formatted_value_or_strs ::= formatted_value_or_strs formatted_value_or_str
+formatted_value_or_strs ::= format_value_or_str
+```
+
+So when you need to code recursion out because you `+` and `*`
+are not general enough, prefer a left-recursive rule as shown above.
+
+Although the above grammar will probably work, this is generally not
 how things are done in uncompyle6. We need to ensure that we keep
 grammar parsing efficient. See https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf for details
 
