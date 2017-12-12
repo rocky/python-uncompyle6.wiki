@@ -1,4 +1,4 @@
-As a way to explain how to work with uncompyle6 I'll go into an example: adding Python 3.6 Formatted String Literals: [PEP 498](https://www.python.org/dev/peps/pep-0498/). I don't do the full spec, but rather just a simplified version of it.
+As a way to explain how to add new Python language features in uncompyle6, I'll go into an example: adding Python 3.6 Formatted String Literals: [PEP 498](https://www.python.org/dev/peps/pep-0498/). I don't do the full spec, but rather just a simplified version of it.
 
 The bytecode (or rather _word_ code) for this:
 
