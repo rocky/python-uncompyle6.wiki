@@ -22,7 +22,7 @@ I wrote a [bytecode assembler](https://pypi.python.org/pypi/trepan3k) which uses
 
 So although pycdc has some opcode understanding part, even encapsulated into some tables, you can't use that much outside of pycdc. Thankfully pycdc comes with a bytecode disassembler, pycdas, so internally it reuses that table goodness. 
 
-I think of uncompyle6 as this Chevy Van or SUV where you can customize the vehicle, get additional options, and add extensions; pycdc is more like a VW air-cooled beetle. It is small, compact, does what it does, but is limited in power. And if you try to use it to haul a trailer, you'll surely overheat it and blow out the engine. 
+I think of uncompyle6 as this Chevy Van or SUV where you can customize the vehicle, get additional options, and add extensions; pycdc is more like a VW air-cooled beetle. It is small, compact, fast at what it does, but is limited in power. And if you try to use it to haul a trailer, you'll surely overheat it and blow out the engine. 
 
 About the uncompyle6 extensions. One thing I think is cool is that I can show you the deparsed tree of the program. So you can more easily understand how the instructions work. I have been moving towards using Python AST names. But keep in mind the two are only similar at the upper levels. And because of the compiler technology used, uncompyle6 can parse fragments of the text which I use in another program for showing more precise locations given a program offset. 
 
