@@ -9,7 +9,7 @@ _I'll try to post this somewhere in like in hackernews so that people can offer 
 **Table of Contents**
 
 - [pycdc vs uncompyle6](#pycdc-vs-uncompyle6)
-    - [Unified vs. Modular](#unified-vs-modular)
+    - [Integrated vs. Modular](#integrated-vs-modular)
     - [Error Reporting, Handing and Testing](#error-reporting-handing-and-testing)
     - [Popularity](#popularity)
     - [Excutive Summary](#excutive-summary)
@@ -17,7 +17,7 @@ _I'll try to post this somewhere in like in hackernews so that people can offer 
 <!-- markdown-toc end -->
 
 
-Unified vs. Modular
+Integrated vs. Modular
 ----------------------
 
 First, let me say that when I first encountered [pycdc](https://github.com/zrax/pycdc), I thought it amazing for its relatively small amount of code which covers such a large range of Python versions; 20 or so of them. And it gets a bit of this compactness by compactness by isolating changes to a small number of tables. For the most part it assumes Python is regular can be expressed by some general principles.
