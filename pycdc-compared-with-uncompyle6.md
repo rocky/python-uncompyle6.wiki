@@ -16,7 +16,7 @@ So in comparison, uncompyle6 is much larger, and I'll say it: uglier. It has bee
 
 And to that end, refactoring, in contrast to where the codebase was when I started, not only have I split it out the opcode handling part, I've also split out the Earley parser into a separate package.
 
-And so that's another difference. You can use the parser and the opcode-handling package, and the Earley Algorithm parser independent of decompilation. And I do.
+And so that's another difference. You can use the opcode-handling package and the Earley Algorithm parser independent of decompilation. And I do.
 
 I wrote a [bytecode assembler](https://pypi.python.org/pypi/trepan3k) which uses just the opcode abstraction part. And in my [Python debugger](https://pypi.python.org/pypi/trepan3k), I've used the Earley algorithm parser to parse debugger concepts like locations and list ranges.
 
