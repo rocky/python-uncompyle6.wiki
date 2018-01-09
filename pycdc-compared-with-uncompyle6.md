@@ -18,7 +18,7 @@ And to that end, refactoring, in contrast to where the codebase was when I start
 
 And so that's another difference. You can use the parser and the opcode-handling package, and the Earley Algorithm parser independent of decompilation. And I do.
 
-I wrote an bytecode assembler which uses just the opcode abstraction part. And in my [Python debugger](https://pypi.python.org/pypi/trepan3k), I've used the Earley algorithm parser to parse debugger concepts like locations and list ranges.
+I wrote an [bytecode assembler](https://pypi.python.org/pypi/trepan3k) which uses just the opcode abstraction part. And in my [Python debugger](https://pypi.python.org/pypi/trepan3k), I've used the Earley algorithm parser to parse debugger concepts like locations and list ranges.
 
 So although pycdc has some opcode understanding part, even encapsulated into some tables, you can't use that much outside of pycdc. Thankfully pycdc comes with a bytecode disassembler, pycdas, so internally it reuses that table goodness. 
 
