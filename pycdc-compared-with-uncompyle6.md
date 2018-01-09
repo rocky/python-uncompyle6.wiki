@@ -3,7 +3,7 @@ pycdc vs uncompyle6
 
 _Disclaimer: yes, I work on uncompyle6 and don't work on pycdc, so a review is of course going to be slanted if not biased. But I think the differences are too interesting not to mention._
 
-_I'll try to post this somewhere in like in hackernews so that people can offer their thoughts._
+_I have [posted this on hackernews](https://news.ycombinator.com/item?id=16107829) so that people can offer their thoughts._
 
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
