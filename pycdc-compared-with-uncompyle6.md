@@ -50,4 +50,6 @@ And perhaps that's partly the reason why, as judged by github ratings, both pycd
 
 In sum, pycdc is a relatively small, relatively compact (for the job it needs to do) single package. That's its virtue. But it is also its disadvantage when up against something as large, ugly, and ever changing as Python. Shortly after it was created, it worked probably about as good as it ever will. But over time I don't expect the pycdc situation to get better given the current flux of Python. It is already showing signs of decay starting in Python 3.5 and the upheavals in code generation of 3.6 and 3.7. There is no reason it couldn't be fixed up for those versions, but it would mean adding a _lot_ of complexity. Perhaps it better would be just to split off a new version of pycdc for 3.5 and beyond. But as Python code generation improves, even doing just this gets harder.
 
+uncompyle6 attempts to handle these upheavals by ever painful refactoring. 
+
 
