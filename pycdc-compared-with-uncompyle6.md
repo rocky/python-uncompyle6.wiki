@@ -10,7 +10,7 @@ I've been also working on Emacs Lisp bytecode which goes back over 30 years. So 
 
 Because of the constant upheaval that goes on in Python bytecode, I've had to separate just the opcode abstraction into a separate program [xdis](https://pypi.python.org/pypi/xdis). And by separating it out, I can then grow Python complexities to handle things like associating full Python releases with magic numbers which pycdc can't handle now. 
 
-There have been situations where the Python magic number has changed in the middle of a major release (3.5.0-3.5.2 vs 3.5.3-3.5.4). And there are magic number variants like pypy and dropbox (which pycdc doesn't handle). I think it is even the case that a Python magic number has been reused in two releases. No, `xdis` can't currently handle that. But at least all of this is isolated craziness into a Python module should someday it become important. 
+There have been situations where the Python magic number has changed in the middle of a major release (3.5.0-3.5.2 vs 3.5.3-3.5.4). And there are magic number variants like pypy and dropbox (which pycdc doesn't handle). I think it is even the case that a Python magic number has been reused in two releases. No, `xdis` can't currently handle that. But at least all of this is isolated craziness in a Python module, should that craziness become important some time.
 
 So in comparison, uncompyle6 is much larger, and I'll say it: uglier. It has been a constant challenge to try to keep the complexity down by refactoring the code. 
 
