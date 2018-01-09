@@ -82,6 +82,6 @@ Perhaps it better would be just to split off a new version of pycdc for 3.5 and 
 
 uncompyle6 attempts to handle these upheavals by ever painful refactoring.
 
-pycdc has a number of bugs. If you look at the issues list, there are over 60 or so distinct classes of bugs, and I doubt they will be fixed soon. I doubt this will be fixed anytime soon. But does it matter? Popularity statistic suggest not.
+pycdc has a number of bugs. If you look at the issues list, there are over 60 or so distinct classes of bugs. I doubt this will be fixed anytime soon. But does it matter? Popularity statistic suggest not.
 
-uncompyle6 is serious about fixing the bugs, but that has meant a lot more testing machinery (3 different CI services and 3 or for different classes of tests). And a lot more complexity.
+uncompyle6 has a number of bugs too, but it is serious about fixing them. But that has meant a lot more testing machinery (3 different CI services and 3 or for different classes of tests). And a lot more complexity.
