@@ -34,7 +34,7 @@ Also, by separating the project into 3 parts means that sometimes when working o
 
 The last set of differences I'd like to mention has to do with error handling and testing. 
 
-It is not uncommon in uncompyle6 to get parse errors. In other words, you want to decompile something and uncompyle6 tells you that it doesn't understand something, hopefully isolated to particular function(s). This is either do to the ever changing Python and code generation. Or maybe just an existing failing of uncompyle6. Either way it is up front about it: the default is to report an error for that portion.
+It is not uncommon in uncompyle6 to get parse errors. In other words, you want to decompile something and uncompyle6 tells you that it doesn't understand something, hopefully isolated to particular function(s). This is either do to the ever changing Python and code generation. Or maybe just an existing failing of uncompyle6. Either way it is up front about it: the default is to report an error for that portion and fail.
 
 In contrast, although in some cases you may get a pycdc crash with a SEGV, more likely pycdc will produce something resembling Python. It may warn about with `Warning: Stack history is not empty!` which suggests something may be wrong, but on the other hand, it could also happen even when things are okay. So you don't really know. And there are times when you won't get even this kind of complaint, but the source code will be wrong. 
 
