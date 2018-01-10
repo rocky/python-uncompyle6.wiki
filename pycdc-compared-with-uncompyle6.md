@@ -10,7 +10,7 @@ _I have [posted this on hackernews](https://news.ycombinator.com/item?id=1610782
 
 - [pycdc vs uncompyle6](#pycdc-vs-uncompyle6)
     - [Integrated vs. Modular](#integrated-vs-modular)
-    - [Error Reporting, Handing and Testing](#error-reporting-handing-and-testing)
+    - [Error Reporting, Handing, and Testing](#error-reporting-handing-and-testing)
     - [Popularity](#popularity)
     - [Excutive Summary](#excutive-summary)
 
@@ -50,7 +50,7 @@ But all of this is not without cost and code complexity. To make this run from P
 
 Also, by separating the project into 3 parts means that sometimes when working on the decompiler I may find that I  need an extension to either the opcode part or parser part. And when that happens I need to release 2 or 3 packages at the same time with version-specific dependencies. Life would be simpler if there was just one package  for these kinds of things.
 
-Error Reporting, Handing and Testing
+Error Reporting, Handing, and Testing
 --------------------------------------------
 
 The last set of differences I'd like to mention has to do with error handling and testing.
