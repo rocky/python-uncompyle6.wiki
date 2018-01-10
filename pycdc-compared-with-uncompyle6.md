@@ -61,7 +61,7 @@ In contrast, although in some cases you may get a pycdc crash with a SEGV, more 
 
 pycdc has some tests it performs, but those tests don't nearly cover all of the cases that can arise. uncompyle6 probably has 5 times as many tests. And if this isn't enough, it comes with programs to scan the python standard libraries to try decompilation on. And generating something resembling Python bytecode is not good enough. There is a "verify" option in uncompyle6 which will then compile the source just to make sure that the output of decompilation is valid Python, and not just "resembles Python".
 
-Now of course, that too isn't a full test, since the valid Python just might not capture the same _semantics_. So we go one further: we take the test programs that Python uses to test itself, decompile that bytecode and run that Python. If that fails running, then the semantics aren't the same.
+Now of course, that too isn't a full test, since the valid Python just might not capture the same _semantics_. So we go one further: we take the test programs that Python uses to test itself, decompile that bytecode and run that Python. If that fails running, while running the bytecode from which the source was generated succeeds, then the semantics aren't the same.
 
 I am sorry to report that uncompyle6 right now is pretty weak here. However weak, it is much better than any other Python decompiler out there.
 
