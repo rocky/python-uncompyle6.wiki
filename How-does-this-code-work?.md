@@ -62,7 +62,7 @@ This allows us to write a grammar rule:
 rather than:
 
 ```
-        assert ::= assert_expr jmp_true LOAD_NAME RAISE_VARARGS_1
+        assert ::= assert_expr jmp_true LOAD_GLOBAL RAISE_VARARGS_1
 ```
 
 Overall this makes the parsing faster since we've reduced the number of grammar rules that match. It also reduces the amount of grammar ambiguity.
