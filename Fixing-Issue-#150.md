@@ -3,7 +3,7 @@ I'm going to start documenting how I fix bugs in case others want to also do so.
 
 Here are the steps I have took to address issue #150
 
-Step one is get a small test case and compile it. The test case provided in the issue was: 
+Step one is get a small test case and compile it. The test case provided in the issue was:
 
 ```
 def func(a):
@@ -17,15 +17,15 @@ To compile it one can use the compile-file.py program in `python-uncompyle6/test
 ```
    $ cd test/stdlib
    $ pyenv 2.7.14
-   $ ./compile-file.py /tmp/dead-code.py
-compiling /tmp/dead-code.py to /tmp/dead-code-2.7.pyc
+   $ ./compile-file.py /tmp/issue-150.py
+compiling /tmp/issue-150.py to /tmp/issue-150-2.7.pyc
 ```
 
 Let's get detailed information in decomplation: assembly code, grammar
 reductions and the AST tree (which will fail below):
 
 ```
-   $ ../../bin/uncompyle6 -agt /tmp/dead-code-2.7.pyc > /tmp/dead-code-bad.log 2>&1
+   $ ../../bin/uncompyle6 -agt /tmp/issue-150-2.7.pyc > /tmp/issue-150-bad.log 2>&1
 ```
 
 Looking at `/tmp/issue-150-bad.log` we see:
