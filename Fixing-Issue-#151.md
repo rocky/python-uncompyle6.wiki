@@ -79,13 +79,19 @@ is given in parenthesis. (The first instruction is  `SETUP_LOOP`).
 So we have `expr ::= LOAD_FAST (2)` in `/tmp/issue-151.log` and if you
 look in the tree you can find `expr` with a child `LOAD_FAST`. Note
 the 3 in both places refers to offset 3. Then a couple of lines down
-in `/tmp/issue-151.log` you will see `6 jmp_false ::=
-POP_JUMP_IF_FALSE (3)`. And you will see in the tree `jmp_false` has a
-child `POP_JUMP_IF_FALSE` in the tree. Then after that in
+in `/tmp/issue-151.log` you will see
+
+```
+6 jmp_false ::= OP_JUMP_IF_FALSE (3)
+```
+
+nd you will see in the tree `jmp_false` has a child
+`POP_JUMP_IF_FALSE` in the tree. Then after that in
 `/tmp/issue-151.log` there is `3-6 testfalse ::= expr jmp_false
 (3)`. The 3-6 means that this rule spans _offset_ 3 to 6 in bytecode
-instructions. But _token_ number 3 in parenthesis is the _last_ token that we have seen. In
-particular we have seen `SETUP_LOOP LOAD_FAST POP_JUMP_IF_FALSE`.
+instructions. But _token_ number 3 in parenthesis is the _last_ token
+that we have seen. In particular we have seen `SETUP_LOOP LOAD_FAST
+POP_JUMP_IF_FALSE`.
 
 The reduction rules `ret_expr` and `assert_expr` don't appear in the
 tree. That's okay. What's going on is that there are things the
@@ -119,13 +125,13 @@ on line three, token 9 which encompases things that should be in `testexpr`.
 To address the grabbiness I changed:
 
 ```
- iflaststmtl     ::= testexpr c_stmts_opt
+ iflaststmtl ::= testexpr c_stmts_opt
 ```
 
 to:
 
 ```
-iflaststmtl     ::= testexpr c_stmts
+iflaststmtl ::= testexpr c_stmts
 ```
 
 Okay, so I guess now I got to explain what some of the nonterminal means.
@@ -158,14 +164,15 @@ Lastly, we add a new test case for this particular code. Run inside `test` direc
 
 ```
 $ cp /tmp/issue-151.py simple_source/bug27\+/05_while_if_continue.py
+```
+
+Add some additional some comments to the beginning of
+`05_while_if_continue.py` to describe what's up.
+
+```
 $ git add simple_source/bug27+/05_while_if_continue.py
 $ ./add-test.py simple_source/bug27+/05_while_if_continue.py
 $ git add -f bytecode_2.7/05_while_if_continue.pyc
 ```
 
-Ideally though we need a whole separate process for figuring out control flow.
-
-```
-```
-
-(adding some comments to the beginning of `05_while_if_continue.py` to describe what's up.
+Ideally though we need a whole separate process for figuring out control flow
