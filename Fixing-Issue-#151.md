@@ -57,7 +57,7 @@ Looking at the tree for that we see:
 		 COME_FROM
 ```
 
-Here I compared the grammar reductions wiht the tree that uncompyle2 has. Unfortunately
+Here I compared the grammar reductions with the tree that uncompyle2 has. Unfortunately
 it doesn't have an option to track grammar reductions.
 
 Here is how you track this.
