@@ -91,7 +91,7 @@ customize the vehicle, get additional options, and add extensions;
 pycdc is more like a VW air-cooled beetle. It is small, compact, fast
 at what it does, but is limited in power. And if you try to use it to
 haul a trailer, you'll surely overheat it and blow out the engine.
-(Actually, pycdc is facter than uncompyle6, so that analogy is a
+(Actually, pycdc is faster than uncompyle6, so that analogy is a
 little off here.)
 
 A little more about the uncompyle6 extensions. One thing I think is
