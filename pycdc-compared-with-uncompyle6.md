@@ -59,23 +59,21 @@ encapsulated into some tables, you can't use that much outside of
 pycdc. Thankfully pycdc comes with a bytecode disassembler, pycdas, so
 internally it reuses that table goodness.
 
-But suppose say you want to use want to you the pycdc's decompilation
+But suppose say you want to use want use pycdc's decompilation
 from inside Python? That was in fact my motivation for getting
-interested in decompilation: I wanted to use it inside a Python
+interested in decompilation: I wanted extended decompilation information in a Python
 debugger written in Python. Since pycdc is written in C++, that can't
-be easily done, while it is easly done in uncompyle6.
+be easily done. It can and is easly done in uncompyle6 by import'ing the right modules.
 
-But once the decompiler is written in Python another ugly question is
-raised: do you allow decompilation of Python bytecode from _any_
+A decompiler in Python raises an issue. Standard Python libraries only have disassembly modules "dis" and "opcode" that only work for the version that the interpreter is running. So do you allow decompilation of Python bytecode from _any_
 Python interpeter, a _fixed_ particular version e.g. Python 2.7? Or
-from the latest version is which changes? Or maybe the version of
-interpeter and the bytecode it decompiles have to be the same? (This
-allows one to use Python's "dis" and "opcode" modules from its
-standard library.)
+from the latest version which changes periodically? Or maybe force the version of
+interpeter and the bytecode it decompiles have to be the same?
 
-The choice uncomplye6 makes is that it allows any Python bytecode to
-get decompiled, same as pycdc. Furthermore it allows the interpreter
-doing the decompilation to be on any version of Python 2.4 or greater
+The choice uncomplye6 makes is that it allows _any_ Python bytecode to
+get decompiled, same as pycdc. That means it can't use the standard Python libraries and is more complicated.
+
+Furthermore uncompyle6 allows the interpreter doing the decompilation to be on any version of Python 2.4 or greater
 (skipping 3.0-3.2). That adds complexity because not only does the
 Python language and bytecode change, but also the data types for the
 bytecode objects changes.  What is a "code" type in Python 2.7 is not
