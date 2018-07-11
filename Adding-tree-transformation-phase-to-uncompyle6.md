@@ -1,7 +1,7 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
-- [A tree-transformation phase to uncompyle6](#a-tree-transformation-phase-to-uncompyle6)
+- [Adding tree-transformation phase to uncompyle6](#a-tree-transformation-phase-to-uncompyle6)
     - [The problem](#the-problem)
     - [Thoughts around fixing and note about AST's.](#thoughts-around-fixing-and-note-about-asts)
     - [Design of a Tree-Transformation Phase](#design-of-a-tree-transformation-phase)
@@ -9,7 +9,7 @@
 
 <!-- markdown-toc end -->
 
-A tree-transformation phase to uncompyle6
+Adding tree-transformation phase to uncompyle6
 =========================================
 
 The problem
