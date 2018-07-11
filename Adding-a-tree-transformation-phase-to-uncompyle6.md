@@ -3,7 +3,7 @@
 
 - [Adding a tree-transformation phase to uncompyle6](#a-tree-transformation-phase-to-uncompyle6)
     - [The problem](#the-problem)
-    - [Thoughts around fixing and note about AST's.](#thoughts-around-fixing-and-note-about-asts)
+    - [Thoughts around fixing and a note about AST's.](#thoughts-around-fixing-and-note-about-asts)
     - [Design of a Tree-Transformation Phase](#design-of-a-tree-transformation-phase)
     - [Other places this can be used](#other-places-this-can-be-used)
 
@@ -39,8 +39,8 @@ else:
             pass
 ```
 
-Thoughts around fixing and note about AST's.
---------------------------------------------
+Thoughts around fixing and a note about AST's.
+----------------------------------------------
 
 My thoughts on how to structure a decompiler are in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](https://rocky.github.io/Deparsing-Paper.pdf) and in that you'll see in Figure 1 that there is an optional phase in between tree building and final text generation a box called "Macro expansion" where you can transform the tree according to your liking. Here it would be to transform the `else: if` into `elsif` while adjusting the indentation.
 
