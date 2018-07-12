@@ -87,7 +87,7 @@ Let's look at the tree with this cool recently-added option `--tree+` where I in
 
 Boiling this down a bit we see the that basic templating rule used is: `ifelsestmt: ('%|if %c:\n%+%c%-%|else:\n%+%c%-', 0, 1, 3)`
 
-The (5) previously shown after `ifelsestmt` just mean that there are 5 children, but we really only use 3 of them at index 0, 1, and 3 respectively.
+The (5) previously shown after `ifelsestmt` just means that there are 5 children. But only use 3 of them, at index 0, 1, and 3 respectively, are used. An "Abstract" Syntax tree would have removed children at index 2 and 4.
 
 If you look at `uncompyle6/semantics/consts.py` around line 264 you'll see
 
