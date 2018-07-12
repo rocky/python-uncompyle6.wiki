@@ -57,7 +57,7 @@ Ok, so with all of that stuff out of the way, let's get to work on this!
 
 We basically want to transform one tree into another. This will mean adding another phase to uncompyle6, but to start out let's just add this to the `semantics` directory, and perhaps later we'll split that out.
 
-Let's look at the tree with this cool recently-added option `--tree+` where I include the templating instructions. For thhe code above you get:
+Let's look at the tree with this cool recently-added option `--tree+` where I include the templating instructions. For the code above you get:
 
 ```
     ifelsestmt (5): ('%|if %c:\n%+%c%-%|else:\n%+%c%-', 0, 1, 3)
