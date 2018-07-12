@@ -98,7 +98,7 @@ If you look at `uncompyle6/semantics/consts.py` around line 264 you'll see
 so this is what we want to get used instead. So what needs to get done is to write a rule in some as-yet-to-be implemented tree transformation system. Such a rule would indicate that if we see a tree pattern like:
 
 ```
-ifelsestmt [testexpr testfalse . else_suite [suite_stmts [stmt [ifelsestmt]]] . ]]
+ifelsestmt [testexpr testfalse . else_suite [suite_stmts [stmt [ifelsestmt]]] . ]
 ```
 
 transform that to:
