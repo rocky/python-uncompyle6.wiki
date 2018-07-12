@@ -107,7 +107,7 @@ transform that to:
 ifelifstmt [testexpr testfalse . ifelsestmt]
 ```
 
-A little about the jargon used above to direct tree transformation. Something like `ifelsestmt` represents a AST object defined in `uncompyle6/parsers/astnode`. (And yes, I see that name is poorly named. I will have to change that sometime.)  The "kind" field of the object would be change from `ifelsestmt` to `ifelifstmt`. The brackets indicate that what is enclosed in the brackets are children of the tree node that precede it. And the dot means that you can match any AST object.
+A little about the jargon used above to direct tree transformation. Something like `ifelsestmt` represents a AST object defined in `uncompyle6/parsers/astnode`. (And yes, I see that name is poorly named. I will have to change that sometime.)  The "kind" field of the object would change from `ifelsestmt` to `ifelifstmt`. The brackets indicate that what is enclosed in the brackets are children of the tree node that precede it. And the dot means that you can match any AST object.
 
 I'm sure code to do this kind of thing has been written many times, especially in the LISP community. For example Emacs Lisp has a [pcase pattern matching macro](https://www.gnu.org/software/emacs/manual/html_node/elisp/Pattern-matching-case-statement.html). The thing can be done stupidly by iterating over the entire tree for each kind of transform. More clever though is to iterate once and try the set of patterns on each node.
 
