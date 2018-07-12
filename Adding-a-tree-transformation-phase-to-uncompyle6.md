@@ -95,7 +95,7 @@ If you look at `uncompyle6/semantics/consts.py` around line 264 you'll see
     'ifelifstmt':	( '%|if %c:\n%+%c%-%c', 0, 1, 3 ),
 ```
 
-so this is what we want to get used instead. So what needs to get done is to write some transformation system might have a rule that says if we see a tree pattern like:
+so this is what we want to get used instead. So what needs to get done is to write a rule in some as-yet-to-be implemented tree transformation system. Such a rule would indicate that if we see a tree pattern like:
 
 ```
 ifelsestmt [testexpr testfalse . else_suite [suite_stmts [stmt [ifelsestmt]]] . ]]
