@@ -179,8 +179,7 @@ to be exact for you to accomplish your goal.
 
 And perhaps that's partly the reason why, as judged by github ratings,
 both pycdc and the various unmaintained uncompyle/decompyle forks
-currently have much higher ratings than uncompyle6. (It's also true
-that uncompyle6 is also the newcomer to the scene).
+currently have high ratings. uncompyle6 is also the newcomer to the scene, so it has taken a while for it to get the the current level of popularity. The first 3 or 4 years it was ranked behind the others.
 
 
 Excutive Summary
