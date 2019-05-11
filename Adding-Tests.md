@@ -10,7 +10,7 @@ abc  = 'def'
 assert 'defdef' == f'{abc}{abc!s}'
 ```
 
-Above it is pretty assy to figure out the assert statement. But in many cases it is too difficult to do, so I will let Python do the work for me instead:
+Above it is pretty easy to figure out the assert statement. But in many cases it is too difficult for me to do, so I will let Python do the work for me instead:
 
 ```
 abc  = 'def'
