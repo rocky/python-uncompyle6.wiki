@@ -251,7 +251,7 @@ descend into the `unary_op` subtree first, (the second child), and
 _then_ into `expr`:
 
 ```
-    'unary_expr':   ( '%c%c', 1, 0)
+    'unary_expr':   ( '%c%c', (1 'unary_op'), (0, 'expr'))
 ```
 
 There is just one grammar rule for `unary_expr`, and it is:
