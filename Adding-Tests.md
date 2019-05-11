@@ -1,7 +1,7 @@
 One of the ways that this decompiler is different from most of the others I've seen is in its extensive testing.
 
 After a lot of experimentation, the most effective way to do this is to write a little Python test program for a particular feature you want to test decomplation on. For example, suppose I want to see
-if the Python 3 format strings of the form `{xxx}` and `{xxx!s}` are handled.
+if the Python 3 format strings of the form `f'{xxx}'` and `f'{xxx!s}'` are handled correctly.
 
 First I'll write come code using asserts. Like this:
 
