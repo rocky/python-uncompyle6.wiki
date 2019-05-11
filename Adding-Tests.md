@@ -20,7 +20,7 @@ print(f'{abc}{abc!s}')
 After running this, Python will tell me what the right result is.
 
 
-Next put the test somwhere under `test/simple_source`. Let's say you are using Python 3.6 and this is a bug in version 3.6 or later. (Format specifiers were added around Python 3.6). Here, `test/simple_source/bug36` might be a good directory to add this under.h
+Next put the test somwhere under `test/simple_source`. Let's say you are using Python 3.6 and this is a bug in version 3.6 or later. (Format specifiers were added around Python 3.6). Here, `test/simple_source/bug36` might be a good directory to add this under.
 
 The number at the front of the test-case names is just to influence where in the testing the test should be. Simple and fast tests start `01` and very complicated ones start with a high number like `10`. That way when testing, we do the easy cases before the difficult one.
 
