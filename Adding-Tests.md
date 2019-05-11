@@ -24,7 +24,7 @@ Next put the test somwhere under `test/simple_source`. Let's say you are using P
 
 The number at the front of the test-case names is just to influence where in the testing the test should be. Simple and fast tests start `01` and very complicated ones start with a high number like `10`. That way when testing, we do the easy cases before the difficult one.
 
-Next `test/add-test --run simple-source/bug36/01_fstring.py` This will compile the test and add it to the corresponding `bytecode_xxx_run` directory. Here `xxx` would be `36`.
+Next `test/add-test --run simple-source/bug36/01_fstring.py` This will compile the test and add it to the corresponding `bytecode_N.N_run` directory. Here `N.N` would be `3.6`.
 Add the test into git using `git add simple_source/bug36/01_fstring.py` and  `git add -f tests/bytecode-3.6-run/01_fstring.py`.
 
 Finally to test run `make check-bytecode-3.6`.
