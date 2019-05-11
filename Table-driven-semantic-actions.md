@@ -56,24 +56,29 @@ after the first argument is determined by the format string. This is
 similar to how the C and other languages handle formatted output.
 
 Some examples of valid format rules are given below. The only thing you need to
-know below is that `%c` requires one integer argument while `%%` takes
-no argument, and `%p` requires a tuple of two integers:
+know below is that
+
+* `%c` requires one integer index argument or a tuple of an integer index and a string nonterminal name,
+* `%%` takes no argument, and
+* %p` requires a tuple of two integers or a tuple of an integer, a string nonterminal name, and another integer
 
 ```
     'INPLACE_MODULO':	( '%%=',),
     'INPLACE_OR':	( '|=' ,),
-    'binary_expr':	( '%c %c %c', 0, -1, 1 ),
-    'unary_not':	( 'not %c', 0 ),
-    'slice1':		( '%c[%p:]', 0, (1, 100) ),
+    'binary_expr':  ( '%c %c %c', 0,
+                    (-1, 'binary_op'),
+                    ( 1, 'expr' ) ),
+    'unary_not':	( 'not %c', (0 'expr') ),
+    'slice1':		( '%c[%p:]', (0, 'expr'), (1, 100) ),
 ```
 Here are some invalid rules:
 
 ```
-    'INPLACE_MODULO':	( '%=',),     # there is no %= specifier
-    'INPLACE_OR':	( '|=' , 0),  # no argument has been called for in the string
-    'binary_expr':	( '%c %c %c', 0, -1 ), # not enough arguments
-    'unary_not':	( 'not %c', 'a' ),     # expecting an integer argument
-    'slice1':		( '%c[%p:]', 0, 1 ),   # %p expects a tuple
+    'INPLACE_MODULO': ( '%=',),     # there is no %= specifier
+    'INPLACE_OR':	  ( '|=' , 0),  # no argument has been called for in the string
+    'binary_expr':	  ( '%c %c %c', 0, -1 ), # not enough arguments
+    'unary_not':	  ( 'not %c', 'a' ),     # expecting an integer argument
+    'slice1':		  ( '%c[%p:]', 0, 1 ),   # %p expects a tuple
 ```
 
 In some case, an instance method may do some setup and call another
@@ -273,7 +278,8 @@ little, but not noticably, and I think there is great benefit here.
 
 Like `%c` but sets default operator precedence for all the nodes under
 the one specified. Its argument then is a tuple indicating the node
-index and the precedence value, an integer.
+index and the precedence value, an integer, or a triple of the node index,
+the node name, and a precedence.
 
 Operator precedence can change output in requiring grouping symbols or
 changing where they appear.
