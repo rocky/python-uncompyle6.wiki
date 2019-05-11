@@ -73,8 +73,7 @@ interpeter and the bytecode it decompiles have to be the same?
 The choice uncomplye6 makes is that it allows _any_ Python bytecode to
 get decompiled, same as pycdc. That means it can't use the standard Python libraries and is more complicated.
 
-Furthermore uncompyle6 allows the interpreter doing the decompilation to be on any version of Python 2.4 or greater
-(skipping 3.0-3.2). That adds complexity because not only does the
+Furthermore uncompyle6 allows the interpreter doing the decompilation to be on any version of Python 2.4 or greater. That adds complexity because not only does the
 Python language and bytecode change, but also the data types for the
 bytecode objects changes.  What is a "code" type in Python 2.7 is not
 the same as a "code" type in 3.0. Even the fields inside the "code"
