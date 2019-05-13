@@ -29,12 +29,6 @@ A literal decompilation of the opcodes would be something like:
 ''.join([fv('var1'), 'py36_string_interpolation', fv('var2')])
 ```
 
-A literal decompilation of the opcodes would be something like:
-
-```python
-''.join([fv('var1'), 'py36_string_interpolation', fv('var2')])
-```
-
 Try running `uncompyle6 --tree` on the above to get a feel for what the grammar looks like. It's long so I will not copy all of it here.
 
 But it is a little different from the opcodes above. Instead of:
