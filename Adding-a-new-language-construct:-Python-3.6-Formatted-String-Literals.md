@@ -108,7 +108,7 @@ I originally had something like this, and it often worked until I had a tuple wh
 The grammar doesn't separate the tuple entry boundaries from the `joined_str` boundary.
 
 There is another more subtle problem with using `expr+` which is that
-it can lead to exponential parsiong time. We need to ensure that we
+it can lead to exponential parsing time. We need to ensure that we
 keep grammar parsing efficient. See
 https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf
 for details
