@@ -1,13 +1,14 @@
 As a way to explain how to add new Python language features in uncompyle6, I'll go into an example: adding Python 3.6 Formatted String Literals: [PEP 498](https://www.python.org/dev/peps/pep-0498/). I don't do the full spec, but rather just a simplified version of it.
 
-The bytecode (or rather _word_ code) for this:
+In July 2016, before Python 3.6 was fully released and was still using bytecode instead of wordcode. If you wrote:
+
 
 ```python
 def fn(var1, var2):
     return f'{var1}py36_string_interpolation{var2}'
 ```
 
-is:
+this got translated to:
 
 ```
      2           0  LOAD_CONST                ''
@@ -20,6 +21,12 @@ is:
                 21  BUILD_LIST             3  ''
                 24  CALL_FUNCTION          1  '1 positional, 0 keyword pair'
                 27  RETURN_VALUE
+```
+
+A literal decompilation of the opcodes would be something like:
+
+```python
+''.join([fv('var1'), 'py36_string_interpolation', fv('var2')])
 ```
 
 A literal decompilation of the opcodes would be something like:
@@ -51,25 +58,37 @@ The `call` replaced by:
 
 In other words, a `FORMAT_VALUE` opcode was added as a special case of a particular kind of function call.
 
+
+After the 3.6 release when things got changed to wordcodes instead of bytecode, The translated changed to
+
+```
+                 0  LOAD_FAST                 'var1'
+                 2  FORMAT_VALUE           0  ''
+                 4  LOAD_CONST                'py36_string_interpolation'
+                 6  LOAD_FAST                 'var2'
+                 8  FORMAT_VALUE           0  ''
+                10  BUILD_STRING           3  ''
+                12  RETURN_VALUE
+```
+
+The `BUILD_STRING` opcode seems to have been added and replaces the call to the function call to a string `join`.
+
+
 Consulting Python's AST name, it is called a `FormattedValue`. We'll use `formatted_value` just to be consistent with the existing grammar conventions. With this, we have:
 
 ```
    formatted_value ::= LOAD_FAST FORMAT_VALUE
 ```
 
-Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. So we add a grammar rule for that as well:
-
-```
-   str ::= LOAD_CONST
-```
+Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. What we should do is add a transformation inside the ingester step to change `LOAD_CONST` to `LOAD_STRING` whenever the value loaded is a string. However that's too much work for now. So we will use the more genearl `expr` instead of having a `str`.
 
 Since this is currently for Python 3.6 only, we add that those two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`.
 
 In the AST, you'll see a list of formatted values and/or strings is combined together in a list called `JoinedStr` so let's make grammar rules for that:
 
 ```
-   joined_str ::=  LOAD_CONST LOAD_ATTR (formatted_value | str)+
-                   BUILD_STRING CALL_FUNCTION
+   expr       ::= formatted_value
+   joined_str ::= expr+ BUILD_STRING
 ```
 
 And now I get to the first set of technical issues to discuss.
@@ -81,32 +100,23 @@ there is only one nonterminal on the left-hand-side.
 So instead we need to write this as the more cumbersome:
 
 ```
-joined_str ::=  LOAD_CONST LOAD_ATTR formatted_value_or_strs
-                BUILD_STRING CALL_FUNCTION
-formatted_value_or_strs ::= formatted_value_or_str+
-formatted_value_or_str ::= formatted_value
-formatted_value_or_str ::= str
+exprs       ::=  expr+
+joined_str  ::=  exprs BUILD_STRING
 ```
 
-Note that there is recursion in `formatted_value_or_strs` and
-I've been told that although the Earley Algorithm parser will tolerate
-both forms, the left-recursive form is faster. (There is another memoization
-technique that could be added to the parser that would make it handle right recursion
-efficiently. However that is currently not done.)
-
-So `+` gets implemented as a left recursion rule, specficially:
+I originally had something like this, and it often worked until I had a tuple which contained as one item a formatted value.
 
 ```
-formatted_value_or_strs ::= formatted_value_or_strs formatted_value_or_str
-formatted_value_or_strs ::= format_value_or_str
+('a', 'b', f'{foo}')
 ```
 
-So when you need to code recursion out because `+` and `*`
-are not general enough, prefer a left-recursive rule as shown above.
+The grammar doesn't separate the tuple entry boundaries from the `joined_str` boundary.
 
-Although the above grammar will probably work, this is generally not
-how things are done in uncompyle6. We need to ensure that we keep
-grammar parsing efficient. See https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf for details
+There is another more subtle problem with using `expr+` which is that
+it can lead to exponential parsiong time. We need to ensure that we
+keep grammar parsing efficient. See
+https://github.com/rocky/python-uncompyle6/wiki/Deparsing-Paper.pdf
+for details
 
 So instead, in uncompyle6's "ingest" method, when we see the
 `BUILD_STRING` it notices it is a list of size 3 and changes the opcode
@@ -114,15 +124,7 @@ name to `BUILD_STRING_3`. Then in parsing a custom rule is added. In
 other situations it would be:
 
 ```
-   build_list ::= expr expr expr BUILD_STRING_3
-```
-
-However in this situation we have `formatted_value_or_str`. So `joined_str` would be a custom rule added in certain situations when we see `BUILD_STRING` with 3 arguments. So we'd have something like:
-
-```
-   joined_str ::=  LOAD_CONST LOAD_ATTR
-                   formatted_value_or_str formatted_value_or_str formatted_value_or_str
-                   BUILD_STRING CALL_FUNCTION
+   joined_str ::= expr expr expr BUILD_STRING_3
 ```
 
 and to hook this into the rest of the grammar:
@@ -130,10 +132,6 @@ and to hook this into the rest of the grammar:
 ```
    expr ::= joined_str
 ```
-
-This again gives a more efficient parse. Note  that there is still little bit of over generality in that grammar rule. In particular the first `LOAD_CONST` would always have a the empty string and the `LOAD_ATTR` would always have `join`. We could handle this in the ingester with a little additional work to change those tokens. For example, we could change `LOAD_CONST LOAD_ATTR` to `LOAD_CONST_NILSTR LOAD_ATTR_JOIN` in those cases where we subsequently see a `FORMAT_VALUE` opcode followed by `BUILD_STRING` and `CALL_FUNCTION` opcodes. And this would make the parsing even more efficient and precise.
-
-Similarly the rule for `formatted_value_or_str` might be a little too general as well since we'd never see to string literals in a row.
 
 Finally comes semantic rules to take the AST and produce the right text.
 
@@ -148,22 +146,8 @@ Nonterminal `formatted_value` has braces around that. So we add it in `TABLE_DIR
 An interpolation rule would be
 
 ```
-  'joined_str:	( "f'%c', 2),
+  'joined_str:	( "f'%C', (0, -1, '') ),
 ```
 
-By default it will use the rule for nonterminal `str` which will output nothing. However, in encountering `LOAD_CONST` underneath it will print the value of the string. However it will do this with quotes around it and we don't want those. We have single quotes added in the above `joined_str` rule.
-
-So instead of a table-driven rule we add a procedural rule:
-
-```python
-    def n_str(self, node):
-        self.write(node[0].pattr)
-        self.prune()
-```
-
-The `n_` prefix tells the the semantic action walker that this routine handles the non-terminal after the prefix, here: `str`.
-
-The `self.prune()` above causes traversal to stop after printing the "print attribute" (`pattr`) of the first child of str which from the grammar will be a `LOAD_CONST` instruction.
-
-__Note: since writing this, the grammar has been redone to cover more cases. In the refactor,
-`formatted_value` is now called `fstring_expr` while `formatted_value_or_str` is now called `formatted_value`. This matches a typical corresponding Python AST more closely. Another nonterminal `fstring_multi` was added to encompass instructions including `BUILD_STRING`.__
+However the above table rules are not quite right. Format strings can have braces and quotes in them. So that needs to escaped. Instead we need then special procedures called
+`n_formatted_value()` and `n_joined_str` for this. Consult the code for the full details.
