@@ -53,7 +53,7 @@ The `call` replaced by:
 In other words, a `FORMAT_VALUE` opcode was added as a special case of a particular kind of function call.
 
 
-After the 3.6 release when things got changed to wordcodes instead of bytecode, The translated changed to
+After the 3.6 release when things got changed to wordcodes instead of bytecode, the code generation got changed to:
 
 ```
                  0  LOAD_FAST                 'var1'
@@ -67,6 +67,7 @@ After the 3.6 release when things got changed to wordcodes instead of bytecode, 
 
 The `BUILD_STRING` opcode seems to have been added and replaces the call to the function call to a string `join`.
 
+Note: because as happened here bytecode generation can change when a new feature is added, we don't support such intermediate or "dev" or "release-candidate" versions of Python. 
 
 Consulting Python's AST name, it is called a `FormattedValue`. We'll use `formatted_value` just to be consistent with the existing grammar conventions. With this, we have:
 
