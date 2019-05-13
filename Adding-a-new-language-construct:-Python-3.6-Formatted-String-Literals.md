@@ -74,7 +74,7 @@ Consulting Python's AST name, it is called a `FormattedValue`. We'll use `format
    formatted_value ::= LOAD_FAST FORMAT_VALUE
 ```
 
-Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. What we should do is add a transformation inside the ingester step to change `LOAD_CONST` to `LOAD_STRING` whenever the value loaded is a string. However that's too much work for now. So we will use the more genearl `expr` instead of having a `str`.
+Also in the list that makes up a "Formated String Literal" are constant strings which in the AST is called `Str`. You will see that above in the second `LOAD_CONST` instruction. What we should do is add a transformation inside the ingester step to change `LOAD_CONST` to `LOAD_STRING` whenever the value loaded is a string. However that's too much work for now. So we will use the more general `expr` instead of having a `str`.
 
 Since this is currently for Python 3.6 only, we add that those two grammar rules to class `Python36Parser` in a docstring to a method that starts `p_`.
 
@@ -135,9 +135,9 @@ Nonterminal `formatted_value` has braces around that. So we add it in `TABLE_DIR
     'formatted_value':	( '{%c}', 0),
 ```
 
+But this really works only if the `FORMAT_VALUE` has attribute value 0 (no format specifier like `!r` or `!s`). 
 
-
-An interpolation rule would be
+An interpolation rule to first approximation might be: 
 
 ```
   'joined_str:	( "f'%C', (0, -1, '') ),
