@@ -25,7 +25,7 @@ Let's get detailed information in decomplation: assembly code, grammar
 reductions and the AST tree (which will fail below):
 
 ```
-   $ ../../bin/uncompyle6 -agt /tmp/issue-150-2.7.pyc > /tmp/issue-150-bad.log 2>&1
+   $ ../../bin/uncompyle6 -agT /tmp/issue-150-2.7.pyc > /tmp/issue-150-bad.log 2>&1
 ```
 
 Looking at `/tmp/issue-150-bad.log` we see:
