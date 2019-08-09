@@ -29,7 +29,7 @@ Let's get detailed information in decomplation: assembly code, grammar
 reductions and the AST tree (which will fail below):
 
 ```
-   $ ../../bin/uncompyle6 -agt /tmp/issue-151-2.7.pyc > /tmp/issue-151.log 2>&1
+   $ ../../bin/uncompyle6 -agT /tmp/issue-151-2.7.pyc > /tmp/issue-151.log 2>&1
 ```
 
 It so happens that `uncompyle2` decompiles correctly. So let's run that
@@ -153,7 +153,7 @@ Python AST names change the name to `returns`. The AST symbol would be `Return`.
 The nonterminal `iflaststmtl` an "if" statement which is inside a loop
 (that's the "l" suffix. I think the "last" part means it is the last statement of the loop.
 
-The nonterminl `c_stmts` are statements that can contain a `continue`
+The nonterminal `c_stmts` are statements that can contain a `continue`
 statement in them. And when there is an `_opt` suffix it means it is optional.
 
 So it seems unusual that `iflastmtl` could just contain some sort of
