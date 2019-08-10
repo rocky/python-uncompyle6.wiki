@@ -74,7 +74,7 @@ In the `/tmp/issue-151.log` log will see you see
 ```
 
 That first `LOAD_FAST` matches the load fast shown in the tree above. The token number, 2
-is given in parenthesis. (The first instruction is  `SETUP_LOOP`).
+is given in parenthesis (each token is actually an instruction and the first instruction is `SETUP_LOOP` here).
 
 So we have `expr ::= LOAD_FAST (2)` in `/tmp/issue-151.log` and if you
 look in the tree you can find `expr` with a child `LOAD_FAST`. Note
@@ -82,10 +82,10 @@ the 3 in both places refers to offset 3. Then a couple of lines down
 in `/tmp/issue-151.log` you will see
 
 ```
-6 jmp_false ::= OP_JUMP_IF_FALSE (3)
+6 jmp_false ::= POP_JUMP_IF_FALSE (3)
 ```
 
-nd you will see in the tree `jmp_false` has a child
+And you will see in the tree `jmp_false` has a child
 `POP_JUMP_IF_FALSE` in the tree. Then after that in
 `/tmp/issue-151.log` there is `3-6 testfalse ::= expr jmp_false
 (3)`. The 3-6 means that this rule spans _offset_ 3 to 6 in bytecode
@@ -150,8 +150,8 @@ First `returns`. This is from `uncompyle6/parser.py`:
 In uncompyle6 it is called `return_stmts`. To try to keep nonterminal names closer to the
 Python AST names change the name to `returns`. The AST symbol would be `Return`.
 
-The nonterminal `iflaststmtl` an "if" statement which is inside a loop
-(that's the "l" suffix. I think the "last" part means it is the last statement of the loop.
+The nonterminal `iflaststmtl` is an "if" statement which is inside a loop
+(that's the "l" suffix. I think the "last" part means it is the last statement of the loop).
 
 The nonterminal `c_stmts` are statements that can contain a `continue`
 statement in them. And when there is an `_opt` suffix it means it is optional.
