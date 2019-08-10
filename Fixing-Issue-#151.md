@@ -25,7 +25,7 @@ To compile it one can use the compile-file.py program in `python-uncompyle6/test
 compiling /tmp/issue-151.py to /tmp/issue-151-2.7.pyc
 ```
 
-Let's get detailed information in decomplation: assembly code, grammar
+Let's get detailed information in decompilation: assembly code, grammar
 reductions and the AST tree (which will fail below):
 
 ```
