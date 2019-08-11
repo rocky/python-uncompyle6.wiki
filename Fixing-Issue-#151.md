@@ -45,24 +45,50 @@ Looking at the tree for that we see:
 ```
       whilestmt
 
-            0	SETUP_LOOP        '26'
+            0	SETUP_LOOP        '26'                              (1)
          testexpr
             testfalse
                expr
-                  3	LOAD_FAST         'a'
+                  3	LOAD_FAST         'a'                       (2)
                jmp_false
-                  6	POP_JUMP_IF_FALSE '25'
+                  6	POP_JUMP_IF_FALSE '25'                      (3)
          return_stmts
-		 POP_BLOCK
-		 COME_FROM
+            _stmts
+               stmt
+                  ifstmt
+                     testexpr
+                        testfalse
+                           expr
+                              
+                                 9	LOAD_FAST         'b'        (4)
+                           jmp_false
+                              12	POP_JUMP_IF_FALSE '21'       (5)
+                     _ifstmts_jump
+                        c_stmts_opt
+                           c_stmts
+                              _stmts
+                                 stmt
+                                    continue_stmt
+                                       
+                                          15	CONTINUE          '3' (6)
+                        18	JUMP_FORWARD      '21'                (7)
+                        21_0	COME_FROM         '18'                (8)
+            return_stmt
+               ret_expr
+                  expr
+                     
+                        21	LOAD_GLOBAL       'False'             (9)
+               24	RETURN_VALUE      None                        10)
+         25	POP_BLOCK         None
+         26_0	COME_FROM         '0'
 ```
 
-Here I compared the grammar reductions with the tree that uncompyle2 has. Unfortunately
-it doesn't have an option to track grammar reductions.
+Here I compared the grammar reductions with the tree that `uncompyle2` has. The number
+in parenthesis I added and are are the token numbers. Unfortunately
+`uncompyle2` doesn't have an option to track grammar reductions, so you
+can compare this phase with `uncompyle6`. 
 
-Here is how you track this.
-
-In the `/tmp/issue-151.log` log will see you see
+In the `/tmp/issue-151.log` log, I saw:
 
 ```
          3     expr ::= LOAD_FAST (2)
@@ -87,11 +113,15 @@ in `/tmp/issue-151.log` you will see
 
 And you will see in the tree `jmp_false` has a child
 `POP_JUMP_IF_FALSE` in the tree. Then after that in
-`/tmp/issue-151.log` there is `3-6 testfalse ::= expr jmp_false
-(3)`. The 3-6 means that this rule spans _offset_ 3 to 6 in bytecode
-instructions. But _token_ number 3 in parenthesis is the _last_ token
-that we have seen. In particular we have seen `SETUP_LOOP LOAD_FAST
-POP_JUMP_IF_FALSE`.
+`/tmp/issue-151.log` there is:
+
+```
+3-6 testfalse ::= expr jmp_false (3)
+```
+
+The 3-6 means that this rule spans _offset_ 3 to 6 in bytecode
+instructions. But _token_ number 3 in parenthesis is the last token
+that the Earley parse has seen at this point, In particular it has currently scanned `SETUP_LOOP`, `LOAD_FAST`, and `POP_JUMP_IF_FALSE`.
 
 The reduction rules `ret_expr` and `assert_expr` don't appear in the
 tree. That's okay. What's going on is that there are things the
@@ -105,22 +135,22 @@ L.  5:  21     expr ::= LOAD_GLOBAL (9)
 L.  5:  21     ret_expr ::= expr (9)
 L.  5:  21     assert_expr ::= expr (9)
 L.  5:  21-24  return ::= ret_expr RETURN_VALUE (10)
+```
+
+this is where things start to go awry...
+
+```
 L.  3:   9-24  returns ::= _stmts return (10)
 L.  5:  21     stmt ::= return (10)
          3-24  returns ::= _stmts return (10)
 
-this is where things start to go awry...
-L.  3:   9     l_stmts ::= returns (10)
-L.  3:   9-24  _stmts ::= _stmts stmt (10)
-         3-24  _stmts ::= _stmts stmt (10)
-         3     l_stmts ::= returns (10)
-L.  3:   9     l_stmts_opt ::= l_stmts (10)
-
-```
+```	 
 
 After the `returns ::= _stmts return (10)` is where we expect to see a rule like
-`whilestmt ::= SETUP_LOOP testexpr return_stmts`. Also notice that the `returns` starts
-on line three, token 9 which encompases things that should be in `testexpr`.
+`whilestmt ::= SETUP_LOOP testexpr return_stmts`. In `uncompyle2`, `returns` is called `return_stmt`. 
+
+Notice that the `returns` (or `return_stmt` as `uncompyle2` calls it) that starts
+on line three, includes token 9.  When we see `returns` spanning offsets 3 to 24, ending at token 10, that is wrong. 
 
 To address the grabbiness I changed:
 
@@ -134,7 +164,7 @@ to:
 iflaststmtl ::= testexpr c_stmts
 ```
 
-Okay, so I guess now I got to explain what some of the nonterminal means.
+Okay, so I guess now I got to explain nonterminal names and what they mean.
 
 First `returns`. This is from `uncompyle6/parser.py`:
 
@@ -160,7 +190,7 @@ So it seems unusual that `iflastmtl` could just contain some sort of
 test without a body. It's actually more complicated than that because that might not be
 true for for other things. So this change might cause a bug in the future.
 
-Lastly, we add a new test case for this particular code. Run inside `test` directory::
+Lastly, we add a new test case for this particular code. Run inside `test` directory:
 
 ```
 $ cp /tmp/issue-151.py simple_source/bug27\+/05_while_if_continue.py
