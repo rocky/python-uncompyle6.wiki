@@ -150,7 +150,7 @@ After the `returns ::= _stmts return (10)` is where we expect to see a rule like
 `whilestmt ::= SETUP_LOOP testexpr return_stmts`. In `uncompyle2`, `returns` is called `return_stmt`. 
 
 Notice that the `returns` (or `return_stmt` as `uncompyle2` calls it) that starts
-on line three spans offsets 3 to 24, ending at token 10, that is wrong. 
+on line three spans offsets 3 to 24, ending at token 10, and that is wrong. 
 
 To address the grabbiness I changed:
 
