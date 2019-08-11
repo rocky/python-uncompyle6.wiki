@@ -3,7 +3,7 @@ Continuing in the series of how I fix parse bugs encountered.
 [Issue 151](https://github.com/rocky/python-uncompyle6/issues/151) ultimately was missing a grammar rule, and another
 too permissive grammar rule was covering for that.
 
-Here are the steps I have took to address issue #151
+Here are the steps I have took to address issue #151.
 
 Step one is get a small test case and compile it. The test case provided in the issue was:
 
@@ -78,7 +78,7 @@ Looking at the tree for that we see:
                   expr
                      
                         21	LOAD_GLOBAL       'False'             (9)
-               24	RETURN_VALUE      None                        10)
+               24	RETURN_VALUE      None                       (10)
          25	POP_BLOCK         None
          26_0	COME_FROM         '0'
 ```
