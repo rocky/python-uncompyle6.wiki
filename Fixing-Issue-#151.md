@@ -1,6 +1,6 @@
 Continuing in the series of how I fix parse bugs encountered.
 
-The basic idea is to find something that works and compare to see where things go wrong. In this examle I the problem is in Python 2.7 so I compare `uncompyle6` with `uncompyle2` which is similar. In [[Fixing Issue #283]], I compare Python 2.6 bytecode which has bugs, with Python 2.7 which decompiels fine 
+The basic idea is to find something that works and compare to see where things go wrong. In this example I the problem is in Python 2.7 so I compare `uncompyle6` with `uncompyle2` which is similar. In [[Fixing Issue #283]], I compare Python 2.6 bytecode which has bugs, with Python 2.7 which decompiels fine 
 
 [Issue 151](https://github.com/rocky/python-uncompyle6/issues/151) ultimately was missing a grammar rule, and another too permissive grammar rule was covering for that. This also happens somewhat in [[Fixing Issue #283]].
 
