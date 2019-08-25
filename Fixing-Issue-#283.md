@@ -5,7 +5,7 @@ Step 1: Create test case and reproduce the problem
 
 The first step is to create a little test case.
 
-Ths was one in the issue:
+There was one in the issue:
 
 ```python
 G = ( c for c in "spam, Spam, SPAM!" if c > 'A' and c < 'S')
@@ -28,7 +28,7 @@ Parse error at or near `None' instruction at offset -1
 $ 
 ```
 
-Ok I can reproduce the problem The offset -1 means that basically there is no code before we hit an error. When this happens, sometimes could can add a valid statement before it and that will often produce an offset that is more easily tracked. However here the error is inside the _generator_: `( c for c in "spam, Spam, SPAM!" if c > 'A' and c < 'S')` so this can't easily be done.
+Ok I can reproduce the problem The offset -1 means that basically there is no code before we hit an error. When this happens, sometimes can add a valid statement before it and that will often produce an offset that is more easily tracked. However here the error is inside the _generator_: `( c for c in "spam, Spam, SPAM!" if c > 'A' and c < 'S')` so this can't easily be done.
 
 Step 2: See if there if a neighboring version that doesn't have the problem
 ----------------------------------------------------------------------------
@@ -185,7 +185,7 @@ The thing to notice is that we have this reduction of `come_from_opt` that isn't
 
 ```
 
-Both `COME_FROM`s should be part of the `genexpr_func`. The fact that `genexpr_func` matched `LOAD_FAST FOR_ITER store comp_iter JUMP_BACK` is okay, but it just isn't the full sttory in this case.
+Both `COME_FROM`s should be part of the `genexpr_func`. The fact that `genexpr_func` matched `LOAD_FAST FOR_ITER store comp_iter JUMP_BACK` is okay, but it just isn't the full story in this case.
 
 I added this rule:
 
