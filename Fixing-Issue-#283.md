@@ -1,4 +1,4 @@
-See https://github.com/rocky/python-uncompyle6/issues/293
+See https://github.com/rocky/python-uncompyle6/issues/283
 
 Step 1: Create test case and reproduce the problem
 --------------------------------------------------
