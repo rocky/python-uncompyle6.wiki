@@ -63,7 +63,9 @@ Now, don't get me wrong, I think `uncompyle2` is awesome and it served as the ba
 
 In cite the above not because I feel I am superior and would never write such code. I do and have. Instead, I do it for pedagogical reasons. Getting control flow correct in decompilation is complicated, especially for Python.
 
-What I have now is even longer. But I want to try to justify why I think it is overall a better approach, until I get an even better one in place.
+What I have now is even longer. But longer isn't necessarily _worse_ as long as it is comprehensible. And to be fair to the code, it has to cover 25 releases of Python. 
+
+So I would like to justify why I think it is overall a better approach, until I get an even better one in place.
 
 So I would like to use the above for pedagogy.
 
