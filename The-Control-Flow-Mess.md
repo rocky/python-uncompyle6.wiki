@@ -114,7 +114,7 @@ if a or b and c:
     x = 1
 ```
 
-Note that nonterminals `and` and `or` two both match the prefix `expr jump_if_false expr` and that `jump_if_false` matches 3 places in the two rules.
+Note that nonterminals `and` and `or` both match the prefix `expr jump_if_false expr`; also note that `expr jump_if_false` matches 3 places in the two rules.
 
 A check that can be used to check validity for the latter rule with two `jump_if_false expr`'s is that the the two jumps jump to the same place. 
 
