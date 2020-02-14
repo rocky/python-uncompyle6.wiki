@@ -67,7 +67,7 @@ What I have now is even longer. But longer isn't necessarily _worse_ as long as 
 
 So I would like to justify why I think it is overall a better approach, until I get an even better one in place.
 
-So I would like to use the above for pedagogy.
+I will use the above `uncompyle2` code fragment shown above for pedagogy.
 
 How that code is fragile
 ------------------------
