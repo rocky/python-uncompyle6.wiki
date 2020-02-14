@@ -116,7 +116,7 @@ if a or b and c:
 
 Note that nonterminals `and` and `or` both match the prefix `expr jump_if_false expr`; also note that `expr jump_if_false` matches 3 places in the two rules.
 
-A check that can be used to check validity for the latter rule with two `expr jump_if_false`'s is that the the two jumps jump to the same place. 
+A check that can be used to check validity for the `or` rule is that the the two jumps jump to the same place. 
 
 In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile). Working at the grammar level, I can isolate changes between versions so that in Python 2.6 the `jump_if_false` nonterminal translates to two instructions while in 2.7 it translates into one, instruction.
 
