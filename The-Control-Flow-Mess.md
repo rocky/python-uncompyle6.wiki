@@ -96,23 +96,23 @@ Reduction rules
 At some point I got this whacky idea, that I could add a callback from the parser before it decides to do a reduction to make side checks for validity of the reduction. For example, suppose I have a grammar rule like:
 
 ```
-    and ::= expr jump_false expr
+    and ::= expr jump_if_false expr
 ```
 
-How can I be certain the code forms an `and`? A simple test is make sure that the place that the `jump_false` jumps to is _not_ right after the final `expr`. More generally it shouldn't jump to any instruction in the span of the rule.
+How can I be certain the code forms an `and`? A simple test is make sure that the place that the `jump_if_false` jumps to is _not_ right after the final `expr`. More generally it shouldn't jump to any instruction in the span of the rule.
 
 Alternatively, it might be part of an "or" expression which might have a grammar rule like:
 
 ```
-    or ::= expr jump_false expr jump_false
+    or ::= expr jump_if_false expr jump_if_false
 ```
 
 where each of the `expr`'s is to some sort _negated_ Boolean condition.
 
-Note that nonterminals `and` and `or` two both match the prefix `expr jump_false expr`.
+Note that nonterminals `and` and `or` two both match the prefix `expr jump_if_false expr`.
 
 
-In the `or` rule, however, there is another `jump_false` at the end. A check that can be used to ensure the validity of matching `or` semantics is that the `jump_false` targets are to the same place. And of course that target would also not be after the last `expr` and to some place totally outside the span of the entire instruction range given in the rule, i.e. either some instruction before the first `expr` or after the last `jump_false`.
+In the `or` rule, however, there is another `jump_if_false` at the end. A check that can be used to ensure the validity of matching `or` semantics is that the `jump_if_false` targets are to the same place. And of course that target would also not be after the last `expr` and to some place totally outside the span of the entire instruction range given in the rule, i.e. either some instruction before the first `expr` or after the last `jump_if_false`.
 
 In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile).
 
