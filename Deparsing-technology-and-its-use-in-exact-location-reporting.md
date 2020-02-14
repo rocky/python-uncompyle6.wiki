@@ -53,8 +53,8 @@ The reason I give the "opcode" or "parsed type" is that I realized that
 
      fib(x - 2)
 
-can be ambiguous. Am I in the middle of the call as above, or am I about to use that value in the _binary_expr_?
-The opcode/parsed type makes it clear.
+can be ambiguous. Am I in the middle of the call is the case above or has that finished and am about to use the result, here as an operand of the _binary_expr_?
+The opcode/parsed type makes it clear which of these two situations applies.
 
 I should say this has been an incredible amount of work to pull off, and bugs pop up every now and then. But rarely occurring bugs are less impacting in this use where one that only cares about fragments of code. 
 
