@@ -107,12 +107,16 @@ Alternatively, it might be part of an "or" expression which might have a grammar
     or ::= expr jump_if_false expr jump_if_false
 ```
 
-where each of the `expr`'s is to some sort _negated_ Boolean condition.
+used in Python code that looks like this:
 
-Note that nonterminals `and` and `or` two both match the prefix `expr jump_if_false expr`.
+```python
+if a or b and c:
+    x = 1
+```
 
+Note that nonterminals `and` and `or` two both match the prefix `expr jump_if_false expr` and that `jump_if_false` matches 3 places in the two rules.
 
-In the `or` rule, however, there is another `jump_if_false` at the end. A check that can be used to ensure the validity of matching `or` semantics is that the `jump_if_false` targets are to the same place. And of course that target would also not be after the last `expr` and to some place totally outside the span of the entire instruction range given in the rule, i.e. either some instruction before the first `expr` or after the last `jump_if_false`.
+A check that can be used to check validity for the latter rule with two `jump_if_false expr`'s is that the the two jumps jump to the same place. 
 
 In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile). Working at the grammar level, I can isolate changes between versions so that in Python 2.6 the `jump_if_false` nonterminal translates to two instructions while in 2.7 it translates into one, instruction.
 
