@@ -57,7 +57,7 @@ Scanner.py's `detect_structure()` function :
 
 I would venture to guess that, this code grew by trial and error and accretion; probably at this point no one understands what is going on.
 
-The above code is strictly for Python 2.7, the code can't be used as is for either Python 2.6 or the next version 3.0. Python 2.6 doesn't have `PJIF` which is a short-hand for the `POP_JUMP_IF_FALSE` instruction. Python 2.6 uses two instructions to serve as the one instruction in 2.7. And Python 3.0 code-generation-wise is sometimes more like Python 2.6 than Python 2.7. I would also venture to guess that by Python 3.1, a number of assumptions above, whatever they are, are also no longer valid.
+The above code is strictly for Python 2.7, the code can't be used as is for either Python 2.6 or the next version, 3.0. Python 2.6 doesn't have `PJIF` which is a short-hand for the `POP_JUMP_IF_FALSE` instruction. Python 2.6 uses two instructions to serve as the one instruction in 2.7. And Python 3.0 code-generation-wise is sometimes more like Python 2.6 than Python 2.7. I would also venture to guess that by Python 3.1, a number of assumptions above, whatever they are, are also no longer valid.
 
 Now, don't get me wrong, I think `uncompyle2` is awesome and it served as the basis for what I've been doing in `uncompyle6` and `decompyle3`. It is just this part which is extremely fragile; whatever remnants of it that still exist in `uncompyle6` will eventually get removed. 
 
