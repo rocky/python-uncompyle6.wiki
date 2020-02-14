@@ -84,7 +84,7 @@ What's the alternative?
 Almost immediately after seeing the code show above, I thought, OK, I'll add some functions like `next_op()` to abstract the 3's and 4's away. And if you look in `xdis` there are sets you can test to see if an instruction is an unconditional jump. That way you can write something more generic than `in (JF, JA)`, which assumes that the only unconditional jumps that exist are `JUMP_FORWARD` and `JUMP_ABSOLUTE`.
 
 I abstracted this a step further, in `xdis` by adding the notion of an "Instruction". In contrast, "bytecode" is an unstructured sequence of bytes that needs to be decoded to get the operator and its operand. The instruction object in `xdis` has fields that describe the instruction and its properties in the context used in a more straight forward way.
-So with all of this are we golden?
+So, with all of these enhancements, are we golden?
 
 No. Not by a long shot.
 
