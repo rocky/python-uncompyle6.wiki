@@ -120,7 +120,7 @@ A check that can be used to check validity for the `or` rule is that the the two
 
 In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile). Working at the grammar level, I can isolate changes between versions so that in Python 2.6 the `jump_if_false` nonterminal translates to two instructions while in 2.7 it translates into one, instruction.
 
-The beauty here is that the reduction rule check doesn't have to figure out the bounds of either `expr`, the parser does that, and it's good at doing stuff like this.
+The beauty here is that the reduction rule check doesn't have to figure out the bounds of any of the `expr`'s, the parser does that, and it's good at doing stuff like this.
 
 In sum, reduction rules can focus on higher-level constraints than can be done by doing this at the instruction or opcode level.
 
