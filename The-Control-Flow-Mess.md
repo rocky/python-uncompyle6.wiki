@@ -135,7 +135,7 @@ I still have a lot of complicated code. I have tried to make it more manageable 
 
 However I can see a future me looking at my code for the first time, and having the same kind of experience I had with `uncompyle2`.
 
-The code is still fragile, but at a higher level. The code is tied to grammar rules. But those have some I control over, and so I am less at the whim of Python's code generator.
+The code is still fragile, but at a higher level. The code is tied to grammar rules. But those rules I have control over. Therefore I am less at the whim of Python's code generator.
 I still have magic constants, they are in the form of magic indices into the parse tree. However I often assign these to variable names and have "assert" statements to check that I am getting the right kind of tree object.
 
 Here is an example for `parsers/reductioncheck/ifelsestmt.py`
