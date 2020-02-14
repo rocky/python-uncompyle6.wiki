@@ -73,7 +73,7 @@ How that code is fragile
 ------------------------
 
 At the most superficial level there are magic constants all over the place. The `3` in `start = pos+3` is because the `SETUP_LOOP` opcode in Python 2.7 indicates that the next two-bytes form its
-operand. In other words, you can think of the contignus 3 bytes starting with `SETUP_LOOP` in the bytecode array as forming a `SETUP_LOOP` _instruction_ in Python 2.7. In Python 3.6, `SETUP_LOOP` is a 2-byte instruction; and it disappears altogether starting in Python 3.8. Similarly, when you see `jump_back+4` that undoubtedly that indicates the offset after the offset of some sort of "JUMP" instructions which is also a 3-byte instruction.
+operand. In other words, you can think of the contiguous 3 bytes starting with the `SETUP_LOOP` opcode at specific places in the bytecode array as forming a `SETUP_LOOP` _instruction_ in Python 2.7. In Python 3.6, `SETUP_LOOP` is a 2-byte instruction; and it disappears altogether starting in Python 3.8. Similarly, when you see `jump_back+4` that undoubtedly that indicates the offset after the offset of some sort of "JUMP" instructions which is also a 3-byte instruction.
 
 In short, that code is tied to knowledge about the format of bytecode for 2.7 which is wrong for the immediate previous release and some subsequent releases.
 
