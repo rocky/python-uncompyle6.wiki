@@ -114,7 +114,7 @@ Note that nonterminals `and` and `or` two both match the prefix `expr jump_if_fa
 
 In the `or` rule, however, there is another `jump_if_false` at the end. A check that can be used to ensure the validity of matching `or` semantics is that the `jump_if_false` targets are to the same place. And of course that target would also not be after the last `expr` and to some place totally outside the span of the entire instruction range given in the rule, i.e. either some instruction before the first `expr` or after the last `jump_if_false`.
 
-In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile).
+In fact the older `uncompyle2` code does make a check like this for `or`, but it has to do this at the opcode level, so it is extremely hard to understand how it does this (and as I said above, is also fragile). Working at the grammar level, I can isolate changes between versions so that in Python 2.6 "jump_if_false" translates to two instructions while in 2.7 it translates into one, instruction.
 
 The beauty here is that the reduction rule check doesn't have to figure out the bounds of either `expr`, the parser does that, and it's good at doing stuff like this.
 
