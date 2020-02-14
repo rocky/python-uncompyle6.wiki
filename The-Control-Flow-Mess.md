@@ -83,7 +83,8 @@ What's the alternative?
 
 Almost immediately after seeing the code show above, I thought, OK, I'll add some functions like `next_op()` to abstract the 3's and 4's away. And if you look in `xdis` there are sets you can test to see if an instruction is an unconditional jump. That way you can write something more generic than `in (JF, JA)`, which assumes that the only unconditional jumps that exist are `JUMP_FORWARD` and `JUMP_ABSOLUTE`.
 
-I abstracted this a step further, in `xdis` by adding the notion of an "Instruction". In contrast, "bytecode" is an unstructured sequence of bytes that needs to be decoded to get the operator and its operand. The instruction object in `xdis` has fields that describe the instruction and its properties in the context used in a more straight forward way.
+I abstracted this a step further, in `xdis` by adding the notion of an "Instruction". In contrast, "bytecode" is an unstructured sequence of bytes that needs to be decoded to get the operator and its operand. The instruction object in `xdis` has fields that describe the instruction and its properties in the context used in a more straightforward way.
+
 So, with all of these enhancements, are we golden?
 
 No. Not by a long shot.
@@ -101,7 +102,7 @@ At some point I got this whacky idea, that I could add a callback from the parse
 
 How can I be certain the code forms an `and`? A simple test is make sure that the place that the `jump_if_false` jumps to is _not_ right after the final `expr`. More generally it shouldn't jump to any instruction in the span of the rule.
 
-Alternatively, it might be part of an "or" expression which might have a grammar rule like:
+Alternatively, it might be part of an `or` expression which might have a grammar rule like:
 
 ```
     or ::= expr jump_if_false expr jump_if_false
@@ -136,7 +137,7 @@ I still have a lot of complicated code. I have tried to make it more manageable 
 However I can see a future me looking at my code for the first time, and having the same kind of experience I had with `uncompyle2`.
 
 The code is still fragile, but at a higher level. The code is tied to grammar rules. But those rules I have control over. Therefore I am less at the whim of Python's code generator.
-I still have magic constants, they are in the form of magic indices into the parse tree. However I often assign these to variable names and have "assert" statements to check that I am getting the right kind of tree object.
+I still have magic constants. They are in the form of magic indices into the parse tree. However I often assign these to variable names and have "assert" statements to check that I am getting the right kind of tree object.
 
 Here is an example for `parsers/reductioncheck/ifelsestmt.py`
 ```
@@ -150,6 +151,8 @@ Here is an example for `parsers/reductioncheck/ifelsestmt.py`
         assert else_suite.kind.startswith("else_suite")
 		...
 ```
+
+Down the line better would be use some sort of Domain-specific language (DSL) as done in the "semantics" phase where the parse tree is turned into source text.
 
 What I'd like instead
 ---------------------
