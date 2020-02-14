@@ -61,7 +61,7 @@ The above code is strictly for Python 2.7, the code can't be used as is for eith
 
 Now, don't get me wrong, I think `uncompyle2` is awesome and it served as the basis for what I've been doing in `uncompyle6` and `decompyle3`. It is just this part which is extremely fragile; whatever remnants of it that still exist in `uncompyle6` will eventually get removed. 
 
-In cite the above not because I feel I am superior and would never write such code. I do and have. Instead, I do it for pedagogical reasons. Getting control flow correct in decompilation is complicated, especially for Python.
+I cite the above not because I feel I am superior and would never write such code. I do and have. Instead, I do it for pedagogical reasons. Getting control flow correct in decompilation is complicated, especially for Python.
 
 What I have now is even longer. But longer isn't necessarily _worse_ as long as it is comprehensible. And to be fair to the newer code, it has to cover 25 releases of Python. 
 
