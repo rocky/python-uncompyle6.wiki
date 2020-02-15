@@ -17,11 +17,14 @@ Scanning
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
 
-Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. And the tokens are CPython byte-code instructions. Scanning here has very little or nothing to do with regular expressions.
+Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. And the tokens that the decompiler uses are CPython byte-code instruction names. Scanning here has very little or nothing to do with regular expressions.
 
-I think a more appropriate word here would be "Disassembler". At any rate that is closer to how the various scanners here function. However, in contrast to disassembly, we make additional transformations described below.
+So in between what the Earley parser sees and the bytecode that you start out is a "Disassembler". And from that, pick out the instruction name, and massage that a little bit.
+For lack of a better work, in the code I call the massaging "ingesting". 
 
-So already I have a little explaining to do for how we get the bytecodes. In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library do this; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
+Massaging the token stream beyond disassembly is described below. But first let me start out with the bytecode.
+
+In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library do this; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
 
 However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis).
 
@@ -29,7 +32,9 @@ As the term "disassembly" (in contrast to "scanning") implies, there's more to t
 
 In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
 
-But we massage the instruction stream even more. This is called "ingestion". Again this makes passes over the instruction stream. It does this for the sole purpose of making grammar parsing easier.
+Next we massage the instruction stream. This I call "ingestion". Like disassembly makes passes over its input, but now instead of bytecode bytes, it is over instruction stream produced by dissassembly.
+
+Traditionally a parser only looks at a token stream. So there is benefit in putting useful information that may occur operands of an instruction into the token.
 
 Consider for example this Python code:
 
@@ -37,7 +42,7 @@ Consider for example this Python code:
     assert True
 ```
 
-The Python disassembler library disassembles this as:
+Assuming Python 2.7 bytecode, the Python disassembler library disassembles this as:
 
 
 ```
@@ -69,13 +74,59 @@ Overall this makes the parsing faster since we've reduced the number of grammar 
  
 `LOAD_CONST` can also be turned into `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
 
-Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate; also `RETURN_VALUE` can be changed to `RETURN_END_IF` when appropriate.
+Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate. Currently in Python `JUMP_BACK` always indicates a looping jump.
+We also remove `EXTENDED_ARG` opcodes and fold that information into the instruction operand that follows. This causes the problem though of what to do with the removed offset.
+The label of the instruction is turned into a string which contains both offsets.
+
+Below is an example of a fragment 1from simple_source/bug37/03_jump_to_jump.py`. First we give a fragment of disassembly using `pydisasm` (from the `xdis` package):
+
+```
+...
+ 16         236 LOAD_FAST                2 (tokens1)
+            238 EXTENDED_ARG             1
+            240 POP_JUMP_IF_FALSE      260
+
+ 17         242 LOAD_FAST                3 (tokens2)
+            244 POP_JUMP_IF_FALSE      250
+
+ 18         246 JUMP_ABSOLUTE           18
+            248 JUMP_FORWARD             8 (to 258)
+
+ 19     >>  250 LOAD_FAST                5 (f)
+            252 EXTENDED_ARG             1
+            254 POP_JUMP_IF_FALSE      264
+```
+
+After massaging, the instructions become:
+
+
+```
+  16       236  LOAD_FAST                'tokens1'
+       238_240  POP_JUMP_IF_FALSE   260  'to 260'
+
+  17       242  LOAD_FAST                'tokens2'
+           244  POP_JUMP_IF_FALSE   250  'to 250'
+
+  18       246  CONTINUE             18  'to 18'
+           248  JUMP_FORWARD        258  'to 258'
+         250_0  COME_FROM           244  '244'
+
+  19       250  LOAD_FAST                'f'
+       252_254  POP_JUMP_IF_FALSE   264  'to 264'
+```
+
+Notice how `EXTENDED_ARG` and `POP_JUMP_IF_FALSE` instructions have been combined into one instruction, and that the instruction at offset 246 (line 18) has been turned into `CONTINUE`. 
+
+Another set of tranformations that is done is to pull out count or length information in varable-argument instructions and add those counts to the operation name.
 
 In Python 2,`CALL_FUNCTION` opcode names are turned into `CALL_FUNCTION_n` where _n_ is the number of positional arguments the function has. In Python 3 this transformation is also done, but it is done in a parsing customization phase described in the next section.
 
+
+The last class of transformations is to add additional instructions which the parser can use in matching and for checking the validity before appying a grammar reduction rule.
+
 At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names. For earlier Python versions this assisted a lot in able to write grammar rules to easily match control-structures. However as the jump optimization has gotten more advanced. We need to have more sophisticated rules for tracking some of this down.
 
-Some of this might not be strictly necessary, but I think it helps clarity which is a big concern when you have to debug a problem. And as mentioned above, It probably speeds up parsing too.
+Some of this might not be strictly necessary, but I think it helps clarity which is a big concern when you have to debug a problem. It can probably speed up parsing too.
 
 Parsing
 =======
