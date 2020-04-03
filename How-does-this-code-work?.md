@@ -176,7 +176,45 @@ Semantic Analysis
 =================
 
 The semantic analysis pass is what generates Python source code or source code fragments from the parse tree produced by the parser.
-In uncompyle/decompile this is called the `Walker` class. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
+
+
+However before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idoimatic source code).
+
+Here are some kinds of transformations that occur:
+
+```python
+if x:
+  a
+else:
+  if y:
+     b
+```
+
+becomes:
+
+``python
+if x:
+  a
+elif y:
+  b
+```
+
+Or:
+
+```python
+if not a:
+  raise AssertionError
+```
+
+becomes:
+```python
+assert a
+```
+
+Docstrings that are found in the code object are added as a child node of the thing the docstring is documenting.
+
+
+In uncompyle/decompile the class that walks the parse tree to produce source text is the `Walker` class in the Walker module. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
 
 
 As with parsing, the semantic analysis phase allows for custom rules to added before walking the tree. In particular, semantic actions for each of the custom function rules need a semantic-action counterpart.
