@@ -192,7 +192,7 @@ else:
 
 becomes:
 
-``python
+```python
 if x:
   a
 elif y:
