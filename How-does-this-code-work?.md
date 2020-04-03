@@ -128,7 +128,7 @@ At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In
 
 Some of this might not be strictly necessary, but I think it helps clarity which is a big concern when you have to debug a problem. It can probably speed up parsing too.
 
-While the above is great, over time it has become clear that an evern higher level of abstraction is needed, especially when working across many versions of Pyton. Attributes like whether the instruction can jump, the ability to sequence forward and backwards in the instruction stream, a list of the places that point to this instruction, and in the future basic block and dominator and reverse dominator information for the instruction.
+While the above is great, over time it has become clear that an even higher level of abstraction is needed, especially when working across many versions of Pyton. Attributes like whether the instruction can jump, the ability to sequence forward and backwards in the instruction stream, a list of the places that point to this instruction, and in the future basic block and dominator and reverse dominator information for the instruction.
 
 This still needs to be documented and in fact, the details need working out too.
 
