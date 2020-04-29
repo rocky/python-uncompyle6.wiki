@@ -16,7 +16,9 @@
     - [%|](#)
     - [%+](#)
     - [%-](#-)
-    - [%{ ... }](#--)
+    - [%{ *expr* }](#-expr-)
+    - [%[*n*]{ *expr* }](#n-expr-)
+    - [%[*n*]{%*x*}](#nx)
     - [%%](#)
 - [Additional Fragment Format Specifiers](#additional-fragment-format-specifiers)
     - [%x](#x)
@@ -431,24 +433,22 @@ Increase current indentation level. Takes no arguments.
 Decrease current indentation level. Takes no arguments.
 
 
-## %{ ... }
+## %{ *expr* }
 
-Evaluates `...` in the context of the current parent node. This specifier takes no arguments.
+Runs Python *eval(expr)* the context of the current parent node. This specifier takes no arguments.
 
-The most common and simplest situation is to pick out the printable attribute
-field of an instruction. For example for `from os import path as p`,
-the AST fragment generated is:
+The most common and simplest situation is to pick out the printable attribute field of an instruction. For example in Python 2.7 for `from os import path as p`,
+the Syntax tree fragment generated is:
 
 
 ```
-                  import_as (2)
-                         0.              6  IMPORT_FROM              'path'
-                         1. designator
-                                         8  STORE_NAME               'p'
+    alias (2)
+        0.                   9  IMPORT_FROM           1  'path'
+        1. store
+                            12  STORE_NAME            2  'p'
 ```
 
-Here we want to pull at the printable attribute of `IMPORT_NAME` and
-`STORE_NAME` name. So the `TABLE_DIRECT` entries are:
+Here we want to pull at the printable attribute of `IMPORT_NAME` and `STORE_NAME` name. So the `TABLE_DIRECT` entries are:
 
 
 ```
@@ -457,8 +457,10 @@ Here we want to pull at the printable attribute of `IMPORT_NAME` and
     'STORE_NAME':	( '%{pattr}', ),
 ```
 
-A more involved case is in Python 3.6 format specifiers.
-The AST fragment for `f'{abc!s}'` is:
+The resulting string for the above is `path` and `p`, while the
+`alias` pattern joins these together to get `path as p`
+
+A more involved case is in Python 3.6 format specifiers. The AST fragment for `f'{abc!s}'` is:
 
 ```
                   fstring_single (2)
@@ -474,8 +476,75 @@ The `TABLE_DIRECT` entry for `fstring_single` is:
     'fstring_single': ( "f'{%c%{conversion}}'", 0),
 ```
 
-There is also an `n_fstring_method()` which gets called first. That stores
-into the `conversion` attribute.
+There is also an `n_fstring_method()` which gets called first. That stores into the `conversion` attribute.
+
+
+## %[*n*]{ *expr* }
+
+Runs Python *eval(expr)* the context of the current *node[n]*. This specifier takes no arguments.
+
+This is similar to the above but instead of working on the parent node, we work on one
+of the child nodes
+
+Example:
+
+Here is the table-driven fragment for the `attribute` grammar rule:
+
+```
+  'attribute': (
+     '%c.%[1]{pattr}',
+     (0, 'expr')
+  ),
+```
+
+So when we see this:
+```
+   attribute (2): ('%c.%[1]{pattr}', (0, 'expr'))
+        0. expr
+           L.  40        70  LOAD_FAST                'self'
+        1.               72  LOAD_ATTR                dry_run
+```
+
+`node[1].pattr` is evaluated giving `dry_run`. The entire rule produces `self.dry_run`.
+
+
+## %[*n*]{%*x*}
+
+Evaluates/rescurses on child *n* using specifier *%x* where *x* can be any one of the the above format specifiers, e.g. `%c`, `%p`, etc. The arguments are the same as for the specifier used.
+
+
+Example:
+
+For an `async for` pattern rule we have
+
+```
+   list_afor (2): (
+     " async for %[1]{%c} in %c%[1]{%c}",
+	 (1, "store"),
+	 (0, "get_aiter"),
+	 (3, "list_iter"))
+```
+
+When we see  `async for i in f` this might get parsed in Python 3.7 as:
+
+```
+     list_afor (2): (' async for %[1]{%c} in %c%[1]{%c}', (1, 'store'), (0, 'get_aiter'), (3, 'list_iter'))
+        0. get_aiter (2)
+            0. expr
+			   ...
+            1.                26  GET_AITER
+        1. list_afor2 (11)
+            0. func_async_prefix (5)
+			    ...
+            1. store
+                              36  STORE_FAST               'i'
+            2. func_async_middle (9)
+			   ...
+            3. list_iter: ('%c', 0)
+```
+
+We want to pick out `node[1][1]` which should be a "store" rule, and `node[1][3]` which should be a `list_iter` rule.
+The specifier `%c` is applied to both of these children.
 
 
 ## %%
