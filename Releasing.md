@@ -58,8 +58,13 @@
 
 # Make packages and check
 
-    $ . ./admin-tools/make-dist.sh
-	$ twine check dist/uncompyle6-${__version__}*
+    $ admin-tools/make-dist-2.4-2.7.sh
+    $ pyenv local 3.9.7
+    $ twine check dist/uncompyle6-$__version__*
+    $ git tag release-python-2.4-$__version__
+    $ . ./admin-tools/make-dist-3.3-3.5.sh
+    $ . ./admin-tools/make-dist-newer.sh
+    $ twine check dist/uncompyle6-$__version__*
 
 # Check package on github
 
