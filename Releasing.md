@@ -39,7 +39,7 @@
 
 # Make sure pyenv is running and check newer versions
 
-    $ admin-tools/check-versions.sh
+    $ admin-tools/check-newest-versions.sh
 
 # Python 3.3-3.5
 
