@@ -49,12 +49,6 @@
     $ ./admin-tools/check-3.3-3.5-versions.sh
     $ git push origin HEAD
     
-# Python 3.1-3.2
-    $ . ./admin-tools/setup-python-3.1.sh
-    $ git merge python-3.3-to-3.5
-    $ admin-tools/check-3.1-3.2-versions.sh
-    $ git push origin HEAD
-
 # Python 2.4-2.7
     $ . ./admin-tools/setup-python-2.4.sh
     $ git merge python-3.3-to-3.5
