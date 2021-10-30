@@ -1,0 +1,110 @@
+<!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
+**Table of Contents**
+
+- [Get latest sources:](#get-latest-sources)
+- [Change version in uncompyle6/version.py:](#change-version-in-uncompyle6versionpy)
+- [Update ChangeLog:](#update-changelog)
+- [Update NEWS.md from ChangeLog. Then:](#update-newsmd-from-changelog-then)
+- [Make sure pyenv is running and check newer versions](#make-sure-pyenv-is-running-and-check-newer-versions)
+- [Make packages and check](#make-packages-and-check)
+- [Check package on github](#check-package-on-github)
+- [Release on Github](#release-on-github)
+- [Pull tags:](#pull-tags)
+- [Upload to PyPI](#upload-to-pypi)
+- [Move dist files to uploaded](#move-dist-files-to-uploaded)
+- [Bump version to dev](#bump-version-to-dev)
+
+<!-- markdown-toc end -->
+# Get latest sources:
+
+    git pull
+
+# Change version in uncompyle6/version.py:
+
+    $ emacs uncompyle6/version.py
+    $ source uncompyle6/version.py
+    $ echo $__version__
+    $ git commit -m"Get ready for release $__version__" .
+
+# Update ChangeLog:
+
+    $ make ChangeLog
+
+#  Update NEWS.md from ChangeLog. Then:
+
+    $ emacs NEWS.md
+    $ make check
+    $ git commit --amend .
+    $ git push   # get CI testing going early
+
+# Make sure pyenv is running and check newer versions
+
+    $ admin-tools/check-versions.sh
+
+# Python 3.3-3.5
+
+    $ . ./admin-tools/setup-python-3.3.sh
+    $ git merge master
+    $ make check-full
+    $ ./admin-tools/check-3.3-3.5-versions.sh
+    $ git push origin HEAD
+    
+# Python 3.1-3.2
+    $ . ./admin-tools/setup-python-3.1.sh
+    $ git merge python-3.3-to-3.5
+    $ admin-tools/check-3.1-3.2-versions.sh
+    $ git push origin HEAD
+
+# Python 2.4-2.7
+    $ . ./admin-tools/setup-python-2.4.sh
+    $ git merge python-3.3-to-3.5
+    $ make check-full
+    $ . ./admin-tools/check-2.4-2.7-versions.sh 
+    $ git push origin HEAD
+
+# Make packages and check
+
+    $ . ./admin-tools/make-dist.sh
+	$ twine check dist/uncompyle6-${__version__}*
+
+# Check package on github
+
+    $ pushd /tmp/gittest
+    $ pip install -e git://github.com/rocky/python-decompile3.git#egg=uncompyle6
+    $ uncompyle6 --version
+    $ uncompyle6 src/uncompyle6/__pycache__/__pkginfo__.cpython-38.pyc
+    $ pip uninstall uncompyle6
+    $ popd
+
+# Release on Github
+
+Goto https://github.com/rocky/python-decompile3/releases/new
+
+Now check the *tagged* release. (Checking the untagged release was previously done).
+
+Todo: turn this into a script in `admin-tools`
+
+    $ pushd /tmp/gittest
+    $ pip install -e git://github.com/rocky/python-decompile3.git@$__version__#egg=uncompyle6
+    $ uncompyle6 --version
+    $ uncompyle6 src/uncompyle6/__pycache__/__pkginfo__.cpython-38.pyc
+    $ pip uninstall uncompyle6
+    $ popd
+
+# Pull tags:
+
+    $ git pull --tags
+
+# Upload to PyPI
+
+    $ twine upload dist/uncompyle6-${__version__}*
+
+Check on https://pypi.org/project/uncompyle6/
+
+# Move dist files to uploaded
+
+    $ mv -v dist/uncompyle6-${__version__}* dist/uploaded
+
+# Bump version to dev
+
+In `uncompyle6/version.py` bump number and add `.dev0`.
