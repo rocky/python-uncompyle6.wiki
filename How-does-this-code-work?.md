@@ -1,136 +1,175 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
+- [Introduction](#introduction)
+- [A Tale of Two Kinds of Decompilers](#a-tale-of-two-kinds-of-decompilers)
+- [Use of a Context-Free Grammar Parser](#use-of-a-context-free-grammar-parser)
+- [Decompilation Phases](#decompilation-phases)
 - [Scanning](#scanning)
+    - [Tokens and Token Names](#tokens-and-token-names)
+    - [Token Name Specialization](#token-name-specialization)
+    - [Token Names with Operand Values Folded In](#token-names-with-operand-values-folded-in)
+    - [Control Flow and Psuedo Instruction](#control-flow-and-psuedo-instruction)
 - [Parsing](#parsing)
 - [Semantic Analysis](#semantic-analysis)
 
 <!-- markdown-toc end -->
-When I first looked at uncompyle2 I was a little confused as to how this code worked, even though I am familiar with compilers and compiler technology.
 
-Part of the confusion I think was due to the terminology used and how that is used compared to uses in other settings. Part I think was a little bit of hype on how deparsing is all table driven now, and part was just the novelty of everything.
+Introduction
+============
 
-So here I'd like to clarify terminology used and described how the code works.
+When I first looked at _uncompyle2_, I was a little confused as to how this code worked, even though I was very familiar with compilers and compiler technology.
+
+Upon reflection, I think the idea of treating decompilation as a traditional compiler is a good one: it moves this kind of technology towards automation and into the realm of better-understood theory and technology where there has been a lot of research and engineering.
+
+The success of uncompyle6 and decompile3 I think is due to this aspect. Using this approach I has been able to cover 30 or so separate versions of Python spanning over two decades. And it is able to produce such good results, while largely been maintained and updated by one person.
+
+But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work.
+
+And from the standpoint of traditional compilers, as described in the ground-breaking dragon book, this compiler is a little bit different as well. One has to take a step back and understand some of the more foundational principle of compilers, look at things a little bit differently, and adapt a little bit.
+
+From the earliest days, there wasn't much written about how this decompiler worked, let along the broader idea of how compiling technology needed to be adapted for decompilation. To the extent this was understood by original authors, it was implicit, and definitely not widely communicated.
+
+I hope to rectify that here.
+
+
+A Tale of Two Kinds of Decompilers
+==================================
+
+If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikipedia, there are sections on data-flow analysis and type analysis, that are just not needed in any Python decompiler for Python bytecode. That is because objects in a Python bytecode interpreter are the objects of Python; the types don't need to be resolved. Variables have the same name, scope and use as you find in the Python program.
+
+The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and give you some result _independent of what programming language you started out with_.
+
+In order to do this, the result is often in a "high-level" lanaguage of the decompiler's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
+
+In contrast, this Python decompiler decompiles to Python, and specifically the Python version that the bytecode says it was compiled from. It is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+
+In Python, or any given version of Python, there is more or less one translation from Pyton to bytecode. [PyPy](www.pypy.org) alters or adds a few opecodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
+
+Where we sometimes see variation is in the interpreter. Specifically Pyston and PyPy are JITin'g interpreters. Because that is below the level of Python bytecode, decompilation for them works the same (or pretty much the same for PyPy) as it does for CPython.
+
+
+Use of a Context-Free Grammar Parser
+====================================
+
+We use a grammar to parse Python bytecode back to Python.
+
+There are a number of factors that make this possible and "easy" to do:
+
+* For any given version of Python there is basically one kind of translation from Python to Python bytecode, specifically the CPython translation.
+* Python bytecode is pretty high-level
+* There is relatively short grammars for both Python and Python's AST which we can use to guide us in writing such a grammar for Python bytecode back to Python.
+
+Although we use a grammar, _it is an ambiguous grammar_. I repeat: the grammar is not LALR(1), LR, SLR, LL(1), etc. It is not something you can use in Yacc or Bison.
+
+For the most part, the gramma is an LR grammar, because the particular Earley algorithm parser used is pretty efficient at handling that. See again [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf) for more details on this kind of parser and potential problems with it.
+
+The use of an ambiguous grammer is frowned on in designing a programming language.
+In writing code in a programming language there shouldn't be ambiguity in what is intended. However when you decompile bytecode or machine language there _can_ be several valid representations of that bytecode in Python. Something might decompile to:
+
+```python
+if a and b:
+   y = 1
+```
+
+or
+
+```python
+
+if a:
+  if b:
+    y = 1
+```
+
+And both of these are equally valid. Writing a decompilation grammar is hard enough without the burden of trying to make it unambiguous, if that can be done at all.
+
+Decompilation Phases
+====================
+
+This decompiler has 3 distinct phases:
+
+* Scanning to a Token stream
+
+* Parsing to a Parse Tree
+
+* Python Code Generation to Python Source Code
+
+These are described below. Each phase has subparts which we will describe in the respective section.
+
+
+The process is kicked off by calling Code Generation which first calls the scanner, gets results back from that and passes that on to the parsing, gets an tree back from that and then produces Python source code.
 
 Scanning
 ========
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
 
-Here, the input to the "scanner" is not ASCII characters but CPython bytecodes. And the tokens that the decompiler uses are CPython byte-code instruction names. Scanning here has very little or nothing to do with regular expressions.
+In the decompiler, the input to the scanner is not ASCII characters, but CPython bytecodes which we first disassemble into bytecode _instructions_.
 
-So in between what the Earley parser sees and the bytecode that you start out is a "Disassembler". And from that, pick out the instruction name, and massage that a little bit.
-For lack of a better work, in the code I call the massaging "ingesting". 
+In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library assist in this process; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
 
-Massaging the token stream beyond disassembly is described below. But first let me start out with the bytecode.
+However these modules assume that the bytecode you want to disassemble is the same bytecode as the _running Python interpreter_. When this is not the case we can't used these modules. Furthermore, earlier versions of the _dis_module do not provide the convenient instruction abstraction. And when using a Python interpreter that is running bytecode different from the bytecode that is to be decompiled, we need to deal with the fact that Python the "code" type, the Python object that holds the bytecode, can vary.  We handle all of these problems using a cross-version disassembly library called [xdis](https://github.com/rocky/xdis).
 
-In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library do this; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object, Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
+As the term "disassembly" (in contrast to "scanning") implies, there is more to this than what could easily be done via regular expressions alone. Regular-expression matching can be done in a single pass over the input. Routines in the `xdis` module make more than a single pass over the extracted bytecode. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
-However we can't use these version-specific modules; we need modules that can handle bytecodes running from a different version of Python. We also need to deal with the fact that Python bytecode opcodes and the "code" types have changed.  We handle both problems via another cross-version disassembly program called [xdis](https://github.com/rocky/xdis).
+While newer versions of the decompiler, [decompyle3](https://pypi.org/project/decompyle3/) in particular, use the richer instruction format that _xdis_ provides, in _uncompyle6_ there are still remnants of the Python bytecode format in various scanners for the older Python versions. This tends to make the older code a little more awkward to work with. This is especially true if you look at the scanner code in `uncompyle2`.
 
-As the term "disassembly" (in contrast to "scanning") implies, there's more to this than what could be done via regular expressions. Regular expression matching can be done in a single pass over the input. Routines in the `xdis` module, disassembly make more than a single pass. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+As an example, the Python 2.6 scanner, `scanner26.py`, that is in _uncompyle6_, you may see a reference to `self.code[offset+3]`. The magic value `offset+3` at that point in the code refers to the offset of next instruction. The value 3 to increment is determined by value of the opcode at `self.code[offset]`. In this place in the code, the opcode is `JUMP_ABSOLUTE`; the `JUMP_ABSOLUTE` opcode with its two-byte operand is a total of 3 bytes in Python 2.6.
 
-In sum, via the `xdis` package we get a series of structured bytecode instructions that we can use as tokens to start with.
+Newer code works with instructions rather than bytecode. This simplfies things: at instruction `i` the next instruction is always `self.insts[i+1]` no matter what the opcode value is or what Python version the bytecode comes from.
 
-Next we massage the instruction stream. This I call "ingestion". Like disassembly makes passes over its input, but now instead of bytecode bytes, it is over instruction stream produced by dissassembly.
+In the first part of the scanner, it then converts a bytecode stream (a sequence of bytes) into bytecode instructions via `xdis`. In this conversion `EXTENDED_ARG` opcodes and information associated with that e.g. its offset value) if folded into the instruction operand that follows.
 
-Traditionally a parser only looks at a token stream. So there is benefit in putting useful information that may occur operands of an instruction into the token.
-
-Consider for example this Python code:
-
-```
-    assert True
-```
-
-Assuming Python 2.7 bytecode, the Python disassembler library disassembles this as:
-
-
-```
-  1        0 LOAD_NAME               0 (True)
-           3 POP_JUMP_IF_TRUE       12
-           6 LOAD_GLOBAL             1 (AssertionError)
-           9 RAISE_VARARGS           1
-      >>  12 LOAD_CONST              0 (None)
-          15 RETURN_VALUE
-```
-
-Note: the ">>" mark was added as a result of the pass mentioned before that looks for the targets of labels.
-
-In our disassembler, we change the `LOAD_GLOBAL (AssertionError)` instruction into a made-up instruction we call `LOAD_ASSERT`.
-
-This allows us to write a grammar rule:
-
-```
-        assert ::= assert_expr jmp_true LOAD_ASSERT RAISE_VARARGS_1
-```
-
-rather than:
-
-```
-        assert ::= assert_expr jmp_true LOAD_GLOBAL RAISE_VARARGS_1
-```
-
-Overall this makes the parsing faster since we've reduced the number of grammar rules that match. It also reduces the amount of grammar ambiguity.
- 
-`LOAD_CONST` can also be turned into `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
-
-Other processing turns `JUMP_ABSOLUTE` opcodes into `CONTINUE`, `JUMP_FORWARD`, or `JUMP_BACK` as appropriate. Currently in Python `JUMP_BACK` always indicates a looping jump.
-We also remove `EXTENDED_ARG` opcodes and fold that information into the instruction operand that follows. This causes the problem though of what to do with the removed offset.
+This causes the problem though of what to do with the removed offset.
 The label of the instruction is turned into a string which contains both offsets.
 
-Below is an example of a fragment 1from simple_source/bug37/03_jump_to_jump.py`. First we give a fragment of disassembly using `pydisasm` (from the `xdis` package):
+After converting the bytecode stream into bytecode instructions, the bytecode instructions are munged or _ingested_ into a token stream. In this stream, the name part of the token used in matched on in the parser. Both the bytecode instruction stream and the token stream use the instruction format that _xdis_ uses to produces the bytecode instructions.
 
-```
-...
- 16         236 LOAD_FAST                2 (tokens1)
-            238 EXTENDED_ARG             1
-            240 POP_JUMP_IF_FALSE      260
+We describe next the difference between a bytecode instruction and a token (instruction).
 
- 17         242 LOAD_FAST                3 (tokens2)
-            244 POP_JUMP_IF_FALSE      250
+Tokens and Token Names
+----------------------
 
- 18         246 JUMP_ABSOLUTE           18
-            248 JUMP_FORWARD             8 (to 258)
+In a traditional compiler, the end result of scanning ASCII or unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. So the token name is given its category rather than the string fragment value. Other categories might be _string_, _reserved word_, or _identifier_. From the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually the value here for a number would be the number representation not its string representation.
 
- 19     >>  250 LOAD_FAST                5 (f)
-            252 EXTENDED_ARG             1
-            254 POP_JUMP_IF_FALSE      264
-```
+To some extent, the categorization process isn't absolutely necessary, e.g. you could add additional grammar rules for a number. But doing this simplifies things, makes the grammar smaller, and makes it easier to follow the compilation process.
 
-After massaging, the instructions become:
+Note that even though the grammar parses on the token _name_, it still can get access to the specific _value_ that was seen. In particular, it needs to access this value when the compiler goes to produces code instructions. But the idea is that the way it would produce code for working with the number 3 versus 5 would be the same except the the value in an operand would be different, e.g. 3 versus 5.
 
+In a decompiler the token name is often the instruction's opcode name as found in the bytecode. However, there are some tweaks that we need to pay attention to.
 
-```
-  16       236  LOAD_FAST                'tokens1'
-       238_240  POP_JUMP_IF_FALSE   260  'to 260'
+Token Name Specialization
+-------------------------
 
-  17       242  LOAD_FAST                'tokens2'
-           244  POP_JUMP_IF_FALSE   250  'to 250'
+Some bytecode opcode names are general; there is benefit by classifying this opcode name further.
 
-  18       246  CONTINUE             18  'to 18'
-           248  JUMP_FORWARD        258  'to 258'
-         250_0  COME_FROM           244  '244'
+An example of this is `LOAD_CONST`. The operand here can be a number, a string, a dictionary, a code object, an assertion, or other things.
 
-  19       250  LOAD_FAST                'f'
-       252_254  POP_JUMP_IF_FALSE   264  'to 264'
-```
-
-Notice how `EXTENDED_ARG` and `POP_JUMP_IF_FALSE` instructions have been combined into one instruction, and that the instruction at offset 246 (line 18) has been turned into `CONTINUE`. 
-
-Another set of tranformations that is done is to pull out count or length information in varable-argument instructions and add those counts to the operation name.
-
-In Python 2,`CALL_FUNCTION` opcode names are turned into `CALL_FUNCTION_n` where _n_ is the number of positional arguments the function has. In Python 3 this transformation is also done, but it is done in a parsing customization phase described in the next section.
+In some grammar rules the constant has to be a specific kind. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects an `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST`.
 
 
-The last class of transformations is to add additional instructions which the parser can use in matching and for checking the validity before appying a grammar reduction rule.
+`LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
 
-At the beginning of some basic blocks, `COME_FROM` instructions are inserted. In all cases the replaced instruction names are made up and are different from real CPython instruction names. For earlier Python versions this assisted a lot in able to write grammar rules to easily match control-structures. However as the jump optimization has gotten more advanced. We need to have more sophisticated rules for tracking some of this down.
+Here are other opcode name specialization that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
-Some of this might not be strictly necessary, but I think it helps clarity which is a big concern when you have to debug a problem. It can probably speed up parsing too.
+Token Names with Operand Values Folded In
+-----------------------------------------
 
-While the above is great, over time it has become clear that an even higher level of abstraction is needed, especially when working across many versions of Pyton. Attributes like whether the instruction can jump, the ability to sequence forward and backwards in the instruction stream, a list of the places that point to this instruction, and in the future basic block and dominator and reverse dominator information for the instruction.
+To speed parsing up greatly, and to disambiguate potential parsing ambiguity, the decompiler creates custom grammar rules per code object (function, lambda, generator, or comprehension). These custom rules are triggered when the scanner finds specific instructions in the instruction stream. Some of the terminal symbols in these custom rules often contain a token name that is fabricated from the opcode plus information that is only available in the operand.
 
-This still needs to be documented and in fact, the details need working out too.
+An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items of of the evaluation stack and the list will contain those two values), then scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction.
+
+
+Control Flow and Psuedo Instruction
+-----------------------------------
+
+In massaging the bytecode instruction stream into a token stream, a common theme we see if that information from somewhere is made explicit in the token name. And above this information has been derived from the operand value of an instruction.
+
+There is one broad area though where the additional information that needs to be made explicit in the token stream is control flow information.
+
+COME_FROM vs Basic Block and Dominator information
+
+_to be continued...._
 
 Parsing
 =======
