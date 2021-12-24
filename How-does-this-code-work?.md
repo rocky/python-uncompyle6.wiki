@@ -5,11 +5,12 @@
 - [A Tale of Two Kinds of Decompilers](#a-tale-of-two-kinds-of-decompilers)
 - [Use of a Context-Free Grammar Parser](#use-of-a-context-free-grammar-parser)
 - [Decompilation Phases](#decompilation-phases)
+    - [About Bytecode](#about-bytecode)
 - [Scanning](#scanning)
     - [Tokens and Token Names](#tokens-and-token-names)
     - [Token Name Specialization](#token-name-specialization)
     - [Token Names with Operand Values Folded In](#token-names-with-operand-values-folded-in)
-    - [Control Flow and Psuedo Instruction](#control-flow-and-psuedo-instruction)
+    - [Control Flow and Pseudo Instruction](#control-flow-and-pseudo-instruction)
 - [Parsing](#parsing)
 - [Semantic Analysis](#semantic-analysis)
 
@@ -22,13 +23,13 @@ When I first looked at _uncompyle2_, I was a little confused as to how this code
 
 Upon reflection, I think the idea of treating decompilation as a traditional compiler is a good one: it moves this kind of technology towards automation and into the realm of better-understood theory and technology where there has been a lot of research and engineering.
 
-The success of uncompyle6 and decompile3 I think is due to this aspect. Using this approach I has been able to cover 30 or so separate versions of Python spanning over two decades. And it is able to produce such good results, while largely been maintained and updated by one person.
+The success of uncompyle6 and decompile3 I think is due to this aspect. Using this approach it has been able to cover 30 or so separate versions of Python spanning over two decades. And it is able to produce such good results, while largely been maintained and updated by one person.
 
-But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work.
+But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work. I think that if it were more mainstream, the state do decompiler coverage and quality would be improved.
 
-And from the standpoint of traditional compilers, as described in the ground-breaking dragon book, this compiler is a little bit different as well. One has to take a step back and understand some of the more foundational principle of compilers, look at things a little bit differently, and adapt a little bit.
+And from the standpoint of traditional compilers, as described in the ground-breaking dragon book, this compiler is a little bit different. And therefore a little foreign and unfamiliar. Here, one has to take a step back and understand some of the more foundational principles of compilers, look at things a little bit differently, and adapt a little bit.
 
-From the earliest days, there wasn't much written about how this decompiler worked, let along the broader idea of how compiling technology needed to be adapted for decompilation. To the extent this was understood by original authors, it was implicit, and definitely not widely communicated.
+From the earliest days, there wasn't much written about how this decompiler worked, let along the broader idea of how compiling technology needed to be adapted for decompilation. To the extent this was understood by original authors, it was understood implicitly and not widely communicated.
 
 I hope to rectify that here.
 
@@ -36,15 +37,17 @@ I hope to rectify that here.
 A Tale of Two Kinds of Decompilers
 ==================================
 
-If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikipedia, there are sections on data-flow analysis and type analysis, that are just not needed in any Python decompiler for Python bytecode. That is because objects in a Python bytecode interpreter are the objects of Python; the types don't need to be resolved. Variables have the same name, scope and use as you find in the Python program.
+If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikipedia, there are sections on data-flow analysis and type analysis; these are not needed in any Python decompiler for Python bytecode. That is because objects in a Python bytecode interpreter are the objects of Python; the types don't need to be resolved. Variables have the same name, scope and use as you find in the Python program.
 
-The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and give you some result _independent of what programming language you started out with_.
+The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and via a _single_ intermediate representation, or IR, give you some result _independent of what programming language you started out with_.
 
-In order to do this, the result is often in a "high-level" lanaguage of the decompiler's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
+In order to do this, the result is often in a "high-level" language of the decompiler's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
 
-In contrast, this Python decompiler decompiles to Python, and specifically the Python version that the bytecode says it was compiled from. It is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+In contrast, this Python decompiler decompiles to Python, and specifically the Python version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers, and these instructions vary.
 
-In Python, or any given version of Python, there is more or less one translation from Pyton to bytecode. [PyPy](www.pypy.org) alters or adds a few opecodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
+This kind of decompiler is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+
+In Python, or any given version of Python, there is more or less one translation from Python to bytecode. [PyPy](www.pypy.org) alters or adds a few opcodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
 
 Where we sometimes see variation is in the interpreter. Specifically Pyston and PyPy are JITin'g interpreters. Because that is below the level of Python bytecode, decompilation for them works the same (or pretty much the same for PyPy) as it does for CPython.
 
@@ -62,9 +65,9 @@ There are a number of factors that make this possible and "easy" to do:
 
 Although we use a grammar, _it is an ambiguous grammar_. I repeat: the grammar is not LALR(1), LR, SLR, LL(1), etc. It is not something you can use in Yacc or Bison.
 
-For the most part, the gramma is an LR grammar, because the particular Earley algorithm parser used is pretty efficient at handling that. See again [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf) for more details on this kind of parser and potential problems with it.
+For the most part, the grammar is an LR grammar, because the particular Earley algorithm parser used is pretty efficient at handling that. See again [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf) for more details on this kind of parser and potential problems with it.
 
-The use of an ambiguous grammer is frowned on in designing a programming language.
+The use of an ambiguous grammar is frowned on in designing a programming language.
 In writing code in a programming language there shouldn't be ambiguity in what is intended. However when you decompile bytecode or machine language there _can_ be several valid representations of that bytecode in Python. Something might decompile to:
 
 ```python
@@ -88,88 +91,113 @@ Decompilation Phases
 
 This decompiler has 3 distinct phases:
 
-* Scanning to a Token stream
+* Scanning Bytecode instructions to a Token stream
 
-* Parsing to a Parse Tree
+* Parsing a Token Stream to a Parse Tree
 
-* Python Code Generation to Python Source Code
+* Python Code Generation from a Parse Tree to Python Source Code
 
-These are described below. Each phase has subparts which we will describe in the respective section.
+These are described below. Each phase has subparts which we will describe in their respective sections.
 
 
-The process is kicked off by calling Code Generation which first calls the scanner, gets results back from that and passes that on to the parsing, gets an tree back from that and then produces Python source code.
+The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text.
+
+About Bytecode
+--------------
+
+Before we get to scanning, a little bit about Python bytecode which is a big part of the raw data that is decompiled.
+
+[Python bytecode](https://docs.python.org/3/glossary.html#term-bytecode) in is just an array of bytes. It is the`co_code` field of a Python [code object](https://docs.python.org/3/reference/datamodel.html).
+
+Instructions are formed by carving out consecutive sequences of bytes. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand size needs to be larger than one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand the instruction.
+
 
 Scanning
 ========
 
-"Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
+"Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or Unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
 
-In the decompiler, the input to the scanner is not ASCII characters, but CPython bytecodes which we first disassemble into bytecode _instructions_.
+In the decompiler, the input to the scanner is not ASCII characters, but CPython bytecode which we first disassemble into bytecode _instructions_. In contrast to a flat array of bytes, instructions are _structures_ that have instruction information parsed out already.
 
-In Python, the modules `load` and `unmarshal` from the [`marshal`](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library assist in this process; `load` reads a CPython-compiled file and `unmarshal` extracts this into a "code" object. To extract instructions from the code object Python module [dis](https://docs.python.org/3/library/dis.html) can be used.
+In Python, the modules _load_ and _unmarshal_ from the [_marshal_](https://docs.python.org/3/library/marshal.html?highlight=marshal#module-marshal) library assist in the process of extracting bytecode; `load` reads a CPython-compiled file and `unmarshal` extracts from the module object "code" objects. To convert bytecode into instructions, the Python module [_dis_](https://docs.python.org/3/library/dis.html) can be used.
 
-However these modules assume that the bytecode you want to disassemble is the same bytecode as the _running Python interpreter_. When this is not the case we can't used these modules. Furthermore, earlier versions of the _dis_module do not provide the convenient instruction abstraction. And when using a Python interpreter that is running bytecode different from the bytecode that is to be decompiled, we need to deal with the fact that Python the "code" type, the Python object that holds the bytecode, can vary.  We handle all of these problems using a cross-version disassembly library called [xdis](https://github.com/rocky/xdis).
+However these modules assume that the bytecode you want to disassemble is the same bytecode as the _running Python interpreter_. When this is not the case, we cannot use these modules. Furthermore, earlier versions of the _dis_ module do not provide the convenient _instruction_ abstraction. And when using a Python interpreter that is running bytecode different from the bytecode that is to be decompiled, we need to deal with the fact that Python the "code" object can vary.  We handle all of these problems using a cross-version disassembly library called [_xdis_](https://github.com/rocky/xdis).
 
-As the term "disassembly" (in contrast to "scanning") implies, there is more to this than what could easily be done via regular expressions alone. Regular-expression matching can be done in a single pass over the input. Routines in the `xdis` module make more than a single pass over the extracted bytecode. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+As the term "disassembly" (in contrast to "scanning") implies and can be gathered from the above description, there is more to this than what could easily be done reading a file and running regular-expression on that alone. For one thing, regular-expression matching can be done in a single pass over the input. Routines in the _xdis_ module make more than a single pass over the extracted bytecode. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
-While newer versions of the decompiler, [decompyle3](https://pypi.org/project/decompyle3/) in particular, use the richer instruction format that _xdis_ provides, in _uncompyle6_ there are still remnants of the Python bytecode format in various scanners for the older Python versions. This tends to make the older code a little more awkward to work with. This is especially true if you look at the scanner code in `uncompyle2`.
+Newer versions of the decompiler, like [_decompyle3_](https://pypi.org/project/decompyle3/) in particular, use the richer instruction format that _xdis_ provides. However in _uncompyle6_ there are still remnants of the Python bytecode format in various scanners for the older Python versions. Until someone rewrites this code, this tends to make the older code a little more awkward to work with. This is also true if you look at the scanner code in alternate but similar decompilers like [_uncompyle2_](https://github.com/wibiti/uncompyle2).
 
-As an example, the Python 2.6 scanner, `scanner26.py`, that is in _uncompyle6_, you may see a reference to `self.code[offset+3]`. The magic value `offset+3` at that point in the code refers to the offset of next instruction. The value 3 to increment is determined by value of the opcode at `self.code[offset]`. In this place in the code, the opcode is `JUMP_ABSOLUTE`; the `JUMP_ABSOLUTE` opcode with its two-byte operand is a total of 3 bytes in Python 2.6.
+As an example, the Python 2.6 scanner that is in _uncompyle6_, `scanner26.py`, you may see a reference to `self.code[offset+3]`. The magic value `offset+3` at that point in the code refers to the offset of next instruction. The value 3 to increment is determined by value of the opcode at `self.code[offset]`. In this place in the code, the opcode is `JUMP_ABSOLUTE`; the `JUMP_ABSOLUTE` opcode with its two-byte operand is a total of 3 bytes in Python 2.6.
 
-Newer code works with instructions rather than bytecode. This simplfies things: at instruction `i` the next instruction is always `self.insts[i+1]` no matter what the opcode value is or what Python version the bytecode comes from.
+Newer code works with instructions rather than bytecode. This simplifies things: at instruction `i` the next instruction is always `self.insts[i+1]` no matter what the opcode value is or what Python version the bytecode comes from.
 
-In the first part of the scanner, it then converts a bytecode stream (a sequence of bytes) into bytecode instructions via `xdis`. In this conversion `EXTENDED_ARG` opcodes and information associated with that e.g. its offset value) if folded into the instruction operand that follows.
+When _xdis_ converts bytecode to bytecode instructions, `EXTENDED_ARG` opcodes and information associated with that, i.e. its offset value, is folded into the instruction operand that follows.
 
-This causes the problem though of what to do with the removed offset.
-The label of the instruction is turned into a string which contains both offsets.
-
-After converting the bytecode stream into bytecode instructions, the bytecode instructions are munged or _ingested_ into a token stream. In this stream, the name part of the token used in matched on in the parser. Both the bytecode instruction stream and the token stream use the instruction format that _xdis_ uses to produces the bytecode instructions.
+After converting the bytecode stream into bytecode instructions, the bytecode instructions are munged or _ingested_ into a token stream. In this stream, the name part of the token is used in matching in the parser grammar. Both the bytecode instruction stream and the token stream use the same instruction format that _xdis_ uses to produces the bytecode instructions.
 
 We describe next the difference between a bytecode instruction and a token (instruction).
 
 Tokens and Token Names
 ----------------------
 
-In a traditional compiler, the end result of scanning ASCII or unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. So the token name is given its category rather than the string fragment value. Other categories might be _string_, _reserved word_, or _identifier_. From the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually the value here for a number would be the number representation not its string representation.
+In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. So the token name is given its category rather than the string fragment value. Other categories might be _string_, _reserved word_, or _identifier_. From the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
 
 To some extent, the categorization process isn't absolutely necessary, e.g. you could add additional grammar rules for a number. But doing this simplifies things, makes the grammar smaller, and makes it easier to follow the compilation process.
 
-Note that even though the grammar parses on the token _name_, it still can get access to the specific _value_ that was seen. In particular, it needs to access this value when the compiler goes to produces code instructions. But the idea is that the way it would produce code for working with the number 3 versus 5 would be the same except the the value in an operand would be different, e.g. 3 versus 5.
+Note that even though the grammar parses on the token _name_, it still can get access to the specific _value_ that was seen to create the token. In particular, a compiler needs to access this value when the compiler goes to produces machine-code instructions. But the way it would produce code for working with the number 3 versus 5 would, for the most part, be the same except the the value in an operand would be different, e.g. an operand value of 3 versus 5.
 
-In a decompiler the token name is often the instruction's opcode name as found in the bytecode. However, there are some tweaks that we need to pay attention to.
+In this decompiler, the token name is often the instruction's opcode name as found in the bytecode. However, there are some important tweaks that we need to pay attention to.
 
 Token Name Specialization
 -------------------------
 
-Some bytecode opcode names are general; there is benefit by classifying this opcode name further.
+Some bytecode opcode names are more general than the decompiler's needs; there is benefit by classifying such opcode names further.
 
-An example of this is `LOAD_CONST`. The operand here can be a number, a string, a dictionary, a code object, an assertion, or other things.
+An example of this is the `LOAD_CONST` instruction. The operand here can refer to a number, a string, a dictionary, a code object, an assertion, or other things.
 
-In some grammar rules the constant has to be a specific kind. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects an `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST`.
+In some grammar rules, the constant has to be of a specific type. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object in the grammar, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects a `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST` in the token instruction.
 
 
-`LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`,  or `LOAD_LISTCOMP` as appropriate.
+`LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
 
-Here are other opcode name specialization that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
+Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
 Token Names with Operand Values Folded In
 -----------------------------------------
 
-To speed parsing up greatly, and to disambiguate potential parsing ambiguity, the decompiler creates custom grammar rules per code object (function, lambda, generator, or comprehension). These custom rules are triggered when the scanner finds specific instructions in the instruction stream. Some of the terminal symbols in these custom rules often contain a token name that is fabricated from the opcode plus information that is only available in the operand.
+To speed parsing up greatly, and to disambiguate unnecessary parsing ambiguity, the decompiler creates custom grammar rules per code object (function, lambda, generator, or comprehension). These custom rules are triggered when the scanner finds specific instructions in the instruction stream. Some of the terminal symbols in these custom rules often contain a token name that is fabricated from the opcode plus information that is only available in the operand.
 
-An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items of of the evaluation stack and the list will contain those two values), then scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction.
+An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items off of the evaluation stack and the list will contain those two values), then the decompiler scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction.
 
 
-Control Flow and Psuedo Instruction
+Control Flow and Pseudo Instruction
 -----------------------------------
 
-In massaging the bytecode instruction stream into a token stream, a common theme we see if that information from somewhere is made explicit in the token name. And above this information has been derived from the operand value of an instruction.
+In massaging the bytecode instruction stream into a token stream, a common theme we see is that information from somewhere is made explicit in the token name. Above, this information has been derived from the operand value of an instruction.
 
-There is one broad area though where the additional information that needs to be made explicit in the token stream is control flow information.
+There is one broad area, especially in newer versions of Python, where the additional information that needs to be made explicit in the token stream is control flow information. And this can't be obtained simply by looking at operand information in isolation.
 
-COME_FROM vs Basic Block and Dominator information
+In the early days of Python, code generation was so template driven that it was easy to parse control structures. For example even though
 
-_to be continued...._
+```python
+if a and b:
+   y = 1
+```
+
+and
+
+```python
+
+if a:
+  if b:
+    y = 1
+```
+
+are semantically exactly the same, the template-driven system would produce different opcode sequences. In the second situation with the nested `if`'s, instructions might be added to address the fact that in the general case a new scope might be added, even though that is not the situation above.
+
+These extra instructions could then be used to reconstruct control flow. Currently control flow is handled by adding pseudo token instructions called `COME_FROM`. The operand of the instruction indicates where the instruction that jumps to this location. For each jump, there is a separate `COME_FROM` instruction. Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions. On request on a rule-by-rule bases, the tree fragment that would get created as a result of the rule succeeding can also be inspected.
+
+Although this works, it can be slow and cumbersome to write. In the future we will instead replace these with basic block start and stop pseudo-instructions along with instructions indicating control-flow dominator information.
 
 Parsing
 =======
@@ -217,7 +245,7 @@ Semantic Analysis
 The semantic analysis pass is what generates Python source code or source code fragments from the parse tree produced by the parser.
 
 
-However before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idoimatic source code).
+However before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idiomatic source code).
 
 Here are some kinds of transformations that occur:
 
@@ -253,7 +281,7 @@ assert a
 Docstrings that are found in the code object are added as a child node of the thing the docstring is documenting.
 
 
-In uncompyle/decompile the class that walks the parse tree to produce source text is the `Walker` class in the Walker module. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are calleed `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
+In uncompyle/decompile the class that walks the parse tree to produce source text is the `Walker` class in the Walker module. In uncompyle6 there are two modules `pysource` and `fragments` and the main classes that walk the tree are called `SourceWalker` and `FragmentsWalker`. The two are similar and FragmentsWalker is a subclass of SourceWalker. However since FragmentsWalker's needs are a little different, it is a separate class and module.
 
 
 As with parsing, the semantic analysis phase allows for custom rules to added before walking the tree. In particular, semantic actions for each of the custom function rules need a semantic-action counterpart.
