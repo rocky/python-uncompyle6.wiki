@@ -15,27 +15,27 @@ Adding a tree-transformation phase to uncompyle6
 The problem
 -----------
 
-In Issue #178 "Poor if statement formatting" it was noted that
+In ["Poor if statement formatting", Issue #178](https://github.com/rocky/python-uncompyle6/issues/178) it was noted that:
 
 ```
-if True:
+if x:
     pass
-elif False:
+elif y:
     pass
-elif not True:
+elif not z:
     pass
 ```
 
-is decompiled from bytecode to
+is decompiled from Python 2.4 bytecode to:
 
 ```
-if True:
+if x:
     pass
 else:
-    if False:
+    if y:
         pass
     else:
-        if not True:
+        if not z:
             pass
 ```
 
@@ -57,29 +57,36 @@ Ok, so with all of that stuff out of the way, let's get to work on this!
 
 We basically want to transform one tree into another. This will mean adding another phase to uncompyle6, but to start out let's just add this to the `semantics` directory, and perhaps later we'll split that out.
 
-Let's look at the tree with this cool recently-added option `--tree+` where I include the templating instructions. For the code above you get:
+Let's look at the tree with this cool recently-added option `--tree+` where I include the templating instructions. For the Python code when decompiled from Python 2.4 bytecode you get:
 
 ```
-    ifelsestmt (5): ('%|if %c:\n%+%c%-%|else:\n%+%c%-', 0, 1, 3)
-         0. testexpr
-            testfalse (2)
-                 0. expr
-                    L.   1       0  LOAD_NAME             0  'True'
-                 1. jmp_false (2)
-                     0.              3  JUMP_IF_FALSE         4  'to 10'
-                     1.              6  POP_TOP
-         1. pass: ('%|pass\n',)
-         2. jf_cf_pop (3)
-             0. L.   2       7  JUMP_FORWARD         23  'to 33'
-             1.           10_0  COME_FROM             3  '3'
-             2.             10  POP_TOP
-         3. else_suite
-            suite_stmts
-                stmt
-                    ifelsestmt (5): ('%|if %c:\n%+%c%-%|else:\n%+%c%-', 0, 1, 3)
+        ifelsestmt (5)
+             0. testexpr
+                testfalse (2)
+                     0. expr
+                         L.   1         0  LOAD_NAME             0  'x'
+                     1. jmp_false (2)
+                         0.                 3  JUMP_IF_FALSE         4  'to 10'
+                         1.                 6  POP_TOP
+             1. pass
+             2. jf_cf_pop (3)
+                 0.  L.   2         7  JUMP_FORWARD         23  'to 33'
+                 1.              10_0  COME_FROM             3  '3'
+                 2.                10  POP_TOP
+             3. else_suite
+                suite_stmts
+                    ifelsestmt (5)
                          0. testexpr
                             testfalse (2)
-         4.           33_2  COME_FROM             7  '7'
+							...
+                         1. pass
+                         2. jf_cf_pop (3)
+						    ...
+                         3. else_suite
+                            suite_stmts
+                                ifstmt (2)
+                                     0. testexpr_then
+									 ...
 ...
 ```
 
@@ -95,7 +102,7 @@ If you look at `uncompyle6/semantics/consts.py` around line 264 you'll see
     'ifelifstmt':	( '%|if %c:\n%+%c%-%c', 0, 1, 3 ),
 ```
 
-so this is what we want to get used instead. So what needs to get done is to write a rule in some as-yet-to-be implemented tree transformation system. Such a rule would indicate that if we see a tree pattern like:
+so this is what we want to get used instead. So what needs to get done is to write a rule. Such a rule would indicate that if we see a tree pattern like:
 
 ```
 ifelsestmt [testexpr testfalse . else_suite [suite_stmts [stmt [ifelsestmt]]] . ]
@@ -106,6 +113,9 @@ transform that to:
 ```
 ifelifstmt [testexpr testfalse . ifelsestmt]
 ```
+
+And this is what was done. The tree transformation phas is in ``uncompyle6/semantics/transform.py`` and the method to consult is ``n_ifelsestmt``.
+
 
 A little about the jargon used above to direct tree transformation. Something like `ifelsestmt` represents a AST object defined in `uncompyle6/parsers/astnode`. (And yes, I see that name is poorly named. I will have to change that sometime.)  The "kind" field of the object would change from `ifelsestmt` to `ifelifstmt`. The brackets indicate that what is enclosed in the brackets are children of the tree node that precede it. And the dot means that you can match any AST object.
 
