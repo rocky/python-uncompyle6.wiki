@@ -244,7 +244,7 @@ We don't want to handle these with  grammar rules like this:
 which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that are specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
 
 ```
-    call_function ::= expr LOAD_CODE MAKE_FUNCTION_1
+    mkfunc ::= expr LOAD_CODE MAKE_FUNCTION_1
 ```
 
 only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires exactly one positional argument. And we add that grammar rule only once, no matter how many single parameter functional calls there are.
@@ -252,7 +252,7 @@ only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires
 Semantic Analysis
 =================
 
-The semantic analysis pass is what generates Python source code or source code fragments from the parse tree produced by the parser.
+The semantic analysis pass generates Python source code or source code fragments from the parse tree produced by the parser. You can see the tree build using the `--tree` (short: `-t`) or `--tree++ (short: `-T`) option.
 
 
 Parser Tree or Abstract Syntax Tree?
@@ -261,9 +261,50 @@ Parser Tree or Abstract Syntax Tree?
 There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
 
 
-I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, we for some transformations of compaction of list-like nonterminals, this happens for example for `stmts`, and we allow certain single-reduction rule to get elided when they aren't needed in semanatic analysis. All make the resulting tree more compact and easier to read.
+I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with
 
-However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed
+However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
+
+Certain list-like projection are turned into a list head with its items instead of a chain of lists each with two items. For example, for
+
+```
+stmts ::= stmts stmt
+stmts ::= stmt
+```
+
+Instead of producing a tree:
+
+```
+stmts
+  stmts
+     stmts
+	    stmt
+	 stmt
+  stmt
+```
+
+we produce:
+
+```
+stmts
+  stmt
+  stmt
+  stmt
+```
+
+The list of nonterminals that is handled like this is in variable `nt_list` inside class PythonParser in module `uncompyle6.parser`.
+
+Another simplication performed is removing singleton rules when they add any value.
+
+An example of this
+
+```
+   stmt ::= ifelsestmt
+  _stmts ::= stmt
+   suite_stmts ::= _stmts
+```
+
+In the tree going from `suite_stmts` to `ifelsestmt` is simpler and clerer. The variable `singleton` in the same place that `nt_list` is defined is what controls this.
 
 
 Higher-level Tree Transformations
