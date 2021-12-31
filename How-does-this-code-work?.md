@@ -5,7 +5,7 @@
 - [A Tale of Two Kinds of Decompilers](#a-tale-of-two-kinds-of-decompilers)
 - [Use of a Context-Free Grammar Parser](#use-of-a-context-free-grammar-parser)
 - [Decompilation Phases](#decompilation-phases)
-    - [About Bytecode](#about-bytecode)
+    - [About Python Bytecode](#about-python-bytecode)
 - [Scanning](#scanning)
     - [Tokens and Token Names](#tokens-and-token-names)
     - [Token Name Specialization](#token-name-specialization)
@@ -13,6 +13,8 @@
     - [Control Flow and Pseudo Instruction](#control-flow-and-pseudo-instruction)
 - [Parsing](#parsing)
 - [Semantic Analysis](#semantic-analysis)
+    - [Parser Tree or Abstract Syntax Tree?](#parser-tree-or-abstract-syntax-tree)
+    - [Higher-level Tree Transformations](#higher-level-tree-transformations)
 
 <!-- markdown-toc end -->
 
@@ -25,7 +27,7 @@ Upon reflection, I think the idea of treating decompilation as a traditional com
 
 The success of uncompyle6 and decompile3 I think is due to this aspect. Using this approach it has been able to cover 30 or so separate versions of Python spanning over two decades. And it is able to produce such good results, while largely been maintained and updated by one person.
 
-But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work. I think that if it were more mainstream, the state do decompiler coverage and quality would be improved.
+But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work. I think that if it were more mainstream, the state of decompiler coverage across programming lanaguages and quality of decompilation would be improved.
 
 And from the standpoint of traditional compilers, as described in the ground-breaking dragon book, this compiler is a little bit different. And therefore a little foreign and unfamiliar. Here, one has to take a step back and understand some of the more foundational principles of compilers, look at things a little bit differently, and adapt a little bit.
 
@@ -61,7 +63,7 @@ There are a number of factors that make this possible and "easy" to do:
 
 * For any given version of Python there is basically one kind of translation from Python to Python bytecode, specifically the CPython translation.
 * Python bytecode is pretty high-level
-* There is relatively short grammars for both Python and Python's AST which we can use to guide us in writing such a grammar for Python bytecode back to Python.
+* There are relatively short grammars for both Python and Python's AST which we can use to guide us in writing such a grammar for Python bytecode back to Python.
 
 Although we use a grammar, _it is an ambiguous grammar_. I repeat: the grammar is not LALR(1), LR, SLR, LL(1), etc. It is not something you can use in Yacc or Bison.
 
@@ -89,7 +91,7 @@ And both of these are equally valid. Writing a decompilation grammar is hard eno
 Decompilation Phases
 ====================
 
-This decompiler has 3 distinct phases:
+This decompiler has 3 distinct phases which roughly correspond to a traditional compiler:
 
 * Scanning Bytecode instructions to a Token stream
 
@@ -102,14 +104,14 @@ These are described below. Each phase has subparts which we will describe in the
 
 The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text.
 
-About Bytecode
---------------
+About Python Bytecode
+---------------------
 
 Before we get to scanning, a little bit about Python bytecode which is a big part of the raw data that is decompiled.
 
 [Python bytecode](https://docs.python.org/3/glossary.html#term-bytecode) in is just an array of bytes. It is the`co_code` field of a Python [code object](https://docs.python.org/3/reference/datamodel.html).
 
-Instructions are formed by carving out consecutive sequences of bytes. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand size needs to be larger than one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand the instruction.
+Instructions are formed by carving out consecutive sequences of bytes. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand value needs to be outside what can be encoded in one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand the instruction.
 
 
 Scanning
@@ -133,7 +135,7 @@ Newer code works with instructions rather than bytecode. This simplifies things:
 
 When _xdis_ converts bytecode to bytecode instructions, `EXTENDED_ARG` opcodes and information associated with that, i.e. its offset value, is folded into the instruction operand that follows.
 
-After converting the bytecode stream into bytecode instructions, the bytecode instructions are munged or _ingested_ into a token stream. In this stream, the name part of the token is used in matching in the parser grammar. Both the bytecode instruction stream and the token stream use the same instruction format that _xdis_ uses to produces the bytecode instructions.
+After converting the bytecode stream into bytecode instructions, the bytecode instructions are munged or _ingested_ into a token stream. In this stream, the name part of the token is used in matching in the parser grammar. Both the bytecode instruction stream and the token stream use the same instruction format (or an extension of that) that _xdis_ uses to produces the bytecode instructions.
 
 We describe next the difference between a bytecode instruction and a token (instruction).
 
@@ -195,9 +197,17 @@ if a:
 
 are semantically exactly the same, the template-driven system would produce different opcode sequences. In the second situation with the nested `if`'s, instructions might be added to address the fact that in the general case a new scope might be added, even though that is not the situation above.
 
-These extra instructions could then be used to reconstruct control flow. Currently control flow is handled by adding pseudo token instructions called `COME_FROM`. The operand of the instruction indicates where the instruction that jumps to this location. For each jump, there is a separate `COME_FROM` instruction. Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions. On request on a rule-by-rule bases, the tree fragment that would get created as a result of the rule succeeding can also be inspected.
+These extra instructions generated by the Python could then be used to reconstruct control flow. However quickly this become insufficient.
 
-Although this works, it can be slow and cumbersome to write. In the future we will instead replace these with basic block start and stop pseudo-instructions along with instructions indicating control-flow dominator information.
+Currently control flow was then handled by adding pseudo token instructions called `COME_FROM`. The operand of the instruction indicates where the instruction that jumps to this location. For each jump, there is a separate `COME_FROM` instruction.
+
+
+Since the parser was under my control, I had the idea of doing additional checks before a rule is reduced. This works well, but to my knowledge something that is generally done in traditional parsers.
+
+Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions.
+The call back function is registered based on the non-terminal name, but passed to the registered callback function is the exact rule that is to take place, and the callback function can decide what to do based on the specific rule. When registering the callback function, a boolean indicates whether the callback function needs to inspect the tree fragment that would get created.
+
+Without first analying the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. THe `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
 
 Parsing
 =======
@@ -218,26 +228,26 @@ and the grammar rule that covers this is:
     binary_expr ::= expr expr binary_op
 ```
 
-Some instructions like `CALL_FUNCTION` take an arbitrary number arguments. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `CALL_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
+Some instructions like `MAKE_FUNCTION` take an arbitrary number arguments. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `MAKE_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
 
-But what grammar rule would you write for an instruction with an arbitrary number of arguments like `CALL_FUNCTION`?
+But what grammar rule would you write for an instruction with an arbitrary number of arguments like `MAKE_FUNCTION`?
 
 We don't want to handle these with  grammar rules like this:
 
 ```
-    call_function ::= CALL_FUNCTION_0
-    call_function ::= expr CALL_FUNCTION_1
-    call_function ::= expr expr CALL_FUNCTION_2
+    mkfunc ::= LOAD_CODE MAKE_FUNCTION_0
+    mkfunc ::= expr LOAD_CODE MAKE_FUNCTION_1
+    mkfunc ::= expr expr MAKE_FUNCTION_2
     ...
 ```
 
 which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that are specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
 
 ```
-    call_function ::= expr CALL_FUNCTION_1
+    call_function ::= expr LOAD_CODE MAKE_FUNCTION_1
 ```
 
-only if we encounter a `CALL_FUNCTION` in the instruction sequence that requires exactly one positional argument. And we add that grammar rule only once, no matter how many single parameter functional calls there are.
+only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires exactly one positional argument. And we add that grammar rule only once, no matter how many single parameter functional calls there are.
 
 Semantic Analysis
 =================
@@ -245,7 +255,22 @@ Semantic Analysis
 The semantic analysis pass is what generates Python source code or source code fragments from the parse tree produced by the parser.
 
 
-However before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idiomatic source code).
+Parser Tree or Abstract Syntax Tree?
+------------------------------------
+
+There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
+
+
+I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, we for some transformations of compaction of list-like nonterminals, this happens for example for `stmts`, and we allow certain single-reduction rule to get elided when they aren't needed in semanatic analysis. All make the resulting tree more compact and easier to read.
+
+However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed
+
+
+Higher-level Tree Transformations
+---------------------------------
+
+
+Before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idiomatic source code).
 
 Here are some kinds of transformations that occur:
 
