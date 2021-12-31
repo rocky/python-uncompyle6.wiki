@@ -14,12 +14,12 @@
 - [Parsing](#parsing)
 - [Semantic Analysis](#semantic-analysis)
     - [Parser Tree or Abstract Syntax Tree?](#parser-tree-or-abstract-syntax-tree)
+        - [Parse Tree Compaction](#parse-tree-compaction)
     - [Higher-level Tree Transformations](#higher-level-tree-transformations)
 
 <!-- markdown-toc end -->
 
-Introduction
-============
+# Introduction
 
 When I first looked at _uncompyle2_, I was a little confused as to how this code worked, even though I was very familiar with compilers and compiler technology.
 
@@ -36,8 +36,7 @@ From the earliest days, there wasn't much written about how this decompiler work
 I hope to rectify that here.
 
 
-A Tale of Two Kinds of Decompilers
-==================================
+# A Tale of Two Kinds of Decompilers
 
 If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikipedia, there are sections on data-flow analysis and type analysis; these are not needed in any Python decompiler for Python bytecode. That is because objects in a Python bytecode interpreter are the objects of Python; the types don't need to be resolved. Variables have the same name, scope and use as you find in the Python program.
 
@@ -54,8 +53,7 @@ In Python, or any given version of Python, there is more or less one translation
 Where we sometimes see variation is in the interpreter. Specifically Pyston and PyPy are JITin'g interpreters. Because that is below the level of Python bytecode, decompilation for them works the same (or pretty much the same for PyPy) as it does for CPython.
 
 
-Use of a Context-Free Grammar Parser
-====================================
+# Use of a Context-Free Grammar Parser
 
 We use a grammar to parse Python bytecode back to Python.
 
@@ -88,8 +86,7 @@ if a:
 
 And both of these are equally valid. Writing a decompilation grammar is hard enough without the burden of trying to make it unambiguous, if that can be done at all.
 
-Decompilation Phases
-====================
+# Decompilation Phases
 
 This decompiler has 3 distinct phases which roughly correspond to a traditional compiler:
 
@@ -104,8 +101,7 @@ These are described below. Each phase has subparts which we will describe in the
 
 The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text.
 
-About Python Bytecode
----------------------
+## About Python Bytecode
 
 Before we get to scanning, a little bit about Python bytecode which is a big part of the raw data that is decompiled.
 
@@ -114,8 +110,7 @@ Before we get to scanning, a little bit about Python bytecode which is a big par
 Instructions are formed by carving out consecutive sequences of bytes. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand value needs to be outside what can be encoded in one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand the instruction.
 
 
-Scanning
-========
+# Scanning
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or Unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
 
@@ -139,8 +134,7 @@ After converting the bytecode stream into bytecode instructions, the bytecode in
 
 We describe next the difference between a bytecode instruction and a token (instruction).
 
-Tokens and Token Names
-----------------------
+## Tokens and Token Names
 
 In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. So the token name is given its category rather than the string fragment value. Other categories might be _string_, _reserved word_, or _identifier_. From the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
 
@@ -150,8 +144,7 @@ Note that even though the grammar parses on the token _name_, it still can get a
 
 In this decompiler, the token name is often the instruction's opcode name as found in the bytecode. However, there are some important tweaks that we need to pay attention to.
 
-Token Name Specialization
--------------------------
+## Token Name Specialization
 
 Some bytecode opcode names are more general than the decompiler's needs; there is benefit by classifying such opcode names further.
 
@@ -164,16 +157,14 @@ In some grammar rules, the constant has to be of a specific type. For example, t
 
 Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
-Token Names with Operand Values Folded In
------------------------------------------
+## Token Names with Operand Values Folded In
 
 To speed parsing up greatly, and to disambiguate unnecessary parsing ambiguity, the decompiler creates custom grammar rules per code object (function, lambda, generator, or comprehension). These custom rules are triggered when the scanner finds specific instructions in the instruction stream. Some of the terminal symbols in these custom rules often contain a token name that is fabricated from the opcode plus information that is only available in the operand.
 
 An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items off of the evaluation stack and the list will contain those two values), then the decompiler scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction.
 
 
-Control Flow and Pseudo Instruction
------------------------------------
+## Control Flow and Pseudo Instruction
 
 In massaging the bytecode instruction stream into a token stream, a common theme we see is that information from somewhere is made explicit in the token name. Above, this information has been derived from the operand value of an instruction.
 
@@ -209,8 +200,7 @@ The call back function is registered based on the non-terminal name, but passed 
 
 Without first analying the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. THe `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
 
-Parsing
-=======
+# Parsing
 
 As just described, "scanning" or ingesting has already done a fair bit of set up to the tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules".
 
@@ -249,21 +239,23 @@ which would slow down parsing immensely. And we'd also have to put a limit on th
 
 only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires exactly one positional argument. And we add that grammar rule only once, no matter how many single parameter functional calls there are.
 
-Semantic Analysis
-=================
+# Semantic Analysis
 
 The semantic analysis pass generates Python source code or source code fragments from the parse tree produced by the parser. You can see the tree build using the `--tree` (short: `-t`) or `--tree++ (short: `-T`) option.
 
 
-Parser Tree or Abstract Syntax Tree?
-------------------------------------
+## Parse Tree or Abstract Syntax Tree?
 
 There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
 
 
-I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with
+I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
 
 However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
+
+That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example Pythons AST `FunctionDef` appears in the parse tree as `function_def`.
+
+### Parse Tree Compaction
 
 Certain list-like projection are turned into a list head with its items instead of a chain of lists each with two items. For example, for
 
@@ -278,8 +270,8 @@ Instead of producing a tree:
 stmts
   stmts
      stmts
-	    stmt
-	 stmt
+        stmt
+     stmt
   stmt
 ```
 
@@ -307,8 +299,7 @@ An example of this
 In the tree going from `suite_stmts` to `ifelsestmt` is simpler and clerer. The variable `singleton` in the same place that `nt_list` is defined is what controls this.
 
 
-Higher-level Tree Transformations
----------------------------------
+## Higher-level Tree Transformations
 
 
 Before turning the parse tree into source text there is a "transform" phase which transforms idioms of the tree (and hence source code) into other idioms (and hence presumably more idiomatic source code).
