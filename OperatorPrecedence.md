@@ -73,7 +73,7 @@ We will describe this in terms of some examples before summarizing with the gene
  1  expr
  2  bin_op (BINARY_MULTIPLY, precedence 8)
  3       0. expr
- 4            L.   1         0  LOAD_NAME                a
+ 4            L.   1        0  LOAD_NAME                a
  5       1. expr
  6          bin_op (BINARY_POWER, precedence 4)
  7               0. expr
@@ -88,9 +88,9 @@ We will describe this in terms of some examples before summarizing with the gene
 ...
  ```
 
-Above we descend the top-level tree for `expr` at line 1, four more `expr`s are seen below it. The expr at line 3 we don't have to worry about since that covers `LOAD_NAME` at line 4 and `LOAD_NAME` is not an operator. However, the tree node for the `expr` at line 5 we do have to take into account operator precedence.
+As we traverse from the top-level tree for `expr` at line 1 down, four more `expr`s are encountered below it. The `expr` at line 3 we don't have to worry about since that covers `LOAD_NAME` at line 4 and `LOAD_NAME` is not an operator. However, the tree node for the `expr` at line 5 we do have to take into account operator precedence.
 
-At the `expr` tree node at line 5, the precedence value set from line 2 in `BINARY_MULTIPLY` wass passed down. The `expr` first child in line 6 is `bin_op`, an operator which has a precedence of 4. Since parent precedence value 8 is greater than child precedence value 4, the expression with the parent should group first. When the parent groups first, we don't have to add parenthesis.
+At the `expr` tree node at line 5, the precedence value set from line 2 in `BINARY_MULTIPLY` is passed down. The `expr` first child in line 6 is `bin_op`, an operator which has a precedence of 4. Since parent precedence value 8 is greater than child precedence value 4, the expression with the parent should group first. When the parent groups first, we don't have to add parenthesis.
 
 The other `expr`s under the second `bin_op` we don't have to worry about either since, again, those involve `LOAD_NAME` or `LOAD_CONST` which are not operators.
 
@@ -116,10 +116,10 @@ The decompiler in the semantic or tree phase sees:
 15                                  8  BINARY_POWER
 ```
 
-Again, as we descend the top-level tree for `expr` at line 1, as before, four more `expr`s are seen, the first `expr` at line 3 involving another `bin_op` at line  4.
-Passed down to the `expr` at line 3 is the precedence value 4 from its parent at line 2. But its `bin_op` child at line 4 has a precedence value 8. Since the parent value 4 is less than the child value 8, the child expression needs to group first and that is done by adding a parentheses in the handling of the `expr` at line 3.
+Again, as we descend the top-level tree for `expr` at line 1, our more `expr`s are seen: the first `expr` at line 3 involving another `bin_op` at line 4.
+Passed down to the `expr` at line 3 is the precedence `BINARY_POWER` with value 4. But in contrast to its `bin_op` parent at line 2, the `bin_op` child at line 4 has a precedence value 8. Since the parent value 4 is less than the child value 8, the child expression needs to group first and that is done by adding a parentheses in the handling of the `expr` at line 3.
 
-In general, in the function that handles expressions, called  `n_expr`, a precedence value is passed to it via `self.prec`, That is compared to the expressions single child and if that happens to be an operator with a precedence value. If the precedence value of the child is less than the precedence value of the parent, then a set parenthesis needs to be added.
+In general, in the function that handles expressions, `n_expr`, a precedence value is passed to it via `self.prec`, That is compared to the expression's single child, if that happens to be an operator with a precedence value. If the precedence value of the child is less than the precedence value of the parent, then a set parenthesis needs to be added.
 
 
 # %p and %P specifiers
