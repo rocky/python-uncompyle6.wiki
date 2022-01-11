@@ -200,7 +200,7 @@ Since the parser was under my control, I had the idea of doing additional checks
 Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions.
 The call back function is registered based on the non-terminal name, but passed to the registered callback function is the exact rule that is to take place, and the callback function can decide what to do based on the specific rule. When registering the callback function, a boolean indicates whether the callback function needs to inspect the tree fragment that would get created.
 
-Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. THe `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
+Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In current exprimental versions, extended basic block and control flow information are available from the extended instructions; `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
 
 # Parsing
 
