@@ -251,7 +251,7 @@ The semantic analysis pass generates Python source code or source code fragments
 There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
 
 
-I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
+I would say that what we have is a "parse tree", not an AST. It is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
 
 However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
 
