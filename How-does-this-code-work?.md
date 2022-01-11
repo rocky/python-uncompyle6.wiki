@@ -350,4 +350,4 @@ method to traverse the tree. It is called, somewhat erroneously, "preorder" For 
 children. If there is no method defined, the method self.default() is called instead. the node has a method called *name*_exit, that is called after all children have been called.  So in this sense this
 function is both preorder and postorder combined.
 
-For a detailed explanation of the machinations in semantic analysis see [[Table driven semantic actions]].
+For a detailed explanation of the machinations in semantic analysis see [[Operator Precedence]] and [[Table driven semantic actions]].
