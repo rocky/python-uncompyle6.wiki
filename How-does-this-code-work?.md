@@ -255,7 +255,7 @@ I would say that what we have is a "parse tree", not an AST. It is true that in 
 
 However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
 
-That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example Pythons AST `FunctionDef` appears in the parse tree as `function_def`.
+That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example, Python's AST `FunctionDef` appears in the parse tree as `function_def`.
 
 ### Parse Tree Compaction
 
