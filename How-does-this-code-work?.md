@@ -99,7 +99,7 @@ This decompiler has 3 distinct phases which roughly correspond to a traditional 
 These are described below. Each phase has subparts which we will describe in their respective sections.
 
 
-The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text.
+The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text. This pattern is pretty common in compilers.
 
 ## About Python Bytecode
 
