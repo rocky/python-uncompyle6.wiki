@@ -259,7 +259,7 @@ That said, the parser tree at the upper levels does resemble Python's AST. We tr
 
 ### Parse Tree Compaction
 
-Certain list-like projection are turned into a list head with its items instead of a chain of lists each with two items. For example, for
+Certain list-like productions are turned into a list head with its items instead of a chain of lists each with two items. For example, for
 
 ```
 stmts ::= stmts stmt
