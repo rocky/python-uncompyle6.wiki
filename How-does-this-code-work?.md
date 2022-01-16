@@ -157,7 +157,7 @@ In some grammar rules, the constant has to be of a specific type. For example, t
 
 `LOAD_CONST` can also be turned into `LOAD_ARG`, `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
 
-Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
+Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
 ## Token Names with Operand Values Folded In
 
