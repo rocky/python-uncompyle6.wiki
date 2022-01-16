@@ -248,7 +248,7 @@ The semantic analysis pass generates Python source code or source code fragments
 
 ## Parse Tree or Abstract Syntax Tree?
 
-There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
+There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST? (In the code, you will sometimes find mention of `AST` or `ast`.)
 
 
 I would say that what we have is a "parse tree", not an AST. It is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
