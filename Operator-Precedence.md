@@ -12,7 +12,7 @@ This is a concise way of writing:
 (a*(x**2)) + (b*x) + c
 ```
 
-In the more concise expression, parentheses do not appear. It is understood that when an expression with exponentiation (`**`) occurs combined with an expression with multiplication (`*`), do the exponentiation first and then combine with the multiplication. Similarly, in the absense of parentheses dictating otherwise, perform multiplication (`*`) before addition (`+`).
+In the more concise expression, parentheses do not appear. It is understood that when an expression with exponentiation (`**`) occurs combined with an expression with multiplication (`*`), do the exponentiation first and then combine with the multiplication. Similarly, in the absence of parentheses dictating otherwise, perform multiplication (`*`) before addition (`+`).
 
 Decompilation outputs expressions with parenthesis omitted when they are not necessary. The process by which the semantic actions, or tree phase of the decompiler figures this out is by using a precedence table which specifies which operator to perform when it is appears next to another operator.
 
@@ -124,4 +124,39 @@ In general, in the function that handles expressions, `n_expr`, a precedence val
 
 # %p and %P specifiers
 
-to be continued...
+There are situations were operator composition appears in the tree in a more implicit way. This occurs when the template engine expands strings that have operators mentioned in a template string.
+
+Going through an example will make this more clear.
+
+Consider this Python code:
+
+```python
+x = "system" if not "site-packages" in file else "local"
+```
+
+We have a grammar rule `if_exp_not` that corresponds roughly to `IfExp(test=[UnaryOp(...)])` in a Python AST.
+
+
+The output template an `if_exp_not` node of a parse tree is:
+
+```
+"if_exp_not":
+  ( "%p if not %p else %p",
+   ...
+  (0, "expr", PRECEDENCE["unary_not"]),
+  ...)
+```
+
+The way to read this is that if the nonterminal type of the parse tree is a `if_exp_not` node, then the first child of the parse tree is an expression (or "expr") that will get expanded in between the words "not" and "else".
+
+The thing to note though is that in contrast to the Python AST for this where there is an explicit UnaryOp, that aspect has been folded into the nonterminal `if_exp_not`. But we still need a way to know whether we need parenthesis around the expression. In the example given above, `"site-packages" in file`, we don't need additional parenthesis.
+
+However if the expression is `a or b`, then, yes, do need parenthesis around this expression. Otherwise Python will interpret `not a or b` as `(not a) or b`.
+
+The way indicate the correct meaning we intend is to set the precedence of the parent precedence for that particular "expr" to be the precedence of "unary_not": logically that is the surrounding context that this expression is getting used. Other "exprs" that might appear as placeholders in other parts of the template can have different precedences or no precedence.
+
+In particular, there probably will never be a parenthesis required by the expression before "if not" or the expression after "else". So that precedence can be set to a high value.
+
+If we change first and last "%p" to "%c", the case precedence value whatever was passed down to us from above. That too is probably correct here.
+
+%P description to be continued...
