@@ -40,7 +40,7 @@ I hope to rectify that here.
 
 If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikipedia, there are sections on data-flow analysis and type analysis; these are not needed in any Python decompiler for Python bytecode. That is because objects in a Python bytecode interpreter are the objects of Python; the types don't need to be resolved. Variables have the same name, scope and use as you find in the Python program.
 
-The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and via a _single_ intermediate representation, or IR, give you some result _independent of what programming language you started out with_.
+The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and via a _single_ intermediate representation, or IR, give you some result that doesn't take much or any consideration of the programming language you started out with.
 
 In order to do this, the result is often in a "high-level" language of the decompiler-writer's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
 
