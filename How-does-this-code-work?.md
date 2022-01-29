@@ -42,11 +42,20 @@ If you look at [decompiler](https://en.wikipedia.org/wiki/Decompiler) on Wikiped
 
 The Wikipedia article is focused more on  _general purpose_ decompilers. These decompilers start from some machine language and via a _single_ intermediate representation, or IR, give you some result _independent of what programming language you started out with_.
 
-In order to do this, the result is often in a "high-level" language of the decompiler's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
+In order to do this, the result is often in a "high-level" language of the decompiler-writer's choice. There may be some slight syntactic sugar to make that language look more like a particular high-level language, but you probably won't be able to run the result unmodified through a compiler or interpreter for that high-level language.
+
+An advantage of this approach is that it can result in reduced maintenance cost from the decompiler writer's point of view. One language fits all, putting the additional burden of learning this language onto the person using the decompiler.
 
 In contrast, this Python decompiler decompiles to Python, and specifically the Python version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers, and these instructions vary.
 
-This kind of decompiler is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+There are a number of advantages to this approach: the most obvious one is that a person using a decompiler does not need to learn another programming language, i.e. the one that was invented by the decompiler writer. But related to this are a number of other benefits. The decompiled program, if it is correct, can then be fed right back into the compiler/interpreter. This has obvious benefits for someone using the decompiler.
+
+
+Additionally, this gives a means for checking accuracy of the decompiler. First, there shouldn't be any syntatic errors in the result produced. That should be true in the general case as well, but an individual might be hard pressed to determine if this were true, since typically decompilers do not come with a language checker let alone an interpreter for the language they've invented.
+
+More significantly, if we were to decompile an entire Python module or Python package and run it, it should be have exactly as it did before decompilation. And this makes any of the tens of thousand Python packages out there the come with tests, potential tests of the decompilation system. Typically Python packages come with rigorous tests to ensure their integrity. And there are some pretty large Python packages out there that depend on other huge Python packages. When you consider everything making up say SciPy, or Mathics-omnibus (an open-source Wolfram Language clone) which pulls in SciPy, Django, NLTK, NumPy and SciKit, the number of lines of Python code that is testable is easily in the 100's of thousands of lines.
+
+This second kind of decompiler &mdash; a decompiler for a high-level dynamic-language interpreter that produces a high-level intermediate results &mdash; is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
 
 In Python, or any given version of Python, there is more or less one translation from Python to bytecode. [PyPy](www.pypy.org) alters or adds a few opcodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
 
@@ -99,7 +108,7 @@ This decompiler has 3 distinct phases which roughly correspond to a traditional 
 These are described below. Each phase has subparts which we will describe in their respective sections.
 
 
-The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text. This pattern is pretty common in compilers.
+The process is kicked off by calling Code Generation which first calls the scanner, gets a token stream back from that and passes that on to the parsing, gets a parse tree back from that and then produces Python source code text.
 
 ## About Python Bytecode
 
@@ -138,7 +147,7 @@ We describe next the difference between a bytecode instruction and a token (inst
 
 In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. A similar thing happens with a variable name: the classification into a variable is sufficent, and the variable name is not needed in parsing. For punctuation though, comma, colon, and semicolon are different so those do need to be separate.
 
-So pretty universally, the tokenizer assigns a token category and a value to each token that it finds. The token class in a tokenizer for a conventional programming language might be _string_, _reserved word_, or _identifier_. For punctuation often there is no value: most punctuation comes in one form.  And from the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
+A tokenizer assigns a token category and a value to each token that it finds. The token class in a tokenizer for a conventional programming language might be _string_, _reserved word_, or _identifier_. For punctuation often there is no value: most punctuation comes in one form.  And from the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
 
 Theoretically, the categorization process isn't strictly necessary, e.g. you could add additional grammar rules for a number for all the different numbers that are possible. Clearly this isn't practical though. Judicious classification of tokens, makes the grammar smaller and easier to follow in the compilation process.
 
@@ -155,9 +164,9 @@ An example of this is the `LOAD_CONST` instruction. The operand here can refer t
 In some grammar rules, the constant has to be of a specific type. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object in the grammar, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects a `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST` in the token instruction.
 
 
-`LOAD_CONST` can also be turned into `LOAD_ARG`, `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
+`LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
 
-Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
+Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
 ## Token Names with Operand Values Folded In
 
@@ -200,7 +209,7 @@ Since the parser was under my control, I had the idea of doing additional checks
 Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions.
 The call back function is registered based on the non-terminal name, but passed to the registered callback function is the exact rule that is to take place, and the callback function can decide what to do based on the specific rule. When registering the callback function, a boolean indicates whether the callback function needs to inspect the tree fragment that would get created.
 
-Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In current exprimental versions, extended basic block and control flow information are available from the extended instructions; `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
+Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. THe `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
 
 # Parsing
 
@@ -248,18 +257,18 @@ The semantic analysis pass generates Python source code or source code fragments
 
 ## Parse Tree or Abstract Syntax Tree?
 
-There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST? (In the code, you will sometimes find mention of `AST` or `ast`.)
+There has been some confusion over what comes out from the parse. Is it an "abstract syntax tree" or AST just like Python's AST?
 
 
-I would say that what we have is a "parse tree", not an AST. It is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
+I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
 
 However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
 
-That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example, Python's AST `FunctionDef` appears in the parse tree as `function_def`.
+That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example Pythons AST `FunctionDef` appears in the parse tree as `function_def`.
 
 ### Parse Tree Compaction
 
-Certain list-like productions are turned into a list head with its items instead of a chain of lists each with two items. For example, for
+Certain list-like projection are turned into a list head with its items instead of a chain of lists each with two items. For example, for
 
 ```
 stmts ::= stmts stmt
@@ -350,4 +359,4 @@ method to traverse the tree. It is called, somewhat erroneously, "preorder" For 
 children. If there is no method defined, the method self.default() is called instead. the node has a method called *name*_exit, that is called after all children have been called.  So in this sense this
 function is both preorder and postorder combined.
 
-For a detailed explanation of the machinations in semantic analysis see [[Operator Precedence]] and [[Table driven semantic actions]].
+For a detailed explanation of the machinations in semantic analysis see [[Table driven semantic actions]].
