@@ -124,7 +124,7 @@ In general, in the function that handles expressions, `n_expr`, a precedence val
 
 # %p and %P specifiers
 
-There are situations were operator composition appears in the tree in a more implicit way. This occurs when the template engine expands strings that have operators mentioned in a template string.
+There are situations where operator composition appears in the tree in a more implicit way. This occurs when the template engine expands strings that have operators mentioned in a template string.
 
 Going through an example will make this more clear.
 
