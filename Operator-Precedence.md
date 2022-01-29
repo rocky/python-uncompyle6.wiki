@@ -124,7 +124,7 @@ In general, in the function that handles expressions, `n_expr`, a precedence val
 
 # %p and %P specifiers
 
-There are situations were operator composition appears in the tree in a more implicit way. This occurs when the template engine expands strings that have operators mentioned in a template string.
+There are situations where operator composition appears in the tree in a more implicit way. This occurs when the template engine expands strings that have operators mentioned in a template string.
 
 Going through an example will make this more clear.
 
@@ -149,7 +149,7 @@ The output template an `if_exp_not` node of a parse tree is:
 
 The way to read this is that if the nonterminal type of the parse tree is a `if_exp_not` node, then the first child of the parse tree is an expression (or "expr") that will get expanded in between the words "not" and "else".
 
-The thing to note though is that in contrast to the Python AST for this where there is an explicit UnaryOp, that aspect has been folded into the nonterminal `if_exp_not`. But we still need a way to know whether we need parenthesis around the expression. In the example given above, `"site-packages" in file`, we don't need additional parenthesis.
+The thing to note though is that in contrast to the Python AST for this, where there is an explicit UnaryOp, that aspect has been folded into the nonterminal `if_exp_not`. But we still need a way to know whether we need parenthesis around the expression. In the example given above, `"site-packages" in file`, we don't need additional parenthesis.
 
 However if the expression is `a or b`, then, yes, do need parenthesis around this expression. Otherwise Python will interpret `not a or b` as `(not a) or b`.
 
