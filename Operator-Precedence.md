@@ -149,14 +149,14 @@ The output template an `if_exp_not` node of a parse tree is:
 
 The way to read this is that if the nonterminal type of the parse tree is a `if_exp_not` node, then the first child of the parse tree is an expression (or "expr") that will get expanded in between the words "not" and "else".
 
-The thing to note though is that in contrast to the Python AST for this, where there is an explicit UnaryOp, that aspect has been folded into the nonterminal `if_exp_not`. But we still need a way to know whether we need parenthesis around the expression. In the example given above, `"site-packages" in file`, we don't need additional parenthesis.
+The thing to note though is that in contrast to the Python AST for this, where there is an explicit UnaryOp, the UnaryOp operator has been folded into the nonterminal `if_exp_not`. But we still need a way to know whether we need parenthesis around the expression. In the example given above, `... if not "site-packages" in file else ...`, we don't need additional parenthesis.
 
-However if the expression is `a or b`, then, yes, do need parenthesis around this expression. Otherwise Python will interpret `not a or b` as `(not a) or b`.
+However if the expression is `a or b`, then, yes, do need parenthesis around this expression. Otherwise Python will interpret `... if not a or b else ...` as `... if (not a) or b else ... ` rather than `... if not (a or b) else ...`.
 
-The way indicate the correct meaning we intend is to set the precedence of the parent precedence for that particular "expr" to be the precedence of "unary_not": logically that is the surrounding context that this expression is getting used. Other "exprs" that might appear as placeholders in other parts of the template can have different precedences or no precedence.
+The way indicate the correct meaning we intend is to set the precedence of the parent precedence for that particular "expr" to be the precedence of "unary_not": logically that is the surrounding context that this expression is getting used. Other "expr"s that might appear as placeholders in other parts of the template can have different precedences or no precedence.
 
 In particular, there probably will never be a parenthesis required by the expression before "if not" or the expression after "else". So that precedence can be set to a high value.
 
-If we change first and last "%p" to "%c", the case precedence value whatever was passed down to us from above. That too is probably correct here.
+If we change first and last "%p" to "%c", the precedence value is whatever was passed down to us from above. Rather than rely on that we set that to be something equal to what matches the precedence of an `if ... else` expression.
 
 %P description to be continued...
