@@ -27,7 +27,7 @@ Upon reflection, I think the idea of treating decompilation as a traditional com
 
 The success of uncompyle6 and decompyle3 I think is due to this aspect. Using this approach it has been able to cover 30 or so separate versions of Python spanning over two decades. And it is able to produce such good results, while largely been maintained and updated by one person.
 
-But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work. I think that if it were more mainstream, the state of decompiler coverage across programming lanaguages and quality of decompilation would be improved.
+But from the standpoint of most decompilers, this approach is not mainstream and not the way most decompilers work. I think that if it were more mainstream, the state of decompiler coverage across programming languages and quality of decompilation would be improved.
 
 And from the standpoint of traditional compilers, as described in the ground-breaking dragon book, this compiler is a little bit different. And therefore a little foreign and unfamiliar. Here, one has to take a step back and understand some of the more foundational principles of compilers, look at things a little bit differently, and adapt a little bit.
 
@@ -46,18 +46,18 @@ In order to do this, the result is often in a "high-level" language of the decom
 
 An advantage of this approach is that it can result in reduced maintenance cost from the decompiler writer's point of view. One language fits all, putting the additional burden of learning this language onto the person using the decompiler.
 
-In contrast, this Python decompiler decompiles to Python, and specifically the Python language variant or version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers. In practice the drift in Python bytecode is similar to the drift in the programming language. These two are loosely coupled &mdash; a big change in the language will result in a big change in bytecode instructions and possibly how the instructions are generated. But there is no hard depedency here: either side can change without a corresponding change on the other side.
+In contrast, this Python decompiler decompiles to Python, and specifically the Python language variant or version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers. In practice the drift in Python bytecode is similar to the drift in the programming language. These two are loosely coupled &mdash; a big change in the language will result in a big change in bytecode instructions and possibly how the instructions are generated. But there is no hard dependency here: either side can change without a corresponding change on the other side.
 
-I also find interesting the parallel and symmetry in the way the compiler and this decompiler work: just as the standared compiler for CPython doesn't use one of the "common" intermediate instruction representations such as the one by LLVM, or WASM, or JVM, so this decompiler doesn't use it either. (In theory a decompiler could be written this way.) By far, Python isn't the only programming language that takes this approach of using its own custom intermediate language.
+I also find interesting the parallel and symmetry in the way the compiler and this decompiler work: just as the standard compiler for CPython doesn't use one of the "common" intermediate instruction representations such as the one by LLVM, or WASM, or JVM, so this decompiler doesn't use it either. (In theory a decompiler could be written this way.) By far, Python isn't the only programming language that takes this approach of using its own custom intermediate language.
 
 There are a number of advantages to the approach that this decompiler uses: the most obvious one is that a person using a decompiler does not need to learn another programming language, i.e. the one that was invented by the decompiler writer. But related to this are a number of other benefits. The decompiled program, if it is correct, can then be fed right back into the compiler/interpreter. This has obvious benefits for someone using the decompiler.
 
 
-Additionally, this gives a means for checking accuracy of the decompiler. First, there shouldn't be any syntatic errors in the result produced. That should be true in the general case as well, but an individual might be hard pressed to determine if this were true, since typically decompilers do not come with a language checker let alone an interpreter for the language they've invented.
+Additionally, this gives a means for checking accuracy of the decompiler. First, there shouldn't be any syntactic errors in the result produced. That should be true in the general case as well, but an individual might be hard pressed to determine if this were true, since typically decompilers do not come with a language checker let alone an interpreter for the language they've invented.
 
-More significantly, if we were to decompile an entire Python module or Python package and run it, it should be have exactly as it did before decompilation. And this makes any of the tens of thousand Python packages out there the come with tests, potential tests of the decompilation system. Typically Python packages come with rigorous tests to ensure their integrity. And there are some pretty large Python packages out there that depend on other huge Python packages. When you consider everything making up say SciPy, or Mathics-omnibus (an open-source Wolfram Language clone) which pulls in SciPy, Django, NLTK, NumPy and SciKit, the number of lines of Python code that is testable is easily in the 100's of thousands of lines.
+More significantly, if we were to decompile an entire Python module or Python package and run it, it should behave exactly as it did before decompilation. And this makes any of the tens of thousand Python packages out there the come with tests, potential tests of the decompilation system. Typically Python packages come with rigorous tests to ensure their integrity. And there are some pretty large Python packages out there that depend on other huge Python packages. When you consider everything making up say SciPy, or Mathics-omnibus (an open-source Wolfram Language clone) which pulls in SciPy, Django, NLTK, NumPy and SciKit, the number of lines of Python code that is testable is easily in the 100's of thousands of lines.
 
-This second kind of decompiler &mdash; a decompiler for a high-level dynamic-language interpreter that produces a high-level intermediate results &mdash; is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. Possibly some versions of Java and Javascript too. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+This second kind of decompiler &mdash; a decompiler for a high-level dynamic-language interpreter that produces a high-level intermediate results &mdash; is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. Possibly some versions of Java and JavaScript too. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
 
 In Python, or any given version of Python, there is more or less one translation from Python to bytecode. [PyPy](www.pypy.org) alters or adds a few opcodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
 
@@ -147,7 +147,7 @@ We describe next the difference between a bytecode instruction and a token (inst
 
 ## Tokens and Token Names
 
-In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. A similar thing happens with a variable name: the classification into a variable is sufficent, and the variable name is not needed in parsing. For punctuation though, comma, colon, and semicolon are different so those do need to be separate.
+In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. A similar thing happens with a variable name: the classification into a variable is sufficient, and the variable name is not needed in parsing. For punctuation though, comma, colon, and semicolon are different so those do need to be separate.
 
 A tokenizer assigns a token category and a value to each token that it finds. The token class in a tokenizer for a conventional programming language might be _string_, _reserved word_, or _identifier_. For punctuation often there is no value: most punctuation comes in one form.  And from the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
 
@@ -161,20 +161,20 @@ In this decompiler, the token name is often the instruction's opcode name as fou
 
 Some bytecode opcode names are more general than the decompiler's needs; there is benefit by classifying such opcode names further.
 
-An example of this is the `LOAD_CONST` instruction. The operand here can refer to a number, a string, a dictionary, a code object, an assertion, or other things.
+An example of this is Python's [`LOAD_CONST`](https://docs.python.org/3/library/dis.html#opcode-LOAD_CONST) instruction. The operand here can refer to a number, a string, a dictionary, a code object, an assertion, or other things.
 
 In some grammar rules, the constant has to be of a specific type. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object in the grammar, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects a `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST` in the token instruction.
 
 
 `LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
 
-Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_BACK`, or `BREAK` as appropriate. Currently in Python, `JUMP_BACK` always indicates a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
+Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, Jump intructions to an offset lower than offset the instruction is positioned at, currently is an indicator of a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
 ## Token Names with Operand Values Folded In
 
 To speed parsing up greatly, and to disambiguate unnecessary parsing ambiguity, the decompiler creates custom grammar rules per code object (function, lambda, generator, or comprehension). These custom rules are triggered when the scanner finds specific instructions in the instruction stream. Some of the terminal symbols in these custom rules often contain a token name that is fabricated from the opcode plus information that is only available in the operand.
 
-An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items off of the evaluation stack and the list will contain those two values), then the decompiler scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction.
+An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items off of the evaluation stack and the list will contain those two values), then the decompiler scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction. Below when we talk about `MAKE_FUNCTION` we'll see there is a special grammar rule included for this.
 
 
 ## Control Flow and Pseudo Instruction
@@ -209,9 +209,9 @@ Currently control flow was then handled by adding pseudo token instructions call
 Since the parser was under my control, I had the idea of doing additional checks before a rule is reduced. This works well, but to my knowledge something that is generally done in traditional parsers.
 
 Just before a parser reduces a sequence of symbols, the parser can be instructed to call code to check the validity of the rule. This check has access to the token stream including these pseudo instructions.
-The call back function is registered based on the non-terminal name, but passed to the registered callback function is the exact rule that is to take place, and the callback function can decide what to do based on the specific rule. When registering the callback function, a boolean indicates whether the callback function needs to inspect the tree fragment that would get created.
+The call back function is registered based on the non-terminal name, but passed to the registered callback function is the exact rule that is to take place, and the callback function can decide what to do based on the specific rule. When registering the callback function, a Boolean indicates whether the callback function needs to inspect the tree fragment that would get created.
 
-Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. THe `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
+Without first analyzing the code for control-flow information, the coding of the rules can be slow and cumbersome to write. In the future, extended basic block and control flow information will be available from the extended instructions. The `COME_FROM` pseudo-instructions will be replaced by basic-block and control-flow dominator begin and end information.
 
 # Parsing
 
@@ -264,7 +264,7 @@ There has been some confusion over what comes out from the parse. Is it an "abst
 
 I would say that what we have is a "parse tree", not an AST. it is true that in the process of building the tree, there is some of compaction going on which we describe later. But these changes are just to make the tree more readable, compact, and thus easier to work with.
 
-However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In convential languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
+However the essential difference in my mind is that an AST removes some of the tokens that were originally found in the token stream. In conventional languages these would be punctuation symbols like colon, comma, or semicolon. In our case, _every instruction that appears in the input appears in the parse tree_. And this is useful in fragment decompilation when we want to know where in the source code when a certain instruction is being processed.
 
 That said, the parser tree at the upper levels does resemble Python's AST. We try to keep the names the same. But to emphasize that these are different we change the Python's AST CamelCase to snake_case. For example Pythons AST `FunctionDef` appears in the parse tree as `function_def`.
 
@@ -309,7 +309,7 @@ An example of this
    suite_stmts ::= _stmts
 ```
 
-In the tree going from `suite_stmts` to `ifelsestmt` is simpler and clerer. The variable `singleton` in the same place that `nt_list` is defined is what controls this.
+In the tree going from `suite_stmts` to `ifelsestmt` is simpler and clearer. The variable `singleton` in the same place that `nt_list` is defined is what controls this.
 
 
 ## Higher-level Tree Transformations
