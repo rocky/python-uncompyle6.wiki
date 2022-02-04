@@ -95,7 +95,64 @@ if a:
     y = 1
 ```
 
-And both of these are equally valid. Writing a decompilation grammar is hard enough without the burden of trying to make it unambiguous, if that can be done at all.
+And both of these are equally valid.
+
+Even more extreme, it can be _impossible_ to disambiguate which souce code was used. The bytecode for:
+
+```python
+[x for x in 'mother' if x != 'e'  if x != 'r']
+[x for x in 'mother' if x != 'e' and x != 'r']
+```
+
+is exactly the same for the two list comprehensions. This is despite the fact that the source code is distinct even up to Python's AST which tends to smooth out and canonicalize insignificant differences.
+
+Writing a decompilation grammar is hard enough without the burden of trying to make it unambiguous, if that can be done at all.
+
+In some situations, even though it is theoretically possible to write an unambiguous grammar for some kinds of things, using an ambigous grammar makes the grammar simpler and easier to understand.
+
+Here is an example that is usually mentioned in traditional compiler books. It has to do with expressions and precedence of operators.
+
+Consider this standard LR grammar for expressions with binary plus and times:
+
+```
+expr ::= expr + factor | factor
+factor ::= factor * term | term | (expr)
+```
+
+The way this grammar is written, This expresses the desire that binary "times "operator (`*`) binds more tightly than the binary "plus" (`+`) operator.
+
+The simpler ambiguous grammar for this is:
+
+```
+expr ::= expr + expr | expr * expr | (expr) | term
+```
+
+To see that this is ambiguous, if you parse `term + term * term`, the first two `expr`s around the addition could be grouped together in a single `expr` first, or we could group the last two `expr`s into a single `expr` first. The standard and often-used suggestion is to handle operator precedence after a tree has ben built.
+
+In this decompiler, something similar arises in the handling of control flow.
+
+For Python 3.8 have this complicated set of rules like for list comprehension with `if` expressions as part of the comprehension iteration. Furthermore, the "if" conditionsof might start off with a `not` expression or might have an `or` operator in the expression. Here is an excerpt of the grammar:
+
+```
+comp_if_not ::= expr POP_JUMP_IF_TRUE comp_iter
+comp_if     ::= expr POP_JUMP_IF_TRUE comp_iter
+comp_iter   ::= comp_if_or
+comp_if_or  ::= expr POP_JUMP_IF_FALSE_LOOP expr ... comp_iter
+comp_if_or  ::= expr POP_JUMP_IF_TRUE_LOOP expr ... comp_iter
+```
+
+The above is ambiguous because we have the same rules for `comp_if_not` and `comp_if`. And semantically, these mean opposite things.
+
+What distingishes which one is value requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the condition is false, the "or" evaluated to false, then we have a simple "if" condition, and the "comp_if" rule selected should be selected.
+
+On the other hand, if the jump to the loop is when the "or" condition is true, the `comp_if_not` rule should be selected.
+
+We could have avoided this inn the grammar by having two variants of symbols for `comp_if`, e.g. `comp_if_true_loop` and `comp_if_false_loop`, and then
+we would have to propagate that true/false behavior to `comp_iter`, replacing that rule with rules for `comp_iter_true_loop` and `comp_iter_false_loop`. And similarly we would need two variants for `comp_if_not`.
+
+All of this increases grammar complexity.
+
+Instead, with live with `comp_if` and `comp_if_not` rules that are the same, even though only one can be correct for any situation. Which rule is correct and the one to select is decided at the time of the reduction rule by looking down the into ree.
 
 # Decompilation Phases
 
