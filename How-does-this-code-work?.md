@@ -119,9 +119,9 @@ expr ::= expr + factor | factor
 factor ::= factor * term | term | (expr)
 ```
 
-The way this grammar is written, This expresses the desire that binary "times "operator (`*`) binds more tightly than the binary "plus" (`+`) operator.
+This grammar is expresses that binary "times "operator (`*`) binds more tightly than the binary "plus" (`+`) operator. The rule `expr ::= factor` is key to expressing this.
 
-The simpler ambiguous grammar for this is:
+A simpler but ambiguous grammar for this removes the nonterminal `factor`:
 
 ```
 expr ::= expr + expr | expr * expr | (expr) | term
@@ -131,7 +131,7 @@ To see that this is ambiguous, if you parse `term + term * term`, the first two 
 
 In this decompiler, something similar arises in the handling of control flow.
 
-For Python 3.8 have this complicated set of rules like for list comprehension with `if` expressions as part of the comprehension iteration. Furthermore, the "if" conditionsof might start off with a `not` expression or might have an `or` operator in the expression. Here is an excerpt of the grammar:
+For Python 3.8, we have a set of rules for list comprehension with `if` expressions as part of the comprehension iteration. Furthermore, the "if" conditionsof might start off with a `not` expression or might have an `or` operator in the expression. Here is an excerpt of the grammar:
 
 ```
 comp_if_not ::= expr POP_JUMP_IF_TRUE comp_iter
@@ -143,16 +143,16 @@ comp_if_or  ::= expr POP_JUMP_IF_TRUE_LOOP expr ... comp_iter
 
 The above is ambiguous because we have the same rules for `comp_if_not` and `comp_if`. And semantically, these mean opposite things.
 
-What distingishes which one is value requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the condition is false, the "or" evaluated to false, then we have a simple "if" condition, and the "comp_if" rule selected should be selected.
+What distingishes which one is value requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the "or" condition is false, then we have a simple "if" condition, and the "comp_if" rule selected should be selected.
 
 On the other hand, if the jump to the loop is when the "or" condition is true, the `comp_if_not` rule should be selected.
 
-We could have avoided this inn the grammar by having two variants of symbols for `comp_if`, e.g. `comp_if_true_loop` and `comp_if_false_loop`, and then
+We could have avoided this in the grammar by having two variants of nonterminals for `comp_if`, e.g. `comp_if_true_loop` and `comp_if_false_loop`, and then
 we would have to propagate that true/false behavior to `comp_iter`, replacing that rule with rules for `comp_iter_true_loop` and `comp_iter_false_loop`. And similarly we would need two variants for `comp_if_not`.
 
 All of this increases grammar complexity.
 
-Instead, with live with `comp_if` and `comp_if_not` rules that are the same, even though only one can be correct for any situation. Which rule is correct and the one to select is decided at the time of the reduction rule by looking down the into ree.
+Instead, with live with `comp_if` and `comp_if_not` rules that are the same, even though only one can be correct for any situation. Which rule is the correct one is decided at the time of the reduction rule by looking down the into parse tree.
 
 # Decompilation Phases
 
@@ -311,7 +311,7 @@ only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires
 
 # Semantic Analysis
 
-The semantic analysis pass generates Python source code or source code fragments from the parse tree produced by the parser. You can see the tree build using the `--tree` (short: `-t`) or `--tree++ (short: `-T`) option.
+The semantic analysis pass generates Python source code or source code fragments from the parse tree produced by the parser. You can see the tree build using the `--tree` (short: `-t`) or `--tree++` (short: `-T`) option.
 
 
 ## Parse Tree or Abstract Syntax Tree?
