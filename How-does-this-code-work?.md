@@ -76,9 +76,12 @@ There are a number of factors that make this possible and "easy" to do:
 
 Although we use a grammar, _it is an ambiguous grammar_. I repeat: the grammar is not LALR(1), LR, SLR, LL(1), etc. It is not something you can use in Yacc or Bison.
 
-For the most part, the grammar is an LR grammar, because the particular Earley algorithm parser used is pretty efficient at handling that. See again [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf) for more details on this kind of parser and potential problems with it.
+For the most part however, the grammar is an LR grammar. The particular Earley algorithm parser used is pretty efficient at handling LR-like grammars. We have though a few non-LR, right-recursive rules instead of LR-favored left-recursive rules.
+
+See again [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf) for more details on this kind of parser and potential problems with it.
 
 The use of an ambiguous grammar is frowned on in designing a programming language.
+
 In writing code in a programming language there shouldn't be ambiguity in what is intended. However when you decompile bytecode or machine language there _can_ be several valid representations of that bytecode in Python. Something might decompile to:
 
 ```python
@@ -119,7 +122,7 @@ expr ::= expr + factor | factor
 factor ::= factor * term | term | (expr)
 ```
 
-This grammar is expresses that binary "times "operator (`*`) binds more tightly than the binary "plus" (`+`) operator. The rule `expr ::= factor` is key to expressing this.
+This grammar is expresses that binary "times" operator (`*`) binds more tightly than the binary "plus" operator (`+`). The rule `expr ::= factor` is key to expressing this.
 
 A simpler but ambiguous grammar for this removes the nonterminal `factor`:
 
@@ -131,7 +134,7 @@ To see that this is ambiguous, if you parse `term + term * term`, the first two 
 
 In this decompiler, something similar arises in the handling of control flow.
 
-For Python 3.8, we have a set of rules for list comprehension with `if` expressions as part of the comprehension iteration. Furthermore, the "if" conditionsof might start off with a `not` expression or might have an `or` operator in the expression. Here is an excerpt of the grammar:
+For Python 3.8, we have a set of rules for list comprehension with `if` expressions as part of the comprehension iteration. Furthermore, the "if" conditionals might start off with a `not` expression or might have an `or` operator in the expression. Here is an excerpt of the grammar:
 
 ```
 comp_if_not ::= expr POP_JUMP_IF_TRUE comp_iter
@@ -143,16 +146,16 @@ comp_if_or  ::= expr POP_JUMP_IF_TRUE_LOOP expr ... comp_iter
 
 The above is ambiguous because we have the same rules for `comp_if_not` and `comp_if`. And semantically, these mean opposite things.
 
-What distingishes which one is value requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the "or" condition is false, then we have a simple "if" condition, and the "comp_if" rule selected should be selected.
+What distingishes which one is valid requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the "or" condition is false, then we have a simple "if" condition, and a `comp_if` rule selected should be selected.
 
 On the other hand, if the jump to the loop is when the "or" condition is true, the `comp_if_not` rule should be selected.
 
 We could have avoided this in the grammar by having two variants of nonterminals for `comp_if`, e.g. `comp_if_true_loop` and `comp_if_false_loop`, and then
-we would have to propagate that true/false behavior to `comp_iter`, replacing that rule with rules for `comp_iter_true_loop` and `comp_iter_false_loop`. And similarly we would need two variants for `comp_if_not`.
+we would have to propagate that true/false behavior to `comp_iter`, replacing that rule with rules for `comp_iter_true_loop` and `comp_iter_false_loop`.
 
 All of this increases grammar complexity.
 
-Instead, with live with `comp_if` and `comp_if_not` rules that are the same, even though only one can be correct for any situation. Which rule is the correct one is decided at the time of the reduction rule by looking down the into parse tree.
+Instead, with live with `comp_if` and `comp_if_not` rules that are the same, even though only one can be correct for any situation. Which rule is the correct one is decided at the time of the reduction rule by looking down the into the parse tree fragment associated with that reduction.
 
 # Decompilation Phases
 
@@ -175,7 +178,7 @@ Before we get to scanning, a little bit about Python bytecode which is a big par
 
 [Python bytecode](https://docs.python.org/3/glossary.html#term-bytecode) in is just an array of bytes. It is the`co_code` field of a Python [code object](https://docs.python.org/3/reference/datamodel.html).
 
-Instructions are formed by carving out consecutive sequences of bytes. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand value needs to be outside what can be encoded in one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand of the instruction.
+Instructions are formed by carving out consecutive sequences of bytes of the bytearray block. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand value needs to be outside what can be encoded in one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand of the instruction.
 
 
 # Scanning
@@ -204,7 +207,7 @@ We describe next the difference between a bytecode instruction and a token (inst
 
 ## Tokens and Token Names
 
-In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which is a classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. A similar thing happens with a variable name: the classification into a variable is sufficient, and the variable name is not needed in parsing. For punctuation though, comma, colon, and semicolon are different so those do need to be separate.
+In a traditional compiler, the end result of scanning ASCII or Unicode characters is a sequence of _tokens_ which classifies each of the string fragments seen in the source code while also retaining other information. The idea here is that at the next level, parsing, you don't care about whether the string segment was the string "3" or "5", but rather that both of these are of the same category, here, a _number_. A similar thing happens with a variable name: the classification into a variable is sufficient, and the variable name is not needed in parsing. For punctuation though, comma, colon, and semicolon are different so those do need to be separate.
 
 A tokenizer assigns a token category and a value to each token that it finds. The token class in a tokenizer for a conventional programming language might be _string_, _reserved word_, or _identifier_. For punctuation often there is no value: most punctuation comes in one form.  And from the parser's standpoint, matching is done on the token category, called the token's _name_, not its specific value, e.g. "3" or "5". Actually, the value here for a number would be the number representation not its string representation.
 
@@ -238,7 +241,7 @@ An example of this is found in bytecode to build a list. The opcode name used in
 
 In massaging the bytecode instruction stream into a token stream, a common theme we see is that information from somewhere is made explicit in the token name. Above, this information has been derived from the operand value of an instruction.
 
-There is one broad area, especially in newer versions of Python, where the additional information that needs to be made explicit in the token stream is control flow information. And this can't be obtained simply by looking at operand information in isolation.
+There is one broad area, especially in newer versions of Python, where it is very helpful to have additional information made explicit in the token stream. This broad area is in expressing control flow information. And this can't be obtained simply by looking at operand information in isolation.
 
 In the early days of Python, code generation was so template driven that it was easy to parse control structures. For example even though
 
