@@ -5,7 +5,6 @@
 - [Mapping Parse Tree Nodes to a Format Table](#mapping-parse-tree-nodes-to-a-format-table)
     - [`TABLE_DIRECT`](#tabledirect)
     - [`TABLE_R`](#table_r)
-    - [`TABLE_R0`](#table_r0)
 - [Format specifiers](#format-specifiers)
     - [%c](#c)
     - [%p](#p)
@@ -117,12 +116,12 @@ The three tables and now they apply to the nonterminal key in are:
 
 ```
 
-          N&K               N                  N
-         / | ... \        / | ... \          / | ... \
-        O  O      O      O  O      K         O O      O
-                                                      |
-                                                      K
-      TABLE_DIRECT      TABLE_R             TABLE_R0
+          N&K               N       
+         / | ... \        / | ... \ 
+        O  O      O      O  O      K
+                                    
+                                    
+      TABLE_DIRECT      TABLE_R
 
 ```
 
@@ -209,12 +208,7 @@ Something similar goes on for storing attributes as is found in the
 `x.a` of `x.a = 5`  and those are grouped under `designator`.
 
 
-The current python grammar doesn't use this very much.
-
-## `TABLE_R0`
-
-This kind of table doesn't seem to be used.
-
+The current Python grammar doesn't use this very much.
 
 # Format specifiers
 
