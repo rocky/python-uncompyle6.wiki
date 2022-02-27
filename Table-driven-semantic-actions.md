@@ -103,7 +103,7 @@ node doesn't appear.
 # Mapping Parse Tree Nodes to a Format Table
 
 When we don't have a custom method for a nonterminal, we look up the
-the action to perform on the nonterminal via one of three tables.
+the action to perform on the nonterminal via one of two tables.
 
 The format actions of the rules in each table entry is the same in
 each of the table. What is different the AST node is located with
@@ -112,7 +112,7 @@ repect to the nonterminal name we look up.
 Below, "K" is the nonterminal key name we lookup up, and "N" is the
 node where that rule should be applied to.
 
-The three tables and now they apply to the nonterminal key in are:
+The tables and how they apply to the nonterminal key in are:
 
 ```
 
