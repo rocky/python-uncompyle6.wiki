@@ -175,6 +175,11 @@ and the `TABLE_DIRECT` entry for this would look like:
 The nonterminal key appears as the last child of its siblings, while
 the node to apply the rule is in its parent.
 
+The reason this kind of thing happens and that we are interested in
+the _last_ child is that instructions are in reverse polish where we
+have operand first followed by operator. And here we are interested in
+the operator.
+
 An example of something that uses this is `del_stmt`. The AST fragment
 for `del sys.a` is:
 
