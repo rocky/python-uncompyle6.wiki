@@ -46,7 +46,11 @@ In order to do this, the result is often in a "high-level" language of the decom
 
 An advantage of this approach is that it can result in reduced maintenance cost from the decompiler writer's point of view. One language fits all, putting the additional burden of learning this language onto the person using the decompiler.
 
-In contrast, this Python decompiler decompiles to Python, and specifically the Python language variant or version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers. In practice the drift in Python bytecode is similar to the drift in the programming language. These two are loosely coupled &mdash; a big change in the language will result in a big change in bytecode instructions and possibly how the instructions are generated. But there is no hard dependency here: either side can change without a corresponding change on the other side.
+In contrast, this Python decompiler decompiles to Python, and specifically the Python language variant or version that the bytecode says it was compiled from. Although there is a common instruction format, there is no single intermediate representation language or IR. Each Python version is free to define whatever instructions it prefers.[^1]
+
+[^1]: Lee Benfield reports that the Java Decompiler [Cfr](https://www.benf.org/other/cfr/) works this way too. See his article Anatomy of a [Java Decompiler](https://members.accu.org/index.php/articles/1850).
+
+In practice the drift in Python bytecode is similar to the drift in the programming language. These two are loosely coupled &mdash; a big change in the language will result in a big change in bytecode instructions and possibly how the instructions are generated. But there is no hard dependency here: either side can change without a corresponding change on the other side.
 
 I also find interesting the parallel and symmetry in the way the compiler and this decompiler work: just as the standard compiler for CPython doesn't use one of the "common" intermediate instruction representations such as the one by LLVM, or WASM, or JVM, so this decompiler doesn't use it either. (In theory a decompiler could be written this way.) By far, Python isn't the only programming language that takes this approach of using its own custom intermediate language.
 
