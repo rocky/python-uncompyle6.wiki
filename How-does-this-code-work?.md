@@ -10,7 +10,7 @@
     - [Tokens and Token Names](#tokens-and-token-names)
     - [Token Name Specialization](#token-name-specialization)
     - [Token Names with Operand Values Folded In](#token-names-with-operand-values-folded-in)
-    - [Control Flow and Pseudo Instruction](#control-flow-and-pseudo-instruction)
+    - [Control Flow and Pseudo Instructions](#control-flow-and-pseudo-instructions)
 - [Parsing](#parsing)
 - [Semantic Analysis](#semantic-analysis)
     - [Parser Tree or Abstract Syntax Tree?](#parser-tree-or-abstract-syntax-tree)
@@ -241,7 +241,7 @@ To speed parsing up greatly, and to disambiguate unnecessary parsing ambiguity, 
 An example of this is found in bytecode to build a list. The opcode name used in the bytecode here is `BUILD_LIST`. If a particular build-list instruction has an operand value of 2 (this pops two items off of the evaluation stack and the list will contain those two values), then the decompiler scanner will emit a token instruction whose token name is the opcode and the operand value folded into the the resulting token name. Here, the token name would be `BUILD_LIST_2` which effectively replaces the `BUILD_LIST` instruction. Below when we talk about `MAKE_FUNCTION` we'll see there is a special grammar rule included for this.
 
 
-## Control Flow and Pseudo Instruction
+## Control Flow and Pseudo Instructions
 
 In massaging the bytecode instruction stream into a token stream, a common theme we see is that information from somewhere is made explicit in the token name. Above, this information has been derived from the operand value of an instruction.
 
