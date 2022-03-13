@@ -104,7 +104,7 @@ if a:
 
 And both of these are equally valid.
 
-Even more extreme, it can be _impossible_ to disambiguate which souce code was used. The bytecode for:
+Even more extreme, it can be _impossible_ to disambiguate which souce code was used. The Python 3.8 bytecode for:
 
 ```python
 [x for x in 'mother' if x != 'e'  if x != 'r']
@@ -134,7 +134,7 @@ A simpler but ambiguous grammar for this removes the nonterminal `factor`:
 expr ::= expr + expr | expr * expr | (expr) | term
 ```
 
-To see that this is ambiguous, if you parse `term + term * term`, the first two `expr`s around the addition could be grouped together in a single `expr` first, or we could group the last two `expr`s into a single `expr` first. The standard and often-used suggestion is to handle operator precedence after a tree has ben built.
+To see that this is ambiguous, if you parse `term + term * term`, the first two `expr`s around the addition could be grouped together in a single `expr` first, or we could group the last two `expr`s into a single `expr` first. The standard and often-used suggestion is to handle operator precedence after a tree has been built.
 
 In this decompiler, something similar arises in the handling of control flow.
 
