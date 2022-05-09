@@ -104,7 +104,7 @@ if a:
 
 And both of these are equally valid.
 
-Even more extreme, it can be _impossible_ to disambiguate which souce code was used. The Python 3.8 bytecode for:
+Even more extreme, it can be _impossible_ to disambiguate which source code was used. The Python 3.8 bytecode for:
 
 ```python
 [x for x in 'mother' if x != 'e'  if x != 'r']
