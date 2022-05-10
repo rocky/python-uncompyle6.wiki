@@ -115,7 +115,7 @@ is exactly the same for the two list comprehensions. This is despite the fact th
 
 Writing a decompilation grammar is hard enough without the burden of trying to make it unambiguous, if that can be done at all.
 
-In some situations, even though it is theoretically possible to write an unambiguous grammar for some kinds of things, using an ambigous grammar makes the grammar simpler and easier to understand.
+In some situations, even though it is theoretically possible to write an unambiguous grammar for some kinds of things, using an ambiguous grammar makes the grammar simpler and easier to understand.
 
 Here is an example that is usually mentioned in traditional compiler books. It has to do with expressions and precedence of operators.
 
@@ -150,7 +150,7 @@ comp_if_or  ::= expr POP_JUMP_IF_TRUE_LOOP expr ... comp_iter
 
 The above is ambiguous because we have the same rules for `comp_if_not` and `comp_if`. And semantically, these mean opposite things.
 
-What distingishes which one is valid requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the "or" condition is false, then we have a simple "if" condition, and a `comp_if` rule selected should be selected.
+What distinguishes which one is valid requires looking at at further derivations via `comp_if_or`: if the jump to the iteration loop is when the "or" condition is false, then we have a simple "if" condition, and a `comp_if` rule selected should be selected.
 
 On the other hand, if the jump to the loop is when the "or" condition is true, the `comp_if_not` rule should be selected.
 
@@ -232,7 +232,7 @@ In some grammar rules, the constant has to be of a specific type. For example, t
 
 `LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
 
-Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, Jump intructions to an offset lower than offset the instruction is positioned at, currently is an indicator of a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
+Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, Jump instructions to an offset lower than offset the instruction is positioned at, currently is an indicator of a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
 ## Token Names with Operand Values Folded In
 
