@@ -379,7 +379,16 @@ We don't do this for small lists of size three, but for a list of size 5 this be
    18 BUILD_CONST_LIST     5
 ```
 
-Adding that `COLLECTION_START` make parsing efficient. And by chaning `LOAD_CONST` to a unique token like `ADD_VALUE` to we further reduce the possibility of interaction with other rules.
+Adding that `COLLECTION_START` make parsing efficient; the grammar rules become:
+
+```
+add_consts ::= ADD_VALUE*
+const_list ::= COLLECTION_START add_consts BUILD_CONST_LIST
+```
+
+Now there can be no ambiguity in where in the collection we are when we see anther entry to the list, and so parsing state that needs to be maintained is reduced.
+
+By changing `LOAD_CONST` to a unique token like `ADD_VALUE`, we further reduce the possibility of interaction with other rules.
 
 
 # Semantic Analysis
