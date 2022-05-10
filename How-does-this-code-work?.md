@@ -12,10 +12,14 @@
     - [Token Names with Operand Values Folded In](#token-names-with-operand-values-folded-in)
     - [Control Flow and Pseudo Instructions](#control-flow-and-pseudo-instructions)
 - [Parsing](#parsing)
+    - [Opcodes using a fixed number of evaluation stack entries](#opcodes-using-a-fixed-number-of-evaluation-stack-entries)
+    - [Opcodes using a variable number of evaluation stack entries](#opcodes-using-a-variable-number-of-evaluation-stack-entries)
+    - [Bounding instructions with a variable number of stack entries.](#bounding-instructions-with-a-variable-number-of-stack-entries)
 - [Semantic Analysis](#semantic-analysis)
-    - [Parser Tree or Abstract Syntax Tree?](#parser-tree-or-abstract-syntax-tree)
+    - [Parse Tree or Abstract Syntax Tree?](#parse-tree-or-abstract-syntax-tree)
         - [Parse Tree Compaction](#parse-tree-compaction)
     - [Higher-level Tree Transformations](#higher-level-tree-transformations)
+- [Footnotes](#footnotes)
 
 <!-- markdown-toc end -->
 
@@ -195,7 +199,7 @@ In Python, the modules _load_ and _unmarshal_ from the [_marshal_](https://docs.
 
 However these modules assume that the bytecode you want to disassemble is the same bytecode as the _running Python interpreter_. When this is not the case, we cannot use these modules. Furthermore, earlier versions of the _dis_ module do not provide the convenient _instruction_ abstraction. And when using a Python interpreter that is running bytecode different from the bytecode that is to be decompiled, we need to deal with the fact that Python the "code" object can vary.  We handle all of these problems using a cross-version disassembly library called [_xdis_](https://github.com/rocky/xdis).
 
-As the term "disassembly" (in contrast to "scanning") implies and can be gathered from the above description, there is more to this than what could easily be done reading a file and running regular-expression on that alone. For one thing, regular-expression matching can be done in a single pass over the input. Routines in the _xdis_ module make more than a single pass over the extracted bytecode. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
+As the term "disassembly" (in contrast to the compiler-centric word "scanning") implies, and as can be gathered from the above description, there is more to this than what could easily be done reading a file and running regular-expression on that alone. For one thing, regular-expression matching can be done in a single pass over the input. Routines in the _xdis_ module make more than a single pass over the extracted bytecode. In particular, a pass is made over the instruction sequence to find the targets of jump instructions.
 
 Newer versions of the decompiler, like [_decompyle3_](https://pypi.org/project/decompyle3/) in particular, use the richer instruction format that _xdis_ provides. However in _uncompyle6_ there are still remnants of the Python bytecode format in various scanners for the older Python versions. Until someone rewrites this code, this tends to make the older code a little more awkward to work with. This is also true if you look at the scanner code in alternate but similar decompilers like [_uncompyle2_](https://github.com/wibiti/uncompyle2).
 
@@ -281,6 +285,8 @@ Without first analyzing the code for control-flow information, the coding of the
 
 As just described, "scanning" or ingesting has already done a fair bit of set up to the tokens that get fed into the parser. Even with all of this, the code allows for even more parser setup before the parsing occurs. These are called "custom parse rules".
 
+## Opcodes using a fixed number of evaluation stack entries
+
 CPython bytecode is stack based: instructions push and pop values from an evaluation stack. For example CPython bytecode for `a + b` is
 
 ```
@@ -292,10 +298,18 @@ CPython bytecode is stack based: instructions push and pop values from an evalua
 and the grammar rule that covers this is:
 
 ```
-    binary_expr ::= expr expr binary_op
+    bin_op ::= expr expr binary_op
 ```
 
-Some instructions like `MAKE_FUNCTION` take an arbitrary number arguments. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `MAKE_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
+Where `bin_op` roughly corresponds the the AST node `BinOp`.
+
+## Opcodes using a variable number of evaluation stack entries
+
+Above, `bin_op` uses two stack agruments. That makes sense since we think of the binary "+" as having two operands or expressions. Some expressions though like a call instruction or the funtion definition can have an arbitrary number of operands or parameters.
+
+This translates in bytecode to some opcodes accepting an arbitrary number of stack entries.
+
+The semantics for the opcode `MAKE_FUNCTION` is such an instruction that operates on an arbitrary number stacked entires. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `MAKE_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
 
 But what grammar rule would you write for an instruction with an arbitrary number of arguments like `MAKE_FUNCTION`?
 
@@ -308,13 +322,65 @@ We don't want to handle these with  grammar rules like this:
     ...
 ```
 
-which would slow down parsing immensely. And we'd also have to put a limit on the number of positional arguments allowed.  So instead we add the grammar rules that are specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
+which would slow down parsing immensely. More of that is described in the next section. And we'd also have to put a limit on the number of rules with `MAKE_FUNCTION_x`.  So instead we add the grammar rules that are specific to those kinds of calls that will be encountered in the instruction sequence to be parsed. That is, we will add:
 
 ```
     mkfunc ::= expr LOAD_CODE MAKE_FUNCTION_1
 ```
 
 only if we encounter a `MAKE_FUNCTION` in the instruction sequence that requires exactly one positional argument. And we add that grammar rule only once, no matter how many single parameter functional calls there are.
+
+## Bounding instructions with a variable number of stack entries.
+
+Interpreters prefer the reverse Polish way of doing things: operand data is pushed on an evaluation stack before an operation opcode , like `BINARY_ADD`, for those operands is encountered. In Polish Prefix or Infix order,  an interpreter needs to do bookkeeping for separate boundaries of operands.
+
+However for context free parsers this approach is slow when the number of operands is large. Consider this sequence for building a list:
+
+```
+        8  LOAD_CONST           1
+       10  LOAD_CONST           2
+       12  LOAD_CONST           3
+       14  BUILD_LIST_3         3
+```
+
+We have a custom rule like `list ::= expr expr expr BUILD_LIST_3`. However the poor parser on seeing the 3rd `LOAD_CONST`, and just before seeing `BUILD_LIST_3` needs to consider the possiblity we might have any of the following situations involving `expr expr expr`
+
+It can be part of:
+```
+<expr expr expr BUILD_LIST_3>
+```
+or instead:
+```
+expr <expr expr expr BUILD_LIST_3>
+```
+or instead:
+```
+expr expr <expr expr expr BUILD_LIST_3>
+```
+or instead:
+```
+expr expr expr <expr expr expr BUILD_LIST_3>
+```
+
+The longer the list, the worse this problem of keeping track of possibilities becomes. And the more kinds of different-length lists, the number of possibilities also grows.
+
+In this particular kind of case where we list items are always a fixed length (here length one), we can handle this in the scanning phase by looking back when hitting an opcode like `BUILD_LIST`.
+If all the entires are "LOAD_CONST" we can then add pseudo-instruction to mark the _beginning_ of the list.
+
+We don't do this for small lists of size three, but for a list of size 5 this becomes:
+
+```
+  8_0 COLLECTION_START     0  'CONST_LIST'
+    8 ADD_VALUE            1  1
+   10 ADD_VALUE            2  2
+   12 ADD_VALUE            3  3
+   14 ADD_VALUE            4  4
+   16 ADD_VALUE            5  5
+   18 BUILD_CONST_LIST     5
+```
+
+Adding that `COLLECTION_START` make parsing efficient. And by chaning `LOAD_CONST` to a unique token like `ADD_VALUE` to we further reduce the possibility of interaction with other rules.
+
 
 # Semantic Analysis
 
