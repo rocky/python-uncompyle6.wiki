@@ -58,14 +58,15 @@ In practice the drift in Python bytecode is similar to the drift in the programm
 
 I also find interesting the parallel and symmetry in the way the compiler and this decompiler work: just as the standard compiler for CPython doesn't use one of the "common" intermediate instruction representations such as the one by LLVM, or WASM, or JVM, so this decompiler doesn't use it either. (In theory a decompiler could be written this way.) By far, Python isn't the only programming language that takes this approach of using its own custom intermediate language.
 
-There are a number of advantages to the approach that this decompiler uses: the most obvious one is that a person using a decompiler does not need to learn another programming language, i.e. the one that was invented by the decompiler writer. But related to this are a number of other benefits. The decompiled program, if it is correct, can then be fed right back into the compiler/interpreter. This has obvious benefits for someone using the decompiler.
+To summarize, there are decompilers that use a common intermediate language produce results to common end-target language which is different from the source-code language. But this decompiler while it does not enforce a common intermediate language, it does require that the end target language is the same as the source language. If this decompiler produces something syntactically invalid in for the version of Python specified in the Python bytecde, that is a bug.
 
+There are a number of advantages to an approach where the decompiler end result in the same language as the source code that produced the bytecode: the most obvious one is that a person using a decompiler does not need to learn another programming language, i.e. the one that was invented by the decompiler writer. But related to this are a number of other benefits. The decompiled program, if it is correct, can then be fed right back into the compiler/interpreter. This too has obvious benefits for someone using the decompiler.
 
-Additionally, this gives a means for checking accuracy of the decompiler. First, there shouldn't be any syntactic errors in the result produced. That should be true in the general case as well, but an individual might be hard pressed to determine if this were true, since typically decompilers do not come with a language checker let alone an interpreter for the language they've invented.
+Additionally, this gives a means for checking accuracy of the decompiler. For example, there shouldn't be any syntactic errors in the result produced. That should be true in the general case as well, but an individual might be hard pressed to determine if this were true, since typically decompilers do not come with a language checker let alone an interpreter for the language they've invented.
 
 More significantly, if we were to decompile an entire Python module or Python package and run it, it should behave exactly as it did before decompilation. And this makes any of the tens of thousand Python packages out there that come with tests (which is just about all of them), potential tests of the decompilation system. Typically Python packages come with rigorous tests to ensure their integrity. And there are some pretty large Python packages out there that depend on other huge Python packages. When you consider everything making up say SciPy, or Mathics-omnibus (an open-source Wolfram Language clone) which pulls in SciPy, Django, NLTK, NumPy and SciKit, the number of lines of Python code that is testable is easily in the 100's of thousands of lines.
 
-This second kind of decompiler &mdash; a decompiler for a high-level dynamic-language interpreter that produces a high-level intermediate results &mdash; is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Ruby and Emacs Lisp are also in this category. Possibly some versions of Java and JavaScript too. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
+This second kind of decompiler &mdash; a decompiler for a high-level dynamic-language interpreter that produces a high-level intermediate results &mdash; is in a class that is not yet described or circumcised in the Wikipedia article of 2022. I think of it as in the class of bytecode for high-level dynamic languages. Lua, Ruby and Emacs Lisp are also in this category. Possibly some versions of Java and JavaScript, e.g. V8, have aspects that are like this too. I write about this a little in [Decompilation at Runtime and the Design of a Decompiler for Dynamic Interpreted Languages](http://rocky.github.io/Deparsing-Paper.pdf).
 
 In Python, or any given version of Python, there is more or less one translation from Python to bytecode. [PyPy](www.pypy.org) alters or adds a few opcodes, but for the most part, its translation to bytecode is exactly the same as CPython's. Graal and Jython are different and compile to JVM. This decompiler doesn't make an attempt to deparse JVM back to Python.
 
@@ -229,12 +230,12 @@ In this decompiler, the token name is often the instruction's opcode name as fou
 
 Some bytecode opcode names are more general than the decompiler's needs; there is benefit by classifying such opcode names further.
 
-An example of this is Python's [`LOAD_CONST`](https://docs.python.org/3/library/dis.html#opcode-LOAD_CONST) instruction. The operand here can refer to a number, a string, a dictionary, a code object, an assertion, or other things.
+An example of this is Python's [`LOAD_CONST`](https://docs.python.org/3/library/dis.html#opcode-LOAD_CONST) instruction. The operand here can refer to a number, a string, a dictionary, a code object, an assertion, a comprehension argument, or other things.
 
 In some grammar rules, the constant has to be of a specific type. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object in the grammar, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects a `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST` in the token instruction.
 
 
-`LOAD_CONST` can also be turned into `LOAD_ASSERT`, `LOAD_LAMBDA`, `LOAD_GENEXPR`, `LOAD_SETCOMP`, or `LOAD_LISTCOMP` as appropriate.
+`LOAD_CONST` can also be turned into `LOAD_ARG`, `LOAD_ASSERT`, `LOAD_GENEXPR`, `LOAD_LAMBDA`, `LOAD_LISTCOMP`, `LOAD_SETCOMP`, or `LOAD_STR` as appropriate.
 
 Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, Jump instructions to an offset lower than offset the instruction is positioned at, currently is an indicator of a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
@@ -251,14 +252,14 @@ In massaging the bytecode instruction stream into a token stream, a common theme
 
 There is one broad area, especially in newer versions of Python, where it is very helpful to have additional information made explicit in the token stream. This broad area is in expressing control flow information. And this can't be obtained simply by looking at operand information in isolation.
 
-In the early days of Python, code generation was so template driven that it was easy to parse control structures. For example even though
+In the early days of Python, code generation was so template driven that it was easy to parse control structures. For example even though:
 
 ```python
 if a and b:
    y = 1
 ```
 
-and
+and:
 
 ```python
 
