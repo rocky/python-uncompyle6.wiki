@@ -197,9 +197,10 @@ In contrast to languages which compile to machine code, dynamic language interpr
 
 Therefore there are bytecode instructions that create functions, classes, methods in classes and so on.
 
-From a decompiler's standpoint then decompilation has to follow this same kind of process: the top level module or file is decompiled and in the process of doing that will be bytecode instructions for creating classes, functions, lambdas, generators, or comprehensions. In a number of cases information that is seen in the source code is split between information in the code object and information in bytecode instructions that create or "link" the code object. For example, in a list comprehension the code object it uses just knows that it has a parameter named `.0` which is the parameter of the list collection it iterates over. The actual parameter name, the list collection, is found only through the function call.
+From a decompiler's standpoint then decompilation has to follow this same kind of process: the top level module or file is decompiled and in the process of doing that will be bytecode instructions for creating classes, functions, lambdas, generators, or comprehensions. In a number of cases information that is seen in the source code is split between information in the code object and information in bytecode instructions that create or "link" the code object. For example, in a list comprehension the code object it uses just knows that it has a parameter named `.0` which is the parameter of the list collection it iterates over. The actual parameter name, the list collection, is found only through the function call. If you use the one of the options that shows details of decompilation like `--asm`,or  `--tree++` you will see the parameter name `.0` shown.
 
-The implication of this is that a decompiler has to meld information from the caller and the from the code object produce source text that hides the underlying function call. In newer code this is done in `semantics/gencomp.py`.
+
+The implication of this is that a decompiler has to meld information from the caller and the from the code object produce source text that hides the underlying function call. This is done in `semantics/gencomp.py`. In this or other decompilers, when you see `.0` as a parameter name in the code it is a sign that the decompiler has failed to meld in this information.
 
 # Scanning
 
