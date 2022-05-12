@@ -6,6 +6,7 @@
 - [Use of a Context-Free Grammar Parser](#use-of-a-context-free-grammar-parser)
 - [Decompilation Phases](#decompilation-phases)
     - [About Python Bytecode](#about-python-bytecode)
+    - [Dynamic Linking, lambda, generators, and comprehensions](#dynamic-linking-lambda-generators-and-comprehensions)
 - [Scanning](#scanning)
     - [Tokens and Token Names](#tokens-and-token-names)
     - [Token Name Specialization](#token-name-specialization)
@@ -190,6 +191,16 @@ Before we get to scanning, a little bit about Python bytecode which is a big par
 Instructions are formed by carving out consecutive sequences of bytes of the bytearray block. Before Python 3.6, these consecutive sequences of bytes were either one or three bytes long depending on the opcode which appears first in the sequence. In more recent Python, instructions are always two bytes. A bytecode instruction is an opcode and a single operand field that appears somewhere in the byte array or `co_code` field of a code object. The operand field sometimes encodes several pieces of information as flags bits of the operand or by packing into the operand several logical distinct fields. When an operand value needs to be outside what can be encoded in one byte, there is an `EXTENDED_ARG`instruction before it gets applied to the operand of the instruction.
 
 
+## Dynamic Linking, lambda, generators, and comprehensions
+
+In contrast to languages which compile to machine code, dynamic language interpreters have no "linking" or "binding" phase. Instead, everything is bound together as part of executing bytecode.
+
+Therefore there are bytecode instructions that create functions, classes, methods in classes and so on.
+
+From a decompiler's standpoint then decompilation has to follow this same kind of process: the top level module or file is decompiled and in the process of doing that will be bytecode instructions for creating classes, functions, lambdas, generators, or comprehensions. In a number of cases information that is seen in the source code is split between information in the code object and information in bytecode instructions that create or "link" the code object. For example, in a list comprehension the code object it uses just knows that it has a parameter named `.0` which is the parameter of the list collection it iterates over. The actual parameter name, the list collection, is found only through the function call.
+
+The implication of this is that a decompiler has to meld information from the caller and the from the code object produce source text that hides the underlying function call. In newer code this is done in `semantics/gencomp.py`.
+
 # Scanning
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or Unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
@@ -235,7 +246,31 @@ An example of this is Python's [`LOAD_CONST`](https://docs.python.org/3/library/
 In some grammar rules, the constant has to be of a specific type. For example, the rule for calling functions needs a code object at a particular place in the rule. While it is acceptable to use `LOAD_CONST` for that code object in the grammar, things are clearer and less ambiguous (and thus faster) if we can match only against constants that are code objects. So when the scanner detects a `LOAD_CONST` instruction with a code object operand, it will use the token name `LOAD_CODE` instead of the opcode name `LOAD_CONST` in the token instruction.
 
 
-`LOAD_CONST` can also be turned into `LOAD_ARG`, `LOAD_ASSERT`, `LOAD_GENEXPR`, `LOAD_LAMBDA`, `LOAD_LISTCOMP`, `LOAD_SETCOMP`, or `LOAD_STR` as appropriate.
+The `LOAD_CONST` opcode can also be turned into:
+
+`ADD_VALUE`
+: used in long list, dictionary or set literals
+
+`LOAD_ARG`
+: used in comprehensions and generators which have a single argument `.0`
+
+`LOAD_ASSERT`
+: used in `assert` statements; the operand is an `AssertionError` name
+
+`LOAD_GENEXPR`
+: used in generator expressions
+
+`LOAD_LAMBDA`
+: used in `lambda` expressions; the operand is a code object with method name "lambda"
+
+`LOAD_LISTCOMP`
+: used in list comprehension; the operand is a code object with method name `<listcomp>`
+
+`LOAD_SETCOMP`
+: used in set comprehension; the operand is a code object with method name `<setcomp>`
+
+`LOAD_STR`
+: used in format strings; the operand is a string
 
 Here are other opcode name specializations that can happen: `JUMP_ABSOLUTE` can turn into `CONTINUE`, `JUMP_FORWARD`, `JUMP_LOOP`, or `BREAK` as appropriate. Currently in Python, Jump instructions to an offset lower than offset the instruction is positioned at, currently is an indicator of a looping jump. `CONTINUE` and `BREAK` also have to appear in loops.
 
