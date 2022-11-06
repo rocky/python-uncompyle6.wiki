@@ -202,6 +202,62 @@ From a decompiler's standpoint then decompilation has to follow this same kind o
 
 The implication of this is that a decompiler has to meld information from the caller and the from the code object produce source text that hides the underlying function call. This is done in `semantics/gencomp.py`. In this or other decompilers, when you see `.0` as a parameter name in the code it is a sign that the decompiler has failed to meld in this information.
 
+There is another decompiler, `pycdc` which _does not_ do this, and it is instructive to use its output to given an example of what I mean here and to show how Python works for certain kinds of comprehensions.
+
+Consider bytecode for this:
+
+```python
+[c for c in __file__]
+```
+
+There an abbreveated disassembly of the 3.1 bytecode: 
+
+```
+# Method Name:       <module>
+# Names:
+#    0: __file__
+  1:           0 LOAD_CONST           (<Code3 code object <listcomp> at 0x7f74934d0910, file lc.py>, line 1)
+               3 MAKE_FUNCTION        (0 default parameters)
+               6 LOAD_NAME            (__file__)
+               9 GET_ITER
+              10 CALL_FUNCTION        (1 positional, 0 named)
+              13 POP_TOP
+              14 LOAD_CONST           (None)
+              17 RETURN_VALUE
+
+
+# Method Name:       <listcomp>
+# Varnames:
+#	.0, c
+# Positional arguments:
+#	.0
+# Local variables:
+#    1: c
+  1:           0 BUILD_LIST           0
+               3 LOAD_FAST            (.0)
+         >>    6 FOR_ITER             (to 21)
+
+  1:           9 STORE_FAST           (c)
+              12 LOAD_FAST            (c)
+              15 LIST_APPEND          2
+              18 JUMP_ABSOLUTE        (to 6)
+         >>   21 RETURN_VALUE
+```
+
+Here is how way `pycdc` decompiles this:
+
+```python
+(lambda .0: [ c for c in .0 ])(__file__)
+```
+
+The lambda function parameter `.0` isn't a valid variable name However if you were to change that parameter into something value like `x`:
+
+```python
+(lambda x [ c for c in x ])(__file__)
+```
+
+you will find that indeed you run this and it will do exactly the same thing as the original, turn the file anme into a list of characters in the name.
+
 # Scanning
 
 "Scanner" is a term used in programming-language compilers and usually refers to the token recognition from ASCII or Unicode characters. Often tokens are described by regular expressions. Typical kinds of tokens you'll find are identifiers, reserved words, strings, numbers and so on.
