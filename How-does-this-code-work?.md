@@ -210,7 +210,7 @@ Consider bytecode for this:
 [c for c in __file__]
 ```
 
-There an abbreveated disassembly of the 3.1 bytecode: 
+Here is an abbreviated disassembly of the 3.1 bytecode for this:
 
 ```
 # Method Name:       <module>
@@ -244,19 +244,19 @@ There an abbreveated disassembly of the 3.1 bytecode:
          >>   21 RETURN_VALUE
 ```
 
-Here is how way `pycdc` decompiles this:
+Here is how way `pycdc` decompiles this bytecode:
 
 ```python
 (lambda .0: [ c for c in .0 ])(__file__)
 ```
 
-The lambda function parameter `.0` isn't a valid variable name However if you were to change that parameter into something value like `x`:
+The lambda function parameter, `.0`, isn't a valid variable name However, if you were to change that parameter into something valid like `x`:
 
 ```python
 (lambda x [ c for c in x ])(__file__)
 ```
 
-you will find that indeed you run this and it will do exactly the same thing as the original, turn the file anme into a list of characters in the name.
+you will find that, indeed, this does exactly the same thing as the original: it turns the file name of the Python code into a list of characters in the name.
 
 # Scanning
 
