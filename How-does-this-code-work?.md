@@ -202,7 +202,7 @@ From a decompiler's standpoint then decompilation has to follow this same kind o
 
 The implication of this is that a decompiler has to meld information from the caller and the from the code object produce source text that hides the underlying function call. This is done in `semantics/gencomp.py`. In this or other decompilers, when you see `.0` as a parameter name in the code it is a sign that the decompiler has failed to meld in this information.
 
-There is another decompiler, `pycdc` which _does not_ do this, and it is instructive to use its output to given an example of what I mean here and to show how Python works for certain kinds of comprehensions.
+Another decompiler, `pycdc`, _does not_ do this. It is instructive to use its output to given an example of what I mean here and to show how Python works for certain kinds of comprehensions.
 
 Consider bytecode for this:
 
