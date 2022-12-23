@@ -52,7 +52,7 @@
 # Python 2.4-2.7
     $ . ./admin-tools/setup-python-2.4.sh
     $ git merge python-3.3-to-3.5
-    $ make check-full
+    $ make check
     $ . ./admin-tools/check-2.4-2.7-versions.sh 
     $ git push origin HEAD
 
