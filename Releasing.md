@@ -69,7 +69,7 @@
 # Check package on github
 
     $ pushd /tmp/gittest
-    $ pip install -e git://github.com/rocky/python-uncompyle6.git#egg=uncompyle6
+    $ pip install -e git+https://github.com/rocky/python-uncompyle6.git#egg=uncompyle6
     $ uncompyle6 --version
     $ uncompyle6 src/uncompyle6/__pycache__/__pkginfo__.cpython-38.pyc
     $ pip uninstall uncompyle6
@@ -84,7 +84,7 @@ Now check the *tagged* release. (Checking the untagged release was previously do
 Todo: turn this into a script in `admin-tools`
 
     $ pushd /tmp/gittest
-    $ pip install -e git://github.com/rocky/python-uncompyle6.git@$__version__#egg=uncompyle6
+    $ pip install -e git+https://github.com/rocky/python-uncompyle6.git@$__version__#egg=uncompyle6
     $ uncompyle6 --version
     $ uncompyle6 src/uncompyle6/__pycache__/__pkginfo__.cpython-38.pyc
     $ pip uninstall uncompyle6
