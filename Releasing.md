@@ -45,7 +45,7 @@
 
     $ . ./admin-tools/setup-python-3.3.sh
     $ git merge master
-    $ make check-full
+    $ make check
     $ ./admin-tools/check-3.3-3.5-versions.sh
     $ git push origin HEAD
     
