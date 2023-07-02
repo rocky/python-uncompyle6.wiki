@@ -398,11 +398,11 @@ Where `bin_op` roughly corresponds the the AST node `BinOp`.
 
 ## Opcodes using a variable number of evaluation stack entries
 
-Above, `bin_op` uses two stack agruments. That makes sense since we think of the binary "+" as having two operands or expressions. Some expressions though like a call instruction or the funtion definition can have an arbitrary number of operands or parameters.
+Above, `bin_op` uses two stack arguments. That makes sense since we think of the binary "+" as having two operands or expressions. Some expressions though like a call instruction or the function definition can have an arbitrary number of operands or parameters.
 
 This translates in bytecode to some opcodes accepting an arbitrary number of stack entries.
 
-The semantics for the opcode `MAKE_FUNCTION` is such an instruction that operates on an arbitrary number stacked entires. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `MAKE_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
+The semantics for the opcode `MAKE_FUNCTION` is such an instruction that operates on an arbitrary number stacked entries. As mentioned in the last section, before parsing proper, we have changed the opcode to include the number of required positional arguments, e.g. `MAKE_FUNCTION_0`. For a program to parse correctly, every instruction sequence has to be covered by a grammar rule.
 
 But what grammar rule would you write for an instruction with an arbitrary number of arguments like `MAKE_FUNCTION`?
 
