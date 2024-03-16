@@ -35,35 +35,46 @@
     $ emacs NEWS.md
     $ make check
     $ git commit --amend .
-    $ git push   # get CI testing going early
+    $ git push origin HEAD   # get CI testing going early
 
 # Make sure pyenv is running and check newer versions
 
     $ admin-tools/check-newest-versions.sh
 
-# Python 3.3-3.5
+# Python 3.3 to 3.5
 
-    $ . ./admin-tools/setup-python-3.3.sh
-    $ git merge master
+    $ ./admin-tools/merge-for-3.3.sh
+	$ git commit .
     $ make check
     $ ./admin-tools/check-3.3-3.5-versions.sh
     $ git push origin HEAD
-    
-# Python 2.4-2.7
-    $ . ./admin-tools/setup-python-2.4.sh
-    $ git merge python-3.3-to-3.5
+
+# Python 3.0 to 3.2
+
+    $ ./admin-tools/merge-for-3.0.sh
+	$ git commit .
     $ make check
-    $ . ./admin-tools/check-2.4-2.7-versions.sh 
+    $ ./admin-tools/check-3.3-3.5-versions.sh
+    $ git push origin HEAD
+
+# Python 2.4 to 2.7
+
+    $ ./admin-tools/merge-for-2.4.sh
+    $ make check
+    $ . ./admin-tools/check-2.4-2.7-versions.sh
     $ git push origin HEAD
 
 # Make packages and check
 
-    $ admin-tools/make-dist-2.4-2.7.sh
-    $ pyenv local 3.9.7
+    $ ./admin-tools/make-dist-2.4-2.7.sh
+    $ pyenv local 3.9
     $ twine check dist/uncompyle6-$__version__*
     $ git tag release-python-2.4-$__version__
-    $ . ./admin-tools/make-dist-3.3-3.5.sh
-    $ . ./admin-tools/make-dist-newest.sh
+    $ ./admin-tools/make-dist-3.0-3.2.sh
+    $ git tag release-python-3.0-$__version__
+    $ ./admin-tools/make-dist-3.3-3.5.sh
+    $ git tag release-python-3.3-$__version__
+    $ ./admin-tools/make-dist-newest.sh
     $ twine check dist/uncompyle6-$__version__*
 
 # Check package on github
