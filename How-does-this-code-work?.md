@@ -26,6 +26,8 @@
 
 # Introduction
 
+See my talk given at [BlackHat Asia 2024](https://www.blackhat.com/asia-24/briefings/schedule/index.html#how-to-get-the-most-out-of-the-python-decompilers-uncompyle-and-decompyle---how-to-write-and-read-a-bytecode-decompiler-37789). Slides and text intermingled are [here](https://rocky.github.io/blackhat-asia-2024-additional/all-notes-print.html).
+
 When I first looked at _uncompyle2_, I was a little confused as to how this code worked, even though I was very familiar with compilers and compiler technology.
 
 Upon reflection, I think the idea of treating decompilation as a traditional compiler is a good one: it moves this kind of technology towards automation and into the realm of better-understood theory and technology where there has been a lot of research and engineering.
