@@ -26,7 +26,7 @@
 
 # Introduction
 
-See my talk given at [BlackHat Asia 2024](https://www.blackhat.com/asia-24/briefings/schedule/index.html#how-to-get-the-most-out-of-the-python-decompilers-uncompyle-and-decompyle---how-to-write-and-read-a-bytecode-decompiler-37789). Slides and text intermingled are [here](https://rocky.github.io/blackhat-asia-2024-additional/all-notes-print.html).
+_Also see my talk given at [BlackHat Asia 2024](https://www.blackhat.com/asia-24/briefings/schedule/index.html#how-to-get-the-most-out-of-the-python-decompilers-uncompyle-and-decompyle---how-to-write-and-read-a-bytecode-decompiler-37789). Slides and text intermingled are [here](https://rocky.github.io/blackhat-asia-2024-additional/all-notes-print.html)._
 
 When I first looked at _uncompyle2_, I was a little confused as to how this code worked, even though I was very familiar with compilers and compiler technology.
 
