@@ -1,6 +1,7 @@
 <!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
 **Table of Contents**
 
+- [Look at the PyPI page for errors in documentation](#look-at-the-pypi-page-for-errors-in-documentation)
 - [Get latest sources:](#get-latest-sources)
 - [Change version in uncompyle6/version.py:](#change-version-in-uncompyle6versionpy)
 - [Update ChangeLog:](#update-changelog)
@@ -18,6 +19,10 @@
 - [Bump version to dev](#bump-version-to-dev)
 
 <!-- markdown-toc end -->
+# Look at the PyPI page for errors in documentation
+
+Look at https://pypi.org/project/uncompyle6/ and check over documentation.
+
 # Get latest sources:
 
     git pull
@@ -85,7 +90,7 @@
     $ pushd /tmp/gittest
     $ pip install -e git+https://github.com/rocky/python-uncompyle6.git#egg=uncompyle6
     $ uncompyle6 --version
-    $ uncompyle6 src/uncompyle6/__pycache__/__pkginfo__.cpython-38.pyc
+    $ uncompyle6 src/uncompyle6/__pkginfo.py
     $ pip uninstall uncompyle6
     $ popd
 
