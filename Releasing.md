@@ -5,8 +5,9 @@
 - [Get latest sources:](#get-latest-sources)
 - [Change version in uncompyle6/version.py:](#change-version-in-uncompyle6versionpy)
 - [Update ChangeLog:](#update-changelog)
-- [Update NEWS.md from ChangeLog. Then:](#update-newsmd-from-changelog-then)
+- [Update NEWS.md from ChangeLog.](#update-newsmd-from-changelog)
 - [Make sure pyenv is running and check newer versions](#make-sure-pyenv-is-running-and-check-newer-versions)
+- [Python 3.6 to 3.10](#python-36-to-310)
 - [Python 3.3 to 3.5](#python-33-to-35)
 - [Python 3.0 to 3.2](#python-30-to-32)
 - [Python 2.4 to 2.7](#python-24-to-27)
@@ -49,6 +50,14 @@ Look at https://pypi.org/project/uncompyle6/ and check over documentation.
 # Make sure pyenv is running and check newer versions
 
     $ admin-tools/check-newest-versions.sh
+
+# Python 3.6 to 3.10
+
+    $ ./admin-tools/merge-for-3.6.sh
+	$ git commit .
+    $ make check
+    $ ./admin-tools/check-3.6-3.10-versions.sh
+    $ git push origin HEAD
 
 # Python 3.3 to 3.5
 
