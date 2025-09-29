@@ -36,9 +36,10 @@ Look at https://pypi.org/project/uncompyle6/ and check over documentation.
 
 # Update ChangeLog:
 
-    $ make ChangeLog
+	$ make ChangeLog
+	$ codespell ChangeLog
 
-#  Update NEWS.md from ChangeLog. Then:
+#  Update NEWS.md from ChangeLog.
 
     $ emacs NEWS.md
     $ make check
@@ -63,14 +64,13 @@ Look at https://pypi.org/project/uncompyle6/ and check over documentation.
 	$ git commit .
     $ make check
     $ ./admin-tools/check-3.3-3.5-versions.sh
-    $ git push origin HEAD
 
 # Python 2.4 to 2.7
 
     $ ./admin-tools/merge-for-2.4.sh
     $ make check
     $ . ./admin-tools/check-2.4-2.7-versions.sh
-    $ git push origin HEAD
+    $ git push
 
 # Make packages and check
 
