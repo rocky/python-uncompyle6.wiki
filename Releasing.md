@@ -91,6 +91,8 @@ Look at https://pypi.org/project/uncompyle6/ and check over documentation.
     $ git tag release-python-3.0-$__version__
     $ ./admin-tools/make-dist-3.3-3.5.sh
     $ git tag release-python-3.3-$__version__
+    $ ./admin-tools/make-3.6-3.10.sh
+    $ git tag release-python-3.6-$__version__
     $ ./admin-tools/make-dist-newest.sh
     $ twine check dist/uncompyle6-$__version__*
 
